@@ -64,6 +64,8 @@ Steam Enhancer is MIT-licensed and developed openly on GitHub: https://github.co
 
 **Disclaimer:** Steam Enhancer is an unofficial enhancement tool. It is not affiliated with, endorsed by, or sponsored by Valve Corporation, Augmented Steam, or Steam Inventory Helper. "Steam" is a trademark of Valve Corporation.
 
+Steam Enhancer is built with the help of AI and reviewed by the developer.
+
 Translated listings (Hebrew, German, Portuguese-Brazil, Russian): see the `listing/` folder.
 
 ## Category

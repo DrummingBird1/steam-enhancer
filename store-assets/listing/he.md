@@ -63,3 +63,5 @@ Steam Enhancer הוא קוד פתוח ברישיון MIT ומפותח בגלוי
 ---
 
 **הבהרה:** Steam Enhancer הוא כלי לא רשמי. אין לו קשר ל-Valve Corporation, ל-Augmented Steam או ל-Steam Inventory Helper, והוא לא מאושר או ממומן על ידם. "Steam" הוא סימן מסחרי של Valve Corporation.
+
+Steam Enhancer נבנה בעזרת AI ונסקר בידי המפתח.

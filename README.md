@@ -12,6 +12,8 @@
 **Steam Enhancer** is an all-in-one Chrome extension that adds the most-loved features of *Augmented Steam* and *Steam Inventory Helper* into one clean, original, Manifest V3 codebase — with no build step and no telemetry.
 
 > Unofficial. Not affiliated with Valve, Augmented Steam, or Steam Inventory Helper.
+>
+> Steam Enhancer is built with the help of AI and reviewed by the developer.
 
 Current version: **1.5.0** — see [`CHANGELOG.md`](CHANGELOG.md) or the [Releases page](https://github.com/DrummingBird1/steam-enhancer/releases) for the full history.
 

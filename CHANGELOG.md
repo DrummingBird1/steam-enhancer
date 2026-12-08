@@ -3,6 +3,11 @@
 All notable changes to Steam Enhancer are documented here. Versions follow the
 `version` field in `manifest.json`.
 
+## [Unreleased]
+
+- README and store listings say that the extension is built with the help of AI
+  and reviewed by the developer.
+
 ## [1.6.0] — No more silent failures, Market Beta tools, smarter alerts
 
 A feature release built from the roadmap. Trade Guard is still deferred (it

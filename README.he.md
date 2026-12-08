@@ -10,6 +10,8 @@
 **Steam Enhancer** הוא תוסף Chrome כולל שמוסיף ל-Steam את הפיצ'רים האהובים ביותר מהתוספים *Augmented Steam* ו-*Steam Inventory Helper* — לתוך קודבייס Manifest V3 אחד, נקי ומקורי, ללא שלב build וללא טלמטריה.
 
 > תוסף לא רשמי. אינו קשור ל-Valve, Augmented Steam או Steam Inventory Helper.
+>
+> Steam Enhancer נבנה בעזרת AI ונסקר בידי המפתח.
 
 הגרסה הנוכחית: **1.5.0** — ראו את [`CHANGELOG.md`](CHANGELOG.md) (באנגלית) לרשימה המלאה של השינויים.
 
