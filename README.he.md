@@ -11,7 +11,7 @@
 
 > תוסף לא רשמי. אינו קשור ל-Valve, Augmented Steam או Steam Inventory Helper.
 >
-> Steam Enhancer נבנה בעזרת כלי AI ונבדק בידי המפתח.
+> Steam Enhancer נבנה בעזרת AI ונסקר בידי המפתח.
 
 הגרסה הנוכחית: **1.5.0** — ראו את [`CHANGELOG.md`](CHANGELOG.md) (באנגלית) לרשימה המלאה של השינויים.
 

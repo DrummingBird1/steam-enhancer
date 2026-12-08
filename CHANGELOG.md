@@ -6,7 +6,7 @@ All notable changes to Steam Enhancer are documented here. Versions follow the
 ## [Unreleased]
 
 - README and store listings say that the extension is built with the help of AI
-  tools and tested by the developer.
+  and reviewed by the developer.
 
 ## [1.6.0] — No more silent failures, Market Beta tools, smarter alerts
 

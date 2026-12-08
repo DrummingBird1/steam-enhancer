@@ -64,4 +64,4 @@ Steam Enhancer распространяется по лицензии MIT и р�
 
 **Примечание:** Steam Enhancer — неофициальный инструмент. Он не связан с Valve Corporation, Augmented Steam или Steam Inventory Helper и не одобрен и не спонсируется ими. «Steam» — товарный знак Valve Corporation.
 
-Steam Enhancer создан с помощью ИИ-инструментов и проверен разработчиком.
+Steam Enhancer создан с помощью ИИ и проверен разработчиком.

@@ -13,7 +13,7 @@
 
 > Unofficial. Not affiliated with Valve, Augmented Steam, or Steam Inventory Helper.
 >
-> Steam Enhancer is built with the help of AI tools and tested by the developer.
+> Steam Enhancer is built with the help of AI and reviewed by the developer.
 
 Current version: **1.5.0** — see [`CHANGELOG.md`](CHANGELOG.md) or the [Releases page](https://github.com/DrummingBird1/steam-enhancer/releases) for the full history.
 
