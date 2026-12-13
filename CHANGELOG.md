@@ -5,6 +5,7 @@ All notable changes to Steam Enhancer are documented here. Versions follow the
 
 ## [Unreleased]
 
+- README: link to the Solvaris website.
 - README and store listings say that the extension is built with the help of AI
   and reviewed by the developer.
 

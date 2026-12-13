@@ -113,3 +113,5 @@ MIT — ראו [`LICENSE`](LICENSE).
 בהשראת העבודה המצוינת של קהילות [Augmented Steam](https://github.com/IsThereAnyDeal/AugmentedSteam) ו-Steam Inventory Helper. זהו מימוש עצמאי מחדש, לא fork.
 
 סימנים מסחריים: "Steam" הוא סימן מסחרי של Valve Corporation. פרויקט זה אינו קשור ל-Valve ואינו מאושר על ידה.
+
+נוצר על ידי Solvaris · [עוד משחקים, תוספים וכלים](https://solvaris-website.vercel.app/he/)
