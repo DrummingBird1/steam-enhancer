@@ -160,3 +160,5 @@ Trademarks: "Steam" is a trademark of Valve Corporation. This project is not aff
 If this project is useful to you, you can support its development:
 
 [Ko-fi](https://ko-fi.com/idanlights) · [Buy Me a Coffee](https://buymeacoffee.com/MrIdan) · [Patreon](https://www.patreon.com/c/IdanLights)
+
+Made by Solvaris · [More games, extensions and tools](https://solvaris-website.vercel.app)
