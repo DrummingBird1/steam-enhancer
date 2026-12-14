@@ -161,4 +161,4 @@ If this project is useful to you, you can support its development:
 
 [Ko-fi](https://ko-fi.com/idanlights) · [Buy Me a Coffee](https://buymeacoffee.com/solvaris) · [Patreon](https://www.patreon.com/c/Solvaris)
 
-Made by Solvaris · [More games, extensions and tools](https://solvaris-website.vercel.app)
+Made by Solvaris · [More games, extensions and tools](https://solvaris-website.pages.dev)

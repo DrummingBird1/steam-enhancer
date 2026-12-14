@@ -114,4 +114,4 @@ MIT — ראו [`LICENSE`](LICENSE).
 
 סימנים מסחריים: "Steam" הוא סימן מסחרי של Valve Corporation. פרויקט זה אינו קשור ל-Valve ואינו מאושר על ידה.
 
-נוצר על ידי Solvaris · [עוד משחקים, תוספים וכלים](https://solvaris-website.vercel.app/he/)
+נוצר על ידי Solvaris · [עוד משחקים, תוספים וכלים](https://solvaris-website.pages.dev/he/)
