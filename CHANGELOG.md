@@ -5,6 +5,8 @@ All notable changes to Steam Enhancer are documented here. Versions follow the
 
 ## [Unreleased]
 
+## [1.6.1] — Solvaris and support links
+
 - "More from Solvaris" link in the popup and on the options page, and Ko-fi,
   Buy Me a Coffee and Patreon links at the bottom of the options page. Plain
   links: no new permissions, nothing is loaded until you click.
