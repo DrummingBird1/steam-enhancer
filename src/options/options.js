@@ -357,6 +357,7 @@ function localize() {
   const ui = chrome.i18n.getUILanguage?.() || '';
   if (/^(he|ar|fa)/.test(ui)) document.documentElement.dir = 'rtl';
   document.documentElement.lang = ui || 'en';
+  if (/^he/.test(ui)) document.getElementById('site-link').href = 'https://solvaris-website.vercel.app/he/projects/steam-enhancer/';
 }
 
 document.getElementById('version').textContent = 'v' + chrome.runtime.getManifest().version;

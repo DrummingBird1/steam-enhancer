@@ -70,6 +70,8 @@ button.ghost { background: #22394d; font-weight: 400; padding: 6px 10px; }
 
 footer { color: #6c7480; font-size: 12px; text-align: center; padding: 8px 24px 24px; }
 footer p { margin: 2px 0; }
+footer h2 { margin: 0 0 6px; font-size: 13px; color: #66c0f4; }
+footer .support { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-bottom: 14px; font-size: 13px; }
 
 @media (max-width: 720px) {
   .layout { flex-direction: column; }

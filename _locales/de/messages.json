@@ -902,6 +902,12 @@
   "optReportIssue": {
     "message": "Issue auf GitHub öffnen"
   },
+  "moreFromSolvaris": {
+    "message": "Mehr von Solvaris"
+  },
+  "supportProject": {
+    "message": "Dieses Projekt unterstützen"
+  },
   "popupReport": {
     "message": "Problem melden"
   },
