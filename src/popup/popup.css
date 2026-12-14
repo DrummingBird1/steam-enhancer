@@ -43,3 +43,4 @@ footer button { flex: 1; }
 .report { margin: 0; padding: 6px 12px 10px; text-align: center; font-size: 11px; }
 .report a { color: #8f98a0; }
 .report a:hover { color: #66c0f4; }
+.report + .report { padding-top: 0; }

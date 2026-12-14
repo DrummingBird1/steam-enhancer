@@ -5,7 +5,11 @@ All notable changes to Steam Enhancer are documented here. Versions follow the
 
 ## [Unreleased]
 
-- README: link to the Solvaris website.
+- "More from Solvaris" link in the popup and on the options page, and Ko-fi,
+  Buy Me a Coffee and Patreon links at the bottom of the options page. Plain
+  links: no new permissions, nothing is loaded until you click.
+- README: link to the Solvaris website; fixed the Buy Me a Coffee and Patreon
+  addresses.
 - README and store listings say that the extension is built with the help of AI
   and reviewed by the developer.
 
