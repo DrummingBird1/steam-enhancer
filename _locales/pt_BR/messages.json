@@ -1498,5 +1498,11 @@
   },
   "itadCredit": {
     "message": "Histórico e menores preços: IsThereAnyDeal"
+  },
+  "wlSortLabel": {
+    "message": "Ordenar por"
+  },
+  "chartSpoken": {
+    "message": "Gráfico de preço de {0} a {1}. Menor: {2} em {3}; último: {4}."
   }
 }

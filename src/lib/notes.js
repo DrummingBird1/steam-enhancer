@@ -100,7 +100,7 @@
     }
   };
 
-  // Currency conversion via exchangerate.host (no key required). Falls back to no-op.
+  // Currency conversion via open.er-api.com (no key required). Falls back to no-op.
   SE.fx = {
     async rates(base = 'USD') {
       const key = `fx:${base}`;

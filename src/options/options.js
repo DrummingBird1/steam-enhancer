@@ -133,7 +133,7 @@ const inputs = new Map();
 // Built from settings (toggles and numbers only), the version and the
 // remembered "tool couldn't find its place" misses. Nothing is sent anywhere.
 function renderReport() {
-  const box = el('textarea', { class: 'report', rows: 10, readonly: true, spellcheck: 'false' });
+  const box = el('textarea', { class: 'report', rows: 10, readonly: true, 'aria-label': t('healthReport'), spellcheck: 'false' });
   const status = el('span', { class: 'status' });
   (async () => {
     const SE = window.SteamEnhancer;

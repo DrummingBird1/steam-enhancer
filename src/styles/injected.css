@@ -37,8 +37,8 @@
 .se-row { display: block; }
 .se-label { color: #8f98a0; margin-inline-end: 4px; }
 .se-muted { color: #8f98a0; } /* 5:1 on the panel background (was #6c7480, 3.2:1) */
-.se-link { color: #67c1f5 !important; text-decoration: none; }
-.se-link:hover { color: #fff !important; text-decoration: underline; }
+.se-link { color: #67c1f5 !important; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.se-link:hover { color: #fff !important; }
 
 .se-region {
   display: inline-block; margin: 0 6px 4px 0;

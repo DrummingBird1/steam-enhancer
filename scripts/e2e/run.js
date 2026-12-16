@@ -19,7 +19,7 @@ const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)'
   const errors = [];
   async function t(name, fn) {
     s.reset();
-    await b.worker.evaluate(async () => { const all = await chrome.storage.local.get(null); await chrome.storage.local.remove(Object.keys(all).filter((k) => !/onboarding|changelog/.test(k))); await chrome.storage.local.set({ se_show_onboarding: false, se_show_changelog: false }); });
+    await b.worker.evaluate(async () => { await chrome.storage.sync.clear(); const all = await chrome.storage.local.get(null); await chrome.storage.local.remove(Object.keys(all).filter((k) => !/onboarding|changelog/.test(k))); await chrome.storage.local.set({ se_show_onboarding: false, se_show_changelog: false }); });
     const p = await b.ctx.newPage();
     p.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
     try { await fn(p); passed++; console.log(`  OK  ${name}`); }
@@ -283,8 +283,10 @@ const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)'
 
   console.log('Store page, wishlist, library');
   const APP = 'https://store.steampowered.com/app/900010/Lantern_Keep/', WISH = 'https://store.steampowered.com/wishlist/profiles/76561190000000001/';
+  const regional = () => b.worker.evaluate(() => chrome.storage.sync.set({ se_settings_v1: { showRegionalPricing: true } })); // off unless asked for
   const keys = (o) => b.worker.evaluate((v) => chrome.storage.local.set({ se_settings_local_v1: v }), o);
   await t('without a key: prices by region work, and the rest says what is missing', async (p) => {
+    await regional();
     await open(p, APP, '.se-region-table', 60000);
     assert.match(await p.locator('#se-panel').innerText(), /IsThereAnyDeal/);
     assert.strictEqual(await p.locator('#se-panel .se-chart, #se-panel svg').count(), 0);
@@ -298,6 +300,7 @@ const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)'
     assert.ok(s.log.every((e) => e.host === 'api.isthereanydeal.com' || !String([...e.query.values()]).includes('e2e')), 'the key went somewhere else');
   });
   await t('a page instead of data is not remembered as an answer, and is in the problem report', async (p) => {
+    await regional();
     s.state.notJson = /protondb/;
     await open(p, APP, '.se-region-table', 60000);
     await p.waitForTimeout(1500);
@@ -352,7 +355,7 @@ const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)'
   if (process.env.SE_AXE) {
     const axe = require('fs').readFileSync(process.env.SE_AXE, 'utf8');
     for (const [name, go, sel] of [['sell desk', (p) => { s.state.prices[CASE] = { low: 115, median: 300 }; return desk(p, ['103', '104']).then(() => settled(p)); }, '#se-desk'], ['trade summary', (p) => open(p, TRADE, '.se-hold-overlay'), '#se-trade-summary'],
-      ['game page panel', async (p) => { await keys({ itadApiKey: 'e2e' }); await open(p, APP, '#se-panel svg'); await p.locator('.se-region-table').waitFor({ timeout: 60000 }); }, '#se-panel'],
+      ['game page panel', async (p) => { await regional(); await keys({ itadApiKey: 'e2e' }); await open(p, APP, '#se-panel svg'); await p.locator('.se-region-table').waitFor({ timeout: 60000 }); }, '#se-panel'],
       ['wishlist panel', async (p) => { await keys({ itadApiKey: 'e2e' }); await open(p, WISH, '.se-wl-credit'); }, '#se-wl-panel'],
       ['options page', async (p) => { await p.goto(`chrome-extension://${b.id}/src/options/options.html`); await p.waitForTimeout(500); }, 'body'],
       ['popup', async (p) => { await p.goto(`chrome-extension://${b.id}/src/popup/popup.html`); await p.waitForTimeout(500); }, 'body']]) {

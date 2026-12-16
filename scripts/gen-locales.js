@@ -816,7 +816,9 @@ const T = {
   invPartLoaded: { en: '(Steam has loaded only {0} of {1} items)', he: '(Steam טען רק {0} מתוך {1} פריטים)', ru: '(Steam загрузил только {0} из {1} предметов)', de: '(Steam hat erst {0} von {1} Gegenständen geladen)', ptBR: '(a Steam carregou só {0} de {1} itens)' },
   removeNoPrice: { en: 'The name or price of this listing can\'t be read, so it isn\'t removed from here. Use Steam\'s own button.', he: 'אי אפשר לקרוא את השם או המחיר של ההצעה הזו, ולכן היא לא מוסרת מכאן. השתמשו בכפתור של Steam.', ru: 'Не удалось прочитать название или цену лота, поэтому отсюда он не снимается. Используйте кнопку Steam.', de: 'Name oder Preis dieses Angebots ist nicht lesbar, daher wird es hier nicht entfernt. Nutze Steams eigenen Button.', ptBR: 'Não foi possível ler o nome ou o preço deste anúncio, então ele não é removido daqui. Use o botão da Steam.' },
   libPlayed: { en: '{0} hours played · {1} never played', he: '{0} שעות משחק · {1} לא שוחקו מעולם', ru: 'Сыграно часов: {0} · ни разу не запускались: {1}', de: '{0} Stunden gespielt · {1} nie gespielt', ptBR: '{0} horas jogadas · {1} nunca jogados' },
-  itadCredit: { en: 'Price history and lows: IsThereAnyDeal', he: 'היסטוריית מחירים ומחירי שפל: IsThereAnyDeal', ru: 'История цен и минимумы: IsThereAnyDeal', de: 'Preisverlauf und Tiefstpreise: IsThereAnyDeal', ptBR: 'Histórico e menores preços: IsThereAnyDeal' }
+  itadCredit: { en: 'Price history and lows: IsThereAnyDeal', he: 'היסטוריית מחירים ומחירי שפל: IsThereAnyDeal', ru: 'История цен и минимумы: IsThereAnyDeal', de: 'Preisverlauf und Tiefstpreise: IsThereAnyDeal', ptBR: 'Histórico e menores preços: IsThereAnyDeal' },
+  wlSortLabel: { en: 'Sort by', he: 'מיון לפי', ru: 'Сортировать', de: 'Sortieren nach', ptBR: 'Ordenar por' },
+  chartSpoken: { en: 'Price chart from {0} to {1}. Lowest {2} on {3}, last {4}.', he: 'גרף מחיר מ־{0} עד {1}. הנמוך ביותר {2} ב־{3}, האחרון {4}.', ru: 'График цены с {0} по {1}. Минимум {2} — {3}, последняя {4}.', de: 'Preisdiagramm von {0} bis {1}. Tiefstpreis {2} am {3}, zuletzt {4}.', ptBR: 'Gráfico de preço de {0} a {1}. Menor: {2} em {3}; último: {4}.' }
 };
 
 function build(lang) {

@@ -1498,5 +1498,11 @@
   },
   "itadCredit": {
     "message": "Preisverlauf und Tiefstpreise: IsThereAnyDeal"
+  },
+  "wlSortLabel": {
+    "message": "Sortieren nach"
+  },
+  "chartSpoken": {
+    "message": "Preisdiagramm von {0} bis {1}. Tiefstpreis {2} am {3}, zuletzt {4}."
   }
 }

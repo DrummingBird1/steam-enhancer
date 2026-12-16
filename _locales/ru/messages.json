@@ -1498,5 +1498,11 @@
   },
   "itadCredit": {
     "message": "История цен и минимумы: IsThereAnyDeal"
+  },
+  "wlSortLabel": {
+    "message": "Сортировать"
+  },
+  "chartSpoken": {
+    "message": "График цены с {0} по {1}. Минимум {2} — {3}, последняя {4}."
   }
 }

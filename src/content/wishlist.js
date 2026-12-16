@@ -79,7 +79,7 @@
     const search = SE.el('input', { type: 'search', class: 'se-input', placeholder: SE.t('wlSearch') });
     search.addEventListener('input', SE.debounce(() => { state.filter.text = search.value; state.shown = PAGE_SIZE; render(); }, 150));
 
-    const sortSel = SE.el('select', { class: 'se-input' },
+    const sortSel = SE.el('select', { class: 'se-input', 'aria-label': SE.t('wlSortLabel') },
       ...[['priority', 'wlSortPriority'], ['price', 'wlSortPrice'], ['discount', 'wlSortDiscount'],
         ['vsLow', 'wlSortVsLow'], ['reviews', 'wlSortReviews'], ['added', 'wlSortAdded'],
         ['released', 'wlSortReleased'], ['name', 'wlSortName']]

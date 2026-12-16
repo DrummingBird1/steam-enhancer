@@ -1498,5 +1498,11 @@
   },
   "itadCredit": {
     "message": "היסטוריית מחירים ומחירי שפל: IsThereAnyDeal"
+  },
+  "wlSortLabel": {
+    "message": "מיון לפי"
+  },
+  "chartSpoken": {
+    "message": "גרף מחיר מ־{0} עד {1}. הנמוך ביותר {2} ב־{3}, האחרון {4}."
   }
 }

@@ -1498,5 +1498,11 @@
   },
   "itadCredit": {
     "message": "Price history and lows: IsThereAnyDeal"
+  },
+  "wlSortLabel": {
+    "message": "Sort by"
+  },
+  "chartSpoken": {
+    "message": "Price chart from {0} to {1}. Lowest {2} on {3}, last {4}."
   }
 }
