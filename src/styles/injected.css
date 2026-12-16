@@ -272,3 +272,32 @@
   box-shadow: 0 4px 14px rgba(0,0,0,.5); font: 12px/1.4 'Motiva Sans', Arial, sans-serif;
 }
 .se-health-note span { flex: 1 1 100%; }
+
+/* Sell desk: the price calculator above the inventory. */
+#se-desk { max-height: 70vh; overflow: auto; }
+.se-desk-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.se-desk-h { margin: 0; font-size: 16px; color: #fff; }
+.se-desk-row {
+  display: grid; grid-template-columns: 62px minmax(160px, 1.4fr) minmax(210px, 1fr) minmax(150px, 0.9fr);
+  gap: 6px 12px; padding: 10px 0; border-top: 1px solid #2a475e; align-items: start;
+}
+.se-desk-img { width: 62px; height: 62px; background: #1b2838; border-radius: 3px; display: block; }
+.se-desk-name strong { color: #fff; overflow-wrap: anywhere; }
+.se-desk-fields { display: grid; gap: 4px; }
+.se-desk-fields label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.se-desk-amount, .se-desk-price { width: 96px; }
+.se-desk-get { color: #b8dc3c; font-weight: 700; font-size: 15px; }
+.se-desk-warn { color: #ffc76b; }
+.se-desk-actions { grid-column: 2 / -1; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.se-btn:disabled { opacity: 0.5; cursor: default; }
+.se-desk-total { position: sticky; bottom: -10px; background: #172332; padding: 10px 0; border-top: 1px solid #66c0f4; font-weight: 700; }
+@media (max-width: 900px) { .se-desk-row { grid-template-columns: 62px 1fr; } .se-desk-fields, .se-desk-result { grid-column: 2; } }
+
+/* Hold before confirming a trade. */
+.se-hold { margin: 8px 0; }
+.se-hold-overlay { border: 0; font: inherit; font-weight: 600; background: #8a5d12; }
+.se-hold-overlay:focus-visible { outline: 2px solid #66c0f4; outline-offset: 2px; }
+.se-hold-locked { opacity: 0.35; pointer-events: none; }
+.se-trade-changed { background: #4a3410; border: 1px solid #ffc76b; border-radius: 3px; padding: 8px 10px; margin-bottom: 8px; color: #fff; }
+.se-trade-changed ul { margin: 4px 0 8px; padding-inline-start: 20px; }
+@media (prefers-reduced-motion: reduce) { .se-hold-overlay.se-holding::before { transition: none; } }

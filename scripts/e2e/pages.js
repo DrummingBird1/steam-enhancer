@@ -1,0 +1,106 @@
+// The fake Steam pages and API answers for scripts/e2e. Items, names and ids are invented. Only the parts of Steam's
+// markup and globals the extension reads are here.
+const ITEMS = [
+  { id: '101', appid: 730, ctx: 2, name: 'Demo Rifle | Blue Grid', hash: 'Demo Rifle | Blue Grid (Field-Tested)', amount: 1 },
+  { id: '102', appid: 730, ctx: 2, name: 'Demo Rifle | Blue Grid', hash: 'Demo Rifle | Blue Grid (Field-Tested)', amount: 1 },
+  { id: '103', appid: 730, ctx: 2, name: 'Demo Supply Case', hash: 'Demo Supply Case', amount: 50 },
+  { id: '104', appid: 730, ctx: 2, name: 'Demo Knife | Rare', hash: 'Demo Knife | Rare (Factory New)', amount: 1 },
+  { id: '105', appid: 730, ctx: 2, name: 'Demo Medal', hash: 'Demo Medal', amount: 1, marketable: false, tradable: false }
+];
+const jsonIn = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
+const shell = (title, body, script = '') => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${title}</title>
+<style>body{margin:0;background:#1b2838;color:#c6d4df;font:13px Arial,sans-serif}main{max-width:1180px;margin:0 auto;padding:16px}
+.inv{display:flex;gap:16px}.grid{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;width:620px;max-height:900px;overflow:auto}
+.itemHolder{width:96px;height:96px;background:#2a3f5a;border:1px solid #3d5a7d;position:relative}.item{display:block;width:100%;height:100%;font-size:11px;color:#dfe9f2}
+.info{width:480px;background:#16202d;padding:14px;min-height:300px}h1{font-size:20px}a{color:#66c0f4}.trade_item_box{display:flex;gap:6px;min-height:100px}
+</style><script>${script}</script></head><body><main>${body}</main></body></html>`;
+
+function inventory(state) {
+  const items = state.items || ITEMS;
+  const script = `
+    var g_steamID=${jsonIn(state.viewer)}, g_sessionID='e2e-session', g_rgWalletInfo=${jsonIn(state.wallet)};
+    var ITEMS=${jsonIn(items)};
+    function asset(i){return {assetid:i.id,appid:i.appid,contextid:String(i.ctx),classid:i.id,instanceid:'0',amount:i.amount,
+      description:{name:i.name,market_hash_name:i.hash,marketable:i.marketable===false?0:1,tradable:i.tradable===false?0:1,tags:[{category:'Type',localized_tag_name:'Rifle'}],actions:[]}}}
+    var g_ActiveInventory={appid:730,contextid:'2',m_owner:{strSteamId:${jsonIn(state.owner)}},m_rgAssets:{},selectedItem:null};
+    ITEMS.forEach(function(i){g_ActiveInventory.m_rgAssets[i.id]=asset(i)});
+    function sel(id){var a=g_ActiveInventory.m_rgAssets[id];g_ActiveInventory.selectedItem=a;
+      document.querySelector('#iteminfo0 h1').textContent=a.description.name;}`;
+  const tiles = items.map((i) => `<div class="itemHolder"><div class="item" id="${i.appid}_${i.ctx}_${i.id}" onclick="sel('${i.id}')">${i.name}</div></div>`).join('');
+  return shell('Inventory', `<div class="games_list_tab active" id="inventory_link_730">Demo Game</div><section><div id="inventory_pagecontrols"></div></section>
+    <div class="inv"><div class="grid" id="inventories">${tiles}</div><div class="info" id="iteminfo0"><h1></h1></div></div>`, script);
+}
+
+function trade(state) {
+  const t = state.trade || { mine: [ITEMS[0]], theirs: [ITEMS[2]] };
+  const node = (i) => `<div class="item" id="item${i.appid}_${i.ctx}_${i.id}" data-i='${JSON.stringify(i).replace(/'/g, '&#39;')}'>${i.name}</div>`;
+  return shell('Trade offer', `<div class="trade_partner_headline">Trade with <a href="https://steamcommunity.com/profiles/76561190000000002">Demo Partner</a></div>
+    <section><div id="trade_box"><h3>Your items</h3><div id="your_slots" class="trade_item_box">${t.mine.map(node).join('')}</div>
+    <h3>Their items</h3><div id="their_slots" class="trade_item_box">${t.theirs.map(node).join('')}</div>
+    <div><button id="trade_confirmbtn" onclick="window.confirmed=(window.confirmed||0)+1">Make Offer</button></div></div></section>`, `
+    var g_steamID=${jsonIn(state.viewer)}, g_sessionID='e2e-session', g_rgWalletInfo=${jsonIn(state.wallet)};
+    function bind(){document.querySelectorAll('.item').forEach(function(n){var i=JSON.parse(n.dataset.i);
+      n.rgItem={id:i.id,amount:i.amount,name:i.name,market_hash_name:i.hash,marketable:i.marketable===false?0:1,tradable:i.tradable===false?0:1}})}
+    document.addEventListener('DOMContentLoaded',bind);`);
+}
+
+function marketHome(state) {
+  const rows = state.listings.map((l) => `<div class="market_listing_row" id="mylisting_${l.id}">
+    <a class="market_listing_item_name_link" href="https://steamcommunity.com/market/listings/730/${encodeURIComponent(l.hash)}">${l.hash}</a>
+    <span class="market_listing_price">$${l.buyer} <br>($${l.receive})</span></div>`).join('');
+  return shell('Market', `<section><div id="tabContentsMyListings">${rows}</div></section><div id="mainContents"></div>`,
+    `var g_steamID=${jsonIn(state.viewer)}, g_sessionID='e2e-session', g_rgWalletInfo=${jsonIn(state.wallet)};`);
+}
+
+function storeApp(state, appid) {
+  return shell('Demo Game on Steam', `<div id="application_config" data-userinfo='{"country_code":"${state.country}"}'></div>
+    <div id="appHubAppName" class="apphub_AppName"><h1>Demo Game</h1></div><section><div class="rightcol"><div class="game_meta_data"></div></div></section>
+    <div class="game_area_purchase"><meta itemprop="priceCurrency" content="${state.storeCurrency}"><div class="game_purchase_price">$19.99</div></div>`,
+  `var g_steamID=${jsonIn(state.viewer)};`);
+}
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const fmt = (cents) => `$${(cents / 100).toFixed(2)}`;
+
+async function handle({ entry: e, state, json, send, html }) {
+  const p = e.path, q = e.query;
+  if (e.host === 'steamcommunity.com') {
+    if (/\/inventory\/?$/.test(p)) return html(inventory(state));
+    if (p.startsWith('/tradeoffer/')) return html(trade(state));
+    if (p === '/market/' || p === '/market') return html(marketHome(state));
+    if (p === '/market/priceoverview/') {
+      if (state.priceDelay) await wait(state.priceDelay);
+      if (state.overview === 429) return send(429, 'application/json', 'null', { 'retry-after': String(state.retryAfter || 0) });
+      if (state.overview === 'html') return html('<html><body>Sorry</body></html>');
+      const v = state.prices[q.get('market_hash_name')];
+      return json(v ? { success: true, lowest_price: fmt(v.low), ...(v.median ? { median_price: fmt(v.median) } : {}), volume: '10' } : { success: true });
+    }
+    if (p === '/market/orderbook') {
+      const b = state.books[JSON.parse(q.get('qp'))[1]];
+      if (state.overview === 429) return send(429, 'application/json', 'null');
+      return json(b ? { data: { success: true, data: { eCurrency: b.currency || 1, amtMaxBuyOrder: b.buy, amtMinSellOrder: b.sell, cBuyOrders: 5, cSellOrders: 5 } } } : { data: { success: false } });
+    }
+    if (p === '/market/sellitem/') {
+      if (state.sellDelay) await wait(state.sellDelay);
+      const a = new URLSearchParams(e.body);
+      const it = (state.items || ITEMS).find((i) => i.id === a.get('assetid'));
+      if (state.sell.lists && it) state.listings.push({ id: String(9000 + state.listings.length), assetid: it.id, hash: it.hash, amount: Number(a.get('amount')), price: Number(a.get('price')), buyer: '1.15', receive: '1.00' });
+      return state.sell.text ? send(state.sell.status, 'text/html', state.sell.text) : json(state.sell.json, state.sell.status);
+    }
+    if (p.startsWith('/market/removelisting/')) return json([]);
+    if (p === '/market/mylistings' || p === '/market/mylistings/') {
+      return json({ success: true, total_count: state.listings.length, listings: state.listings.map((l) => ({ listingid: l.id, price: l.price, time_created: Math.floor(Date.now() / 1000), asset: { appid: 730, contextid: '2', id: l.assetid, amount: String(l.amount), market_hash_name: l.hash } })), listings_to_confirm: [] });
+    }
+    if (p.startsWith('/market/listings/')) return html(shell('Item', '<div class="market_listing_largeimage"></div>'));
+    return html(shell('Profile', '<div class="profile_header"></div>'));
+  }
+  if (e.host === 'store.steampowered.com') {
+    if (p === '/dynamicstore/userdata/') return json({ rgOwnedApps: [], rgOwnedPackages: [], rgWishlist: [10], rgIgnoredApps: {}, rgFollowedApps: [] });
+    if (p === '/api/appdetails/') { const id = q.get('appids'); return json({ [id]: { success: true, data: { price_overview: { currency: state.storeCurrency, final: 1999, initial: 1999, discount_percent: 0, final_formatted: '$19.99' } } } }); }
+    if (p.startsWith('/app/')) return html(storeApp(state, p.split('/')[2]));
+    return html(shell('Store', ''));
+  }
+  if (/\.(png|ico|jpg)$/.test(p)) return send(404, 'text/plain', '');
+  return json({}, 404);
+}
+module.exports = { handle, ITEMS };

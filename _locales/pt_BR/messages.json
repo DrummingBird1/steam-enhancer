@@ -383,17 +383,11 @@
   "rarityBreakdownBtn": {
     "message": "Detalhamento por raridade/qualidade"
   },
-  "massListBtn": {
-    "message": "Listar em massa pela mediana…"
-  },
   "selectItemsBtn": {
-    "message": "Selecionar itens para vender"
+    "message": "Selecionar itens"
   },
   "selectingBtn": {
     "message": "Selecionando… (clique para parar)"
-  },
-  "listSelectedBtn": {
-    "message": "Listar selecionados…"
   },
   "cs2StickerBtn": {
     "message": "Preços de adesivos CS2"
@@ -500,23 +494,8 @@
   "netWord": {
     "message": "você recebe"
   },
-  "buyerPaysWord": {
-    "message": "comprador paga"
-  },
-  "youReceiveWord": {
-    "message": "você recebe"
-  },
-  "walletUnknown": {
-    "message": "Não foi possível ler a moeda da sua carteira Steam nesta página, então nada será anunciado. Recarregue o inventário com a sessão iniciada e tente novamente."
-  },
-  "invSampling": {
-    "message": "Avaliando os primeiros 25 itens comercializáveis…"
-  },
   "invReadFailed": {
     "message": "Não foi possível ler o inventário."
-  },
-  "invValueResult": {
-    "message": "{0}/25 avaliados · média ≈ {1} · {2} comercializáveis · estimativa ≈ {3}"
   },
   "invNoDuplicates": {
     "message": "Nenhuma duplicata."
@@ -534,7 +513,7 @@
     "message": "Precificando itens para ordenar (os primeiros 60)…"
   },
   "invSorted": {
-    "message": "{0} itens ordenados por valor estimado (maior primeiro)."
+    "message": "{0} itens ordenados, {1} com preço. Os sem preço ficam no fim."
   },
   "invGrouped": {
     "message": "{0} itens agrupados em {1} tipo(s): {2}"
@@ -546,13 +525,13 @@
     "message": "Modo de seleção ativo — {0} selecionado(s)"
   },
   "invNoneSelected": {
-    "message": "Nenhum item selecionado. Clique em \"Selecionar itens para vender\" e marque os itens."
+    "message": "Nenhum item selecionado. Clique em \"Selecionar itens\" e marque-os."
   },
   "invNoneMarketableSelected": {
     "message": "Nenhum dos itens selecionados é comercializável."
   },
   "invFewSnapshots": {
-    "message": "Apenas {0} registro(s) até agora — clique em \"Estimar valor\" mais algumas vezes nos próximos dias para formar uma tendência."
+    "message": "Só {0} valor(es) completo(s) salvo(s). Um é salvo sempre que todos os itens são consultados."
   },
   "invSnapshotsRecorded": {
     "message": "{0} registros feitos a partir dos seus cliques em \"Estimar valor\" nesta página."
@@ -562,33 +541,6 @@
   },
   "invNoMarketable": {
     "message": "Nenhum item comercializável na visualização atual."
-  },
-  "invDryRun": {
-    "message": "Simulação — precificando {0} itens (nada anunciado ainda)…"
-  },
-  "invNoMedian": {
-    "message": "Nenhum item tinha um preço mediano utilizável."
-  },
-  "invConfirmMassList": {
-    "message": "⚠ Confirmar: anunciar de verdade estes {0} itens à venda"
-  },
-  "invCancelHint": {
-    "message": "Você pode cancelar qualquer anúncio na página do Mercado. Os anúncios ainda precisam de confirmação no autenticador móvel."
-  },
-  "invPricingSelected": {
-    "message": "Precificando {0} item(ns) selecionado(s) — edite os preços abaixo, nada anunciado ainda."
-  },
-  "invConfirmSelected": {
-    "message": "⚠ Confirmar: anunciar estes {0} itens selecionados"
-  },
-  "invListing": {
-    "message": "Anunciando…"
-  },
-  "invListedResult": {
-    "message": "{0}/{1} anunciados. Confira a página do Mercado e confirme no autenticador móvel."
-  },
-  "medianWord": {
-    "message": "mediana"
   },
   "libTotalHours": {
     "message": "Total: {0} horas"
@@ -658,9 +610,6 @@
   },
   "mktConvertFailed": {
     "message": "Falha na conversão (sem cotação)."
-  },
-  "tradePriorOffers": {
-    "message": "{0} oferta(s) anterior(es) com este parceiro neste navegador · diferença média de valor {1}%"
   },
   "tradeNone": {
     "message": "{0}: (nenhum)"
@@ -857,15 +806,6 @@
   "regionNote": {
     "message": "Convertido para {0} pelo câmbio de hoje. Comprar na loja de outra região geralmente não é permitido pela Steam."
   },
-  "quickSellBtn": {
-    "message": "Venda rápida"
-  },
-  "instantSellBtn": {
-    "message": "Venda instantânea"
-  },
-  "qsNoListings": {
-    "message": "Ninguém está vendendo este item agora, então não há o que superar."
-  },
   "healthMissNote": {
     "message": "O Steam Enhancer não encontrou seu lugar nesta página ({0}). A Steam pode tê-la alterado."
   },
@@ -911,17 +851,11 @@
   "popupReport": {
     "message": "Relatar um problema"
   },
-  "qsNoOrderBook": {
-    "message": "Não foi possível ler o livro de ofertas: a página Market Beta do Steam não o inclui. Use a venda rápida ou o mercado clássico (Exit Market Beta)."
-  },
   "keepNLabel": {
     "message": "Manter de cada:"
   },
   "keepNTitle": {
-    "message": "A listagem em massa mantém essa quantidade de cópias de cada item"
-  },
-  "keepNNote": {
-    "message": "Mantendo {0} de cada item."
+    "message": "Quantas cópias de cada item manter ao escolher as repetidas"
   },
   "itadUnavailable": {
     "message": "O IsThereAnyDeal não está respondendo agora. Tente mais tarde."
@@ -992,18 +926,6 @@
   "opt_showFloatingTools": {
     "message": "Mostrar os painéis flutuantes nas páginas que a Steam refez (barra da biblioteca, ferramentas do Market Beta)"
   },
-  "qsOrderBookCurrency": {
-    "message": "O livro de ofertas está em outra moeda que a da sua carteira, então nada foi precificado a partir dele. Nada foi anunciado."
-  },
-  "qsNoBuyOrders": {
-    "message": "Não há ordens de compra para este item (ou o livro de ofertas exige login)."
-  },
-  "qsSelectionChanged": {
-    "message": "O item selecionado mudou. Nada foi anunciado; selecione o item e tente de novo."
-  },
-  "perItemWord": {
-    "message": "cada"
-  },
   "ctxSearchItad": {
     "message": "Procurar menor preço no IsThereAnyDeal"
   },
@@ -1013,35 +935,11 @@
   "ctxSearchProtonDb": {
     "message": "Ver avaliação no ProtonDB"
   },
-  "qsConfirm": {
-    "message": "⚠ Confirmar: anunciar"
-  },
-  "qsListed": {
-    "message": "Anunciado."
-  },
-  "qsListedConfirm": {
-    "message": "Anunciado — confirme no app da Steam."
-  },
-  "qsFailed": {
-    "message": "A Steam recusou o anúncio: {0}"
-  },
-  "cancelWord": {
-    "message": "Cancelar"
-  },
   "myListingsTitle": {
     "message": "Meus anúncios:"
   },
   "checkListingsBtn": {
     "message": "Verificar preços"
-  },
-  "selectUndercutBtn": {
-    "message": "Selecionar superados"
-  },
-  "selectNoneBtn": {
-    "message": "Desmarcar"
-  },
-  "removeSelectedBtn": {
-    "message": "Remover selecionados"
   },
   "myListingsSummary": {
     "message": "{0} anúncios · você receberia {1}"
@@ -1050,25 +948,13 @@
     "message": "Verificando {0}/{1}…"
   },
   "listingsChecked": {
-    "message": "{0} anúncios verificados · {1} superados"
+    "message": "{0} de {2} anúncios verificados · {1} com preço superado"
   },
   "listingLowest": {
     "message": "MAIS BARATO"
   },
   "listingUndercut": {
     "message": "SUPERADO por {0}"
-  },
-  "noneSelectedListings": {
-    "message": "Marque primeiro os anúncios a remover."
-  },
-  "confirmRemoveListings": {
-    "message": "Remover {0} anúncio(s) do mercado?"
-  },
-  "removingListings": {
-    "message": "{0}/{1} removidos…"
-  },
-  "removedListings": {
-    "message": "{0} de {1} removidos. Recarregue a página para atualizar a lista da Steam."
   },
   "recentAlerts": {
     "message": "Alertas recentes"
@@ -1326,7 +1212,7 @@
     "message": "Ferramentas do inventário"
   },
   "opt_enableQuickSell": {
-    "message": "Botões de venda rápida / instantânea"
+    "message": "Mesa de venda: calculadora de preço e taxas"
   },
   "opt_showTileSortGroup": {
     "message": "Ordenar e agrupar itens do inventário"
@@ -1335,7 +1221,7 @@
     "message": "Resumo de valor nas ofertas de troca"
   },
   "opt_showTradeHistory": {
-    "message": "Lembrar trocas por parceiro (neste navegador)"
+    "message": "Lembrar ofertas vistas por parceiro (neste navegador)"
   },
   "opt_showLibraryValue": {
     "message": "Estimativa do valor da biblioteca (página /games)"
@@ -1366,5 +1252,212 @@
   },
   "opt_showDeckBadge": {
     "message": "Compatibilidade com o Steam Deck"
+  },
+  "stopWord": {
+    "message": "Parar"
+  },
+  "continueWord": {
+    "message": "Continuar"
+  },
+  "pricePageBtn": {
+    "message": "Ver preços desta página"
+  },
+  "pricingPage": {
+    "message": "{0} de {1} preços desta página consultados."
+  },
+  "selectSparesBtn": {
+    "message": "Selecionar repetidas"
+  },
+  "steamBusy": {
+    "message": "A Steam pediu para ir mais devagar. Tente de novo depois das {0}."
+  },
+  "invValueKnown": {
+    "message": "Valor conhecido {0} · {1} de {2} itens com preço"
+  },
+  "removeOneBtn": {
+    "message": "Remover"
+  },
+  "confirmRemoveOne": {
+    "message": "Tirar \"{0}\" ({1}) do mercado?"
+  },
+  "removedOne": {
+    "message": "A Steam aceitou remover \"{0}\". Recarregue a página para ver a lista atual."
+  },
+  "removeUnclear": {
+    "message": "Sem resposta clara da Steam sobre \"{0}\". Recarregue a página para conferir."
+  },
+  "mktNoFees": {
+    "message": "Esta página não mostra as taxas da sua carteira, então não há valor líquido."
+  },
+  "deskTitle": {
+    "message": "Mesa de venda"
+  },
+  "deskOpenBtn": {
+    "message": "Abrir mesa de venda"
+  },
+  "deskOneBtn": {
+    "message": "Quanto eu receberia?"
+  },
+  "deskClose": {
+    "message": "Fechar"
+  },
+  "deskIntro": {
+    "message": "Aqui só há cálculo. Nada é anunciado daqui: copie o preço e venda na janela da Steam."
+  },
+  "deskNoWallet": {
+    "message": "Esta página não mostra a moeda e as taxas da sua carteira, então nada é calculado. Recarregue o inventário com a conta conectada."
+  },
+  "deskNotYours": {
+    "message": "A mesa de venda só funciona no seu próprio inventário."
+  },
+  "deskSkipped": {
+    "message": "{0} item(ns) de fora: não negociáveis ou fora deste inventário."
+  },
+  "deskSelectionChanged": {
+    "message": "O item aberto mudou. Escolha o item e tente de novo."
+  },
+  "deskUnknown": {
+    "message": "desconhecido"
+  },
+  "deskCopy": {
+    "message": "Copiar preço"
+  },
+  "deskCopied": {
+    "message": "{0} copiado"
+  },
+  "deskCopyFailed": {
+    "message": "O navegador não permitiu copiar."
+  },
+  "deskRefresh": {
+    "message": "Atualizar preço"
+  },
+  "deskCopyId": {
+    "message": "Cópia nº {0}"
+  },
+  "deskHave": {
+    "message": "{0} nesta pilha"
+  },
+  "deskQuantity": {
+    "message": "Quantidade"
+  },
+  "deskStart": {
+    "message": "Partir de"
+  },
+  "deskMatch": {
+    "message": "Anúncio mais barato"
+  },
+  "deskUnder": {
+    "message": "Um passo abaixo do mais barato"
+  },
+  "deskTopBuyer": {
+    "message": "Maior ordem de compra"
+  },
+  "deskManual": {
+    "message": "Meu próprio preço"
+  },
+  "deskBuyerPrice": {
+    "message": "Comprador paga"
+  },
+  "deskBuyerPays": {
+    "message": "Comprador paga"
+  },
+  "deskYouGet": {
+    "message": "Você recebe"
+  },
+  "deskLowest": {
+    "message": "Mais barato"
+  },
+  "deskHighestBuy": {
+    "message": "Maior compra"
+  },
+  "deskUsual": {
+    "message": "Usual (mediana)"
+  },
+  "deskAsking": {
+    "message": "Consultando a Steam…"
+  },
+  "deskFailed": {
+    "message": "A Steam não deu um preço. Tente de novo ou digite o seu."
+  },
+  "deskRateLimited": {
+    "message": "A Steam pediu para ir mais devagar e a consulta parou. Tente de novo em alguns minutos."
+  },
+  "deskNoPrice": {
+    "message": "Sem preço, nada é calculado. Digite um preço, como 1.25."
+  },
+  "deskBadQuantity": {
+    "message": "A quantidade deve ser um número inteiro de 1 a {0}."
+  },
+  "deskTooLow": {
+    "message": "Este preço não cobre as taxas da Steam."
+  },
+  "deskRounded": {
+    "message": "A Steam não consegue cobrar exatamente {0}; o preço abaixo mais próximo é {1}."
+  },
+  "deskBelowUsual": {
+    "message": "{0}% abaixo do preço usual"
+  },
+  "deskNoUsual": {
+    "message": "Sem preço usual para comparar"
+  },
+  "deskTotal": {
+    "message": "Você receberia {0} por todas as {2} linhas"
+  },
+  "deskTotalPartial": {
+    "message": "Parcial: {0} por {1} de {2} linhas. As outras não têm valor."
+  },
+  "deskTotalNone": {
+    "message": "Ainda sem total."
+  },
+  "deskOld": {
+    "message": "Preço com mais de um minuto"
+  },
+  "deskFresh": {
+    "message": "Preço verificado agora"
+  },
+  "tradeChanged": {
+    "message": "Esta oferta mudou desde que você olhou"
+  },
+  "tradeSeen": {
+    "message": "Já vi"
+  },
+  "tradeAdded": {
+    "message": "adicionado: {0}"
+  },
+  "tradeRemoved": {
+    "message": "removido: {0}"
+  },
+  "tradeSwapped": {
+    "message": "trocado por outra cópia com o mesmo nome: {0}"
+  },
+  "tradeAmount": {
+    "message": "quantidade alterada: {0}, de {1} para {2}"
+  },
+  "tradeKnownValue": {
+    "message": "valor conhecido"
+  },
+  "tradeNoPrice": {
+    "message": "{0} sem preço"
+  },
+  "tradeUntradable": {
+    "message": "{0} marcados como não trocáveis"
+  },
+  "tradePartial": {
+    "message": "Alguns itens não têm preço, então não dá para comparar os lados."
+  },
+  "tradePriorCount": {
+    "message": "Você viu {0} oferta(s) anterior(es) com este parceiro neste navegador."
+  },
+  "tradeFlagGiveOnly": {
+    "message": "Você dá itens e não recebe nada."
+  },
+  "tradeFlagSameName": {
+    "message": "Os dois lados têm um item com o mesmo nome. São cópias diferentes; compare."
+  },
+  "tradeFlagOneForMany": {
+    "message": "Você dá um item valioso por muitos baratos."
+  },
+  "holdKeep": {
+    "message": "Continue segurando…"
   }
 }

@@ -126,7 +126,8 @@ function sendsSteamCookies(url) {
 const inflight = new Map();
 
 function doFetchJson(req) {
-  if (!req.cacheKey) return fetchJsonUncached(req);
+  // A fresh request never shares an answer that was already on its way.
+  if (!req.cacheKey || req.fresh) return fetchJsonUncached(req);
   if (inflight.has(req.cacheKey)) return inflight.get(req.cacheKey);
   const p = fetchJsonUncached(req).finally(() => inflight.delete(req.cacheKey));
   inflight.set(req.cacheKey, p);
@@ -140,8 +141,8 @@ const REDUCERS = {
   ownedgames: (d) => SE.steamData.ownedAppIds(d)
 };
 
-async function fetchJsonUncached({ url, method = 'GET', headers, body, cacheKey, ttl, reduce }) {
-  if (cacheKey) {
+async function fetchJsonUncached({ url, method = 'GET', headers, body, cacheKey, ttl, reduce, fresh }) {
+  if (cacheKey && !fresh) {
     const cached = await cacheGet(cacheKey);
     if (cached !== null) return { ok: true, data: cached, cached: true };
   }

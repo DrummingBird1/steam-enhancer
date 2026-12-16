@@ -118,28 +118,6 @@
     return total > 0 && pct <= 100 ? { pct, total } : null;
   };
 
-  // Steam Community Market fees, in integer cents of the wallet currency.
-  // The seller sets what they receive; the buyer pays that plus a 5% Steam fee
-  // and a (usually 10%) publisher fee, each rounded down with a 1-cent minimum.
-  // Mirrors how the market's own sell dialog computes it.
-  SE.marketFees = {
-    buyerPays(receiveCents, publisherFee = 0.10) {
-      const r = Math.max(1, Math.floor(receiveCents));
-      const steam = Math.max(1, Math.floor(r * 0.05));
-      const pub = publisherFee > 0 ? Math.max(1, Math.floor(r * publisherFee)) : 0;
-      return r + steam + pub;
-    },
-    // Largest amount the seller can receive while the buyer pays at most `buyerCents`.
-    sellerReceives(buyerCents, publisherFee = 0.10) {
-      const b = Math.floor(buyerCents);
-      if (b < 3) return 0;
-      let r = Math.max(1, Math.floor(b / (1.05 + publisherFee)));
-      while (SE.marketFees.buyerPays(r + 1, publisherFee) <= b) r++;
-      while (r > 1 && SE.marketFees.buyerPays(r, publisherFee) > b) r--;
-      return SE.marketFees.buyerPays(r, publisherFee) <= b ? r : 0;
-    }
-  };
-
   SE.formatMoney = (amount, currency = 'USD', locale = undefined) => {
     if (amount == null || !Number.isFinite(amount)) return '—';
     try {

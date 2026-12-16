@@ -93,6 +93,16 @@
   // pages, logged in) and remembered, so pages without it still know.
   // `known: false` means we fell back to a guess — callers that move money
   // (selling) must refuse in that case rather than list at a wrong price.
+  // The wallet on this very page, with its price rules, for the sell desk. null when the page doesn't say: unlike
+  // SE.walletCurrency() below it never uses a currency remembered from another page or account.
+  SE.liveWallet = async () => {
+    const r = await SE.pageCall('wallet');
+    const info = r?.ok ? r.result?.info : null;
+    const id = Number(info?.wallet_currency);
+    const rules = SE.walletRules.fromWalletInfo(info);
+    return STEAM_CURRENCY[id] && rules ? { id, iso: STEAM_CURRENCY[id], rules } : null;
+  };
+
   const WALLET_KEY = 'se_wallet_currency';
   let walletPromise = null;
   SE.walletCurrency = () => {

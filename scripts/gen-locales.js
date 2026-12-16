@@ -152,10 +152,8 @@ const T = {
   sortByValueBtn: { en: 'Sort by value ↓', he: 'מיון לפי שווי ↓', ru: 'Сортировка по стоимости ↓', de: 'Nach Wert sortieren ↓', ptBR: 'Ordenar por valor ↓' },
   groupByTypeBtn: { en: 'Group by type', he: 'קיבוץ לפי סוג', ru: 'Группировать по типу', de: 'Nach Typ gruppieren', ptBR: 'Agrupar por tipo' },
   rarityBreakdownBtn: { en: 'Rarity/quality breakdown', he: 'פירוט לפי נדירות/איכות', ru: 'Разбивка по редкости/качеству', de: 'Seltenheit/Qualität-Aufschlüsselung', ptBR: 'Detalhamento por raridade/qualidade' },
-  massListBtn: { en: 'Mass-list at median…', he: 'רישום המוני לפי חציון…', ru: 'Массовое выставление по медиане…', de: 'Massen-Angebot zum Median…', ptBR: 'Listar em massa pela mediana…' },
-  selectItemsBtn: { en: 'Select items to sell', he: 'בחר פריטים למכירה', ru: 'Выбрать предметы для продажи', de: 'Artikel zum Verkauf auswählen', ptBR: 'Selecionar itens para vender' },
+  selectItemsBtn: { en: 'Select items', he: 'בחירת פריטים', ru: 'Выбрать предметы', de: 'Gegenstände auswählen', ptBR: 'Selecionar itens' },
   selectingBtn: { en: 'Selecting… (click to stop)', he: 'בוחר… (לחץ לעצירה)', ru: 'Выбор… (нажмите, чтобы остановить)', de: 'Auswahl läuft… (zum Stoppen klicken)', ptBR: 'Selecionando… (clique para parar)' },
-  listSelectedBtn: { en: 'List selected…', he: 'רשום את הנבחרים…', ru: 'Выставить выбранное…', de: 'Auswahl anbieten…', ptBR: 'Listar selecionados…' },
   cs2StickerBtn: { en: 'CS2 sticker prices', he: 'מחירי מדבקות CS2', ru: 'Цены на наклейки CS2', de: 'CS2-Sticker-Preise', ptBR: 'Preços de adesivos CS2' },
   exportJsonBtn: { en: 'Export JSON', he: 'ייצא JSON', ru: 'Экспорт в JSON', de: 'JSON exportieren', ptBR: 'Exportar JSON' },
 
@@ -205,38 +203,15 @@ const T = {
 
   // v1.5.0
   netWord: { en: 'you get', he: 'תקבל', ru: 'вы получите', de: 'du erhältst', ptBR: 'você recebe' },
-  buyerPaysWord: { en: 'buyer pays', he: 'הקונה משלם', ru: 'покупатель платит', de: 'Käufer zahlt', ptBR: 'comprador paga' },
-  youReceiveWord: { en: 'you receive', he: 'אתה מקבל', ru: 'вы получите', de: 'du erhältst', ptBR: 'você recebe' },
-  walletUnknown: {
-    en: 'Could not read your Steam wallet currency on this page, so nothing will be listed. Reload the inventory page while signed in and try again.',
-    he: 'לא הצלחנו לקרוא את מטבע הארנק שלך ב-Steam בעמוד הזה, ולכן שום דבר לא יוצע למכירה. טען מחדש את עמוד המלאי כשאתה מחובר ונסה שוב.',
-    ru: 'Не удалось определить валюту вашего кошелька Steam на этой странице, поэтому ничего не будет выставлено. Перезагрузите инвентарь, войдя в аккаунт, и попробуйте снова.',
-    de: 'Die Währung deiner Steam-Geldbörse konnte auf dieser Seite nicht gelesen werden, daher wird nichts eingestellt. Lade das Inventar angemeldet neu und versuche es erneut.',
-    ptBR: 'Não foi possível ler a moeda da sua carteira Steam nesta página, então nada será anunciado. Recarregue o inventário com a sessão iniciada e tente novamente.'
-  },
 
   // v1.5.0 — strings that were hardcoded English in content scripts.
   // {0}, {1}… are filled in by SE.t(key, ...values).
-  invSampling: {
-    en: 'Sampling first 25 marketable items…',
-    he: 'דוגם את 25 הפריטים הסחירים הראשונים…',
-    ru: 'Оцениваем первые 25 продаваемых предметов…',
-    de: 'Bewerte die ersten 25 handelbaren Gegenstände…',
-    ptBR: 'Avaliando os primeiros 25 itens comercializáveis…'
-  },
   invReadFailed: {
     en: 'Could not read inventory.',
     he: 'לא הצלחנו לקרוא את המלאי.',
     ru: 'Не удалось прочитать инвентарь.',
     de: 'Inventar konnte nicht gelesen werden.',
     ptBR: 'Não foi possível ler o inventário.'
-  },
-  invValueResult: {
-    en: 'Sampled {0}/25 · avg ≈ {1} · {2} marketable · estimate ≈ {3}',
-    he: 'נדגמו {0}/25 · ממוצע ≈ {1} · {2} סחירים · הערכה ≈ {3}',
-    ru: 'Оценено {0}/25 · в среднем ≈ {1} · продаваемых: {2} · итого ≈ {3}',
-    de: '{0}/25 bewertet · Ø ≈ {1} · {2} handelbar · Schätzung ≈ {3}',
-    ptBR: '{0}/25 avaliados · média ≈ {1} · {2} comercializáveis · estimativa ≈ {3}'
   },
   invNoDuplicates: {
     en: 'No duplicates.',
@@ -273,13 +248,7 @@ const T = {
     de: 'Bewerte Kacheln zum Sortieren (die ersten 60)…',
     ptBR: 'Precificando itens para ordenar (os primeiros 60)…'
   },
-  invSorted: {
-    en: 'Sorted {0} tiles by estimated value (highest first).',
-    he: 'מוינו {0} פריטים לפי ערך משוער (מהגבוה לנמוך).',
-    ru: 'Отсортировано предметов: {0} по оценочной стоимости (сначала дорогие).',
-    de: '{0} Kacheln nach geschätztem Wert sortiert (höchster zuerst).',
-    ptBR: '{0} itens ordenados por valor estimado (maior primeiro).'
-  },
+  invSorted: { en: 'Sorted {0} items, {1} with a price. Items without a price are last.', he: 'מוינו {0} פריטים, ל-{1} יש מחיר. פריטים בלי מחיר בסוף.', ru: 'Отсортировано: {0}, с ценой: {1}. Предметы без цены в конце.', de: '{0} Gegenstände sortiert, {1} mit Preis. Ohne Preis stehen sie am Ende.', ptBR: '{0} itens ordenados, {1} com preço. Os sem preço ficam no fim.' },
   invGrouped: {
     en: 'Grouped {0} tiles into {1} type(s): {2}',
     he: 'קובצו {0} פריטים ל-{1} סוגים: {2}',
@@ -301,13 +270,7 @@ const T = {
     de: 'Auswahlmodus an — {0} ausgewählt',
     ptBR: 'Modo de seleção ativo — {0} selecionado(s)'
   },
-  invNoneSelected: {
-    en: 'No items selected. Click "Select items to sell", then click checkboxes on tiles.',
-    he: 'לא נבחרו פריטים. לחץ על "בחר פריטים למכירה" ואז סמן את הפריטים.',
-    ru: 'Ничего не выбрано. Нажмите «Выбрать предметы для продажи» и отметьте предметы.',
-    de: 'Nichts ausgewählt. Klicke auf „Gegenstände zum Verkauf auswählen“ und hake dann Kacheln an.',
-    ptBR: 'Nenhum item selecionado. Clique em "Selecionar itens para vender" e marque os itens.'
-  },
+  invNoneSelected: { en: 'No items selected. Click "Select items", then tick items.', he: 'לא נבחרו פריטים. לוחצים על "בחירת פריטים" ומסמנים פריטים.', ru: 'Ничего не выбрано. Нажмите «Выбрать предметы» и отметьте нужные.', de: 'Nichts ausgewählt. Klicke auf „Gegenstände auswählen“ und markiere sie.', ptBR: 'Nenhum item selecionado. Clique em "Selecionar itens" e marque-os.' },
   invNoneMarketableSelected: {
     en: 'None of the selected items are marketable.',
     he: 'אף אחד מהפריטים שנבחרו אינו סחיר.',
@@ -315,13 +278,7 @@ const T = {
     de: 'Keiner der ausgewählten Gegenstände ist handelbar.',
     ptBR: 'Nenhum dos itens selecionados é comercializável.'
   },
-  invFewSnapshots: {
-    en: 'Only {0} snapshot(s) so far — click "Estimate value" a few more times over the coming days to build a trend.',
-    he: 'רק {0} תמונות מצב עד עכשיו — לחץ על "הערך שווי" עוד כמה פעמים בימים הקרובים כדי לבנות מגמה.',
-    ru: 'Пока снимков: {0} — нажмите «Оценить стоимость» ещё несколько раз в ближайшие дни, чтобы построить график.',
-    de: 'Bisher nur {0} Momentaufnahme(n) — klicke in den nächsten Tagen noch ein paar Mal auf „Wert schätzen“, um einen Verlauf aufzubauen.',
-    ptBR: 'Apenas {0} registro(s) até agora — clique em "Estimar valor" mais algumas vezes nos próximos dias para formar uma tendência.'
-  },
+  invFewSnapshots: { en: 'Only {0} full value(s) saved so far. Each time "Estimate value" finishes pricing every item, one is saved.', he: 'נשמרו עד כה {0} ערכים מלאים. ערך נשמר בכל פעם ש"הערכת שווי" מסיימת לתמחר את כל הפריטים.', ru: 'Сохранено полных оценок: {0}. Оценка сохраняется, когда все предметы получили ответ о цене.', de: 'Bisher {0} vollständige Werte gespeichert. Gespeichert wird, sobald alle Gegenstände abgefragt sind.', ptBR: 'Só {0} valor(es) completo(s) salvo(s). Um é salvo sempre que todos os itens são consultados.' },
   invSnapshotsRecorded: {
     en: '{0} snapshots recorded from your own "Estimate value" clicks on this page.',
     he: 'נרשמו {0} תמונות מצב מהלחיצות שלך על "הערך שווי" בעמוד הזה.',
@@ -342,69 +299,6 @@ const T = {
     ru: 'В текущем виде нет продаваемых предметов.',
     de: 'Keine handelbaren Gegenstände in der aktuellen Ansicht.',
     ptBR: 'Nenhum item comercializável na visualização atual.'
-  },
-  invDryRun: {
-    en: 'Dry run — pricing {0} items (nothing listed yet)…',
-    he: 'הרצת ניסיון — מתמחר {0} פריטים (שום דבר עוד לא הוצע למכירה)…',
-    ru: 'Пробный прогон — оцениваем предметов: {0} (ничего не выставлено)…',
-    de: 'Probelauf — bewerte {0} Gegenstände (noch nichts eingestellt)…',
-    ptBR: 'Simulação — precificando {0} itens (nada anunciado ainda)…'
-  },
-  invNoMedian: {
-    en: 'No items had a usable median price.',
-    he: 'לאף פריט לא היה מחיר חציוני שמיש.',
-    ru: 'Ни у одного предмета нет подходящей медианной цены.',
-    de: 'Kein Gegenstand hatte einen brauchbaren Medianpreis.',
-    ptBR: 'Nenhum item tinha um preço mediano utilizável.'
-  },
-  invConfirmMassList: {
-    en: '⚠ Confirm: actually list these {0} items for sale',
-    he: '⚠ אישור: להציע באמת את {0} הפריטים האלה למכירה',
-    ru: '⚠ Подтвердить: выставить на продажу предметов: {0}',
-    de: '⚠ Bestätigen: diese {0} Gegenstände wirklich zum Verkauf einstellen',
-    ptBR: '⚠ Confirmar: anunciar de verdade estes {0} itens à venda'
-  },
-  invCancelHint: {
-    en: 'You can cancel any listing from the Market page. Listings still need mobile-authenticator confirmation.',
-    he: 'אפשר לבטל כל הצעה מעמוד ה-Market. ההצעות עדיין דורשות אישור במאמת הנייד.',
-    ru: 'Любой лот можно снять на странице торговой площадки. Лоты всё равно нужно подтвердить в мобильном аутентификаторе.',
-    de: 'Jedes Angebot lässt sich auf der Marktseite zurückziehen. Angebote müssen weiterhin im mobilen Authentifikator bestätigt werden.',
-    ptBR: 'Você pode cancelar qualquer anúncio na página do Mercado. Os anúncios ainda precisam de confirmação no autenticador móvel.'
-  },
-  invPricingSelected: {
-    en: 'Pricing {0} selected item(s) — edit prices below, nothing listed yet.',
-    he: 'מתמחר {0} פריטים שנבחרו — ערוך את המחירים למטה, שום דבר עוד לא הוצע.',
-    ru: 'Оцениваем выбранные предметы: {0} — исправьте цены ниже, пока ничего не выставлено.',
-    de: 'Bewerte {0} ausgewählte(n) Gegenstand/Gegenstände — Preise unten anpassen, noch nichts eingestellt.',
-    ptBR: 'Precificando {0} item(ns) selecionado(s) — edite os preços abaixo, nada anunciado ainda.'
-  },
-  invConfirmSelected: {
-    en: '⚠ Confirm: list these {0} selected items',
-    he: '⚠ אישור: להציע את {0} הפריטים שנבחרו',
-    ru: '⚠ Подтвердить: выставить выбранные предметы ({0})',
-    de: '⚠ Bestätigen: diese {0} ausgewählten Gegenstände einstellen',
-    ptBR: '⚠ Confirmar: anunciar estes {0} itens selecionados'
-  },
-  invListing: {
-    en: 'Listing…',
-    he: 'מציע למכירה…',
-    ru: 'Выставляем…',
-    de: 'Wird eingestellt…',
-    ptBR: 'Anunciando…'
-  },
-  invListedResult: {
-    en: 'Listed {0}/{1}. Check the Market page and confirm via mobile authenticator.',
-    he: 'הוצעו {0}/{1}. בדוק בעמוד ה-Market ואשר במאמת הנייד.',
-    ru: 'Выставлено {0}/{1}. Проверьте торговую площадку и подтвердите в мобильном аутентификаторе.',
-    de: '{0}/{1} eingestellt. Prüfe die Marktseite und bestätige im mobilen Authentifikator.',
-    ptBR: '{0}/{1} anunciados. Confira a página do Mercado e confirme no autenticador móvel.'
-  },
-  medianWord: {
-    en: 'median',
-    he: 'חציון',
-    ru: 'медиана',
-    de: 'Median',
-    ptBR: 'mediana'
   },
   libTotalHours: {
     en: 'Total: {0} hours',
@@ -566,13 +460,6 @@ const T = {
     ru: 'Не удалось конвертировать (нет курса).',
     de: 'Umrechnung fehlgeschlagen (kein Kurs).',
     ptBR: 'Falha na conversão (sem cotação).'
-  },
-  tradePriorOffers: {
-    en: 'Seen {0} prior offer(s) with this partner in this browser · avg value gap {1}%',
-    he: 'נראו {0} הצעות קודמות עם השותף הזה בדפדפן הזה · פער ערך ממוצע {1}%',
-    ru: 'Предыдущих предложений с этим партнёром в этом браузере: {0} · средняя разница в стоимости {1}%',
-    de: '{0} frühere(s) Angebot(e) mit diesem Partner in diesem Browser · durchschnittliche Wertdifferenz {1} %',
-    ptBR: '{0} oferta(s) anterior(es) com este parceiro neste navegador · diferença média de valor {1}%'
   },
   tradeNone: {
     en: '{0}: (none)',
@@ -755,9 +642,6 @@ const T = {
   regionNote: { en: 'Converted to {0} at today\'s exchange rate. Buying from another region\'s store usually isn\'t allowed by Steam.', he: 'הומר ל-{0} לפי שער היום. Steam בדרך כלל לא מאפשר לקנות מחנות של אזור אחר.', ru: 'Пересчитано в {0} по сегодняшнему курсу. Покупать в магазине другого региона Steam обычно не разрешает.', de: 'Umgerechnet in {0} zum heutigen Kurs. Käufe im Shop einer anderen Region erlaubt Steam meist nicht.', ptBR: 'Convertido para {0} pelo câmbio de hoje. Comprar na loja de outra região geralmente não é permitido pela Steam.' },
 
   // v1.5.0 — Market Pro.
-  quickSellBtn: { en: 'Quick sell', he: 'מכירה מהירה', ru: 'Быстрая продажа', de: 'Schnellverkauf', ptBR: 'Venda rápida' },
-  instantSellBtn: { en: 'Instant sell', he: 'מכירה מיידית', ru: 'Мгновенная продажа', de: 'Sofortverkauf', ptBR: 'Venda instantânea' },
-  qsNoListings: { en: 'Nobody is selling this item right now, so there\'s nothing to undercut.', he: 'אף אחד לא מוכר את הפריט הזה כרגע, אז אין מה לעקוף.', ru: 'Сейчас этот предмет никто не продаёт — некого опережать.', de: 'Gerade verkauft niemand diesen Gegenstand, es gibt nichts zu unterbieten.', ptBR: 'Ninguém está vendendo este item agora, então não há o que superar.' },
   healthMissNote: { en: "Steam Enhancer couldn't find its place on this page ({0}). Steam may have changed it.", he: 'Steam Enhancer לא מצא את המקום שלו בעמוד ({0}). ייתכן ש-Steam שינה אותו.', ru: 'Steam Enhancer не нашёл своё место на этой странице ({0}). Возможно, Steam изменил её.', de: 'Steam Enhancer hat seinen Platz auf dieser Seite nicht gefunden ({0}). Vielleicht hat Steam sie geändert.', ptBR: 'O Steam Enhancer não encontrou seu lugar nesta página ({0}). A Steam pode tê-la alterado.' },
   healthReport: { en: 'Report a problem', he: 'דווח על בעיה', ru: 'Сообщить о проблеме', de: 'Problem melden', ptBR: 'Relatar um problema' },
   healthDismiss: { en: 'Dismiss', he: 'סגור', ru: 'Закрыть', de: 'Schließen', ptBR: 'Dispensar' },
@@ -773,10 +657,8 @@ const T = {
   moreFromSolvaris: { en: 'More from Solvaris', he: 'עוד מ־Solvaris', ru: 'Другие проекты Solvaris', de: 'Mehr von Solvaris', ptBR: 'Mais da Solvaris' },
   supportProject: { en: 'Support this project', he: 'תמכו בפרויקט', ru: 'Поддержать проект', de: 'Dieses Projekt unterstützen', ptBR: 'Apoie este projeto' },
   popupReport: { en: 'Report a problem', he: 'דווח על בעיה', ru: 'Сообщить о проблеме', de: 'Problem melden', ptBR: 'Relatar um problema' },
-  qsNoOrderBook: { en: "Couldn't read this item's order book: Steam's Market Beta page doesn't include it. Use quick sell, or the classic market (Exit Market Beta).", he: 'לא הצלחתי לקרוא את ספר ההזמנות של הפריט: עמוד ה-Market Beta של Steam לא כולל אותו. אפשר להשתמש במכירה מהירה, או ב-Market הקלאסי (Exit Market Beta).', ru: 'Не удалось прочитать книгу заказов: страница Market Beta её не содержит. Используйте быструю продажу или классическую торговую площадку (Exit Market Beta).', de: 'Das Orderbuch konnte nicht gelesen werden: Die Market-Beta-Seite von Steam enthält es nicht. Nutze den Schnellverkauf oder den klassischen Markt (Exit Market Beta).', ptBR: 'Não foi possível ler o livro de ofertas: a página Market Beta do Steam não o inclui. Use a venda rápida ou o mercado clássico (Exit Market Beta).' },
   keepNLabel: { en: 'Keep of each:', he: 'השאר מכל פריט:', ru: 'Оставить каждого:', de: 'Behalte je Gegenstand:', ptBR: 'Manter de cada:' },
-  keepNTitle: { en: 'Mass-list keeps this many copies of every item', he: 'רישום המוני משאיר כמות כזו מכל פריט', ru: 'Массовое выставление оставит столько копий каждого предмета', de: 'Das Massen-Angebot behält so viele Exemplare jedes Gegenstands', ptBR: 'A listagem em massa mantém essa quantidade de cópias de cada item' },
-  keepNNote: { en: 'Keeping {0} of each item.', he: 'משאירים {0} מכל פריט.', ru: 'Оставляем по {0} каждого предмета.', de: 'Behalte {0} von jedem Gegenstand.', ptBR: 'Mantendo {0} de cada item.' },
+  keepNTitle: { en: 'How many copies of each item to keep when picking spares', he: 'כמה עותקים להשאיר מכל פריט בבחירת העודפים', ru: 'Сколько копий каждого предмета оставить при выборе лишних', de: 'Wie viele Exemplare je Gegenstand behalten werden', ptBR: 'Quantas cópias de cada item manter ao escolher as repetidas' },
   itadUnavailable: { en: "IsThereAnyDeal isn't answering right now. Try again later.", he: 'IsThereAnyDeal לא עונה כרגע. נסו שוב מאוחר יותר.', ru: 'IsThereAnyDeal сейчас не отвечает. Попробуйте позже.', de: 'IsThereAnyDeal antwortet gerade nicht. Versuche es später erneut.', ptBR: 'O IsThereAnyDeal não está respondendo agora. Tente mais tarde.' },
   protonUnavailable: { en: "isn't answering right now", he: 'לא עונה כרגע', ru: 'сейчас не отвечает', de: 'antwortet gerade nicht', ptBR: 'não está respondendo agora' },
   fxUnavailable: { en: "Exchange rates aren't available right now, so the regional prices can't be compared.", he: 'שערי החליפין לא זמינים כרגע, ולכן אי אפשר להשוות מחירים אזוריים.', ru: 'Курсы валют сейчас недоступны, поэтому региональные цены сравнить нельзя.', de: 'Wechselkurse sind gerade nicht verfügbar, die Regionalpreise lassen sich deshalb nicht vergleichen.', ptBR: 'As taxas de câmbio não estão disponíveis agora, então os preços regionais não podem ser comparados.' },
@@ -800,32 +682,16 @@ const T = {
   optFriendsToCheckHint: { en: 'More friends means more requests the first time; each friend is remembered for 6 hours.', he: 'יותר חברים אומר יותר בקשות בפעם הראשונה. כל חבר נשמר ל-6 שעות.', ru: 'Больше друзей — больше запросов в первый раз; каждый друг запоминается на 6 часов.', de: 'Mehr Freunde bedeuten beim ersten Mal mehr Anfragen; jeder Freund wird 6 Stunden gemerkt.', ptBR: 'Mais amigos significam mais requisições na primeira vez; cada amigo é lembrado por 6 horas.' },
   opt_showFab: { en: 'Show the floating "SE" badge on Steam pages', he: 'הצג את תג "SE" הצף בעמודי Steam', ru: 'Показывать плавающий значок «SE» на страницах Steam', de: 'Schwebendes „SE“-Symbol auf Steam-Seiten anzeigen', ptBR: 'Mostrar o botão flutuante "SE" nas páginas da Steam' },
   opt_showFloatingTools: { en: 'Show the floating tool panels on pages Steam rebuilt (library bar, Market Beta tools)', he: 'הצג את פאנלי הכלים הצפים בעמודים ש-Steam בנה מחדש (סרגל ספרייה, כלי Market Beta)', ru: 'Показывать плавающие панели инструментов на перестроенных страницах (панель библиотеки, инструменты Market Beta)', de: 'Schwebende Werkzeugleisten auf neu gebauten Steam-Seiten zeigen (Bibliotheksleiste, Market-Beta-Werkzeuge)', ptBR: 'Mostrar os painéis flutuantes nas páginas que a Steam refez (barra da biblioteca, ferramentas do Market Beta)' },
-  qsOrderBookCurrency: { en: "The order book is in a different currency than your wallet, so nothing was priced from it. Nothing was listed.", he: 'ספר ההזמנות במטבע שונה ממטבע הארנק שלך, ולכן לא תומחר ממנו שום דבר. שום דבר לא הוצע למכירה.', ru: 'Книга заказов в другой валюте, чем ваш кошелёк, поэтому цена по ней не назначалась. Ничего не выставлено.', de: 'Das Orderbuch ist in einer anderen Währung als deine Geldbörse, deshalb wurde nichts daraus bepreist. Nichts wurde eingestellt.', ptBR: 'O livro de ofertas está em outra moeda que a da sua carteira, então nada foi precificado a partir dele. Nada foi anunciado.' },
-  qsNoBuyOrders: { en: 'No buy orders for this item (or the order book needs you to be signed in).', he: 'אין הזמנות קנייה לפריט הזה (או שספר ההזמנות דורש התחברות).', ru: 'На этот предмет нет запросов на покупку (или для книги заказов нужно войти).', de: 'Keine Kaufaufträge für diesen Gegenstand (oder das Orderbuch erfordert eine Anmeldung).', ptBR: 'Não há ordens de compra para este item (ou o livro de ofertas exige login).' },
-  qsSelectionChanged: { en: 'The selected item changed. Nothing was listed; pick the item and try again.', he: 'הפריט שנבחר השתנה. שום דבר לא הוצע למכירה; בחר את הפריט ונסה שוב.', ru: 'Выбранный предмет изменился. Ничего не выставлено; выберите предмет и попробуйте снова.', de: 'Die Auswahl hat sich geändert. Nichts wurde eingestellt; wähle den Gegenstand und versuche es erneut.', ptBR: 'O item selecionado mudou. Nada foi anunciado; selecione o item e tente de novo.' },
-  perItemWord: { en: 'each', he: 'ליחידה', ru: 'за штуку', de: 'pro Stück', ptBR: 'cada' },
   ctxSearchItad: { en: 'Find lowest price on IsThereAnyDeal', he: 'חפש את המחיר הנמוך ב-IsThereAnyDeal', ru: 'Найти лучшую цену на IsThereAnyDeal', de: 'Bestpreis auf IsThereAnyDeal suchen', ptBR: 'Procurar menor preço no IsThereAnyDeal' },
   ctxSearchSteamDb: { en: 'Search on SteamDB', he: 'חפש ב-SteamDB', ru: 'Искать на SteamDB', de: 'Auf SteamDB suchen', ptBR: 'Pesquisar no SteamDB' },
   ctxSearchProtonDb: { en: 'Check ProtonDB rating', he: 'בדוק דירוג ב-ProtonDB', ru: 'Проверить рейтинг ProtonDB', de: 'ProtonDB-Bewertung prüfen', ptBR: 'Ver avaliação no ProtonDB' },
-  qsConfirm: { en: '⚠ Confirm: list it', he: '⚠ אישור: להציע למכירה', ru: '⚠ Подтвердить: выставить', de: '⚠ Bestätigen: einstellen', ptBR: '⚠ Confirmar: anunciar' },
-  qsListed: { en: 'Listed.', he: 'הוצע למכירה.', ru: 'Выставлено.', de: 'Eingestellt.', ptBR: 'Anunciado.' },
-  qsListedConfirm: { en: 'Listed — confirm it in the Steam mobile app.', he: 'הוצע — אשר באפליקציית Steam בנייד.', ru: 'Выставлено — подтвердите в мобильном приложении Steam.', de: 'Eingestellt — bestätige es in der Steam-App.', ptBR: 'Anunciado — confirme no app da Steam.' },
-  qsFailed: { en: 'Steam refused the listing: {0}', he: 'Steam דחה את ההצעה: {0}', ru: 'Steam отклонил лот: {0}', de: 'Steam hat das Angebot abgelehnt: {0}', ptBR: 'A Steam recusou o anúncio: {0}' },
-  cancelWord: { en: 'Cancel', he: 'ביטול', ru: 'Отмена', de: 'Abbrechen', ptBR: 'Cancelar' },
   myListingsTitle: { en: 'My listings:', he: 'ההצעות שלי:', ru: 'Мои лоты:', de: 'Meine Angebote:', ptBR: 'Meus anúncios:' },
   checkListingsBtn: { en: 'Check prices', he: 'בדוק מחירים', ru: 'Проверить цены', de: 'Preise prüfen', ptBR: 'Verificar preços' },
-  selectUndercutBtn: { en: 'Select undercut', he: 'סמן את מי שעקפו', ru: 'Выбрать перебитые', de: 'Unterbotene auswählen', ptBR: 'Selecionar superados' },
-  selectNoneBtn: { en: 'Select none', he: 'בטל סימון', ru: 'Снять выбор', de: 'Auswahl aufheben', ptBR: 'Desmarcar' },
-  removeSelectedBtn: { en: 'Remove selected', he: 'הסר מסומנים', ru: 'Снять выбранные', de: 'Ausgewählte entfernen', ptBR: 'Remover selecionados' },
   myListingsSummary: { en: '{0} listings · you\'d receive {1}', he: '{0} הצעות · תקבל {1}', ru: 'Лотов: {0} · вы получите {1}', de: '{0} Angebote · du erhältst {1}', ptBR: '{0} anúncios · você receberia {1}' },
   checkingListings: { en: 'Checking {0}/{1}…', he: 'בודק {0}/{1}…', ru: 'Проверка {0}/{1}…', de: 'Prüfe {0}/{1}…', ptBR: 'Verificando {0}/{1}…' },
-  listingsChecked: { en: 'Checked {0} listings · {1} undercut', he: 'נבדקו {0} הצעות · {1} נעקפו', ru: 'Проверено лотов: {0} · перебито: {1}', de: '{0} Angebote geprüft · {1} unterboten', ptBR: '{0} anúncios verificados · {1} superados' },
+  listingsChecked: { en: 'Checked {0} of {2} listings · {1} undercut', he: 'נבדקו {0} מתוך {2} הצעות · {1} נעקפו במחיר', ru: 'Проверено {0} из {2} · перебито: {1}', de: '{0} von {2} Angeboten geprüft · {1} unterboten', ptBR: '{0} de {2} anúncios verificados · {1} com preço superado' },
   listingLowest: { en: 'LOWEST', he: 'הזול ביותר', ru: 'САМЫЙ ДЕШЁВЫЙ', de: 'GÜNSTIGSTES', ptBR: 'MAIS BARATO' },
   listingUndercut: { en: 'UNDERCUT by {0}', he: 'נעקף ב-{0}', ru: 'ПЕРЕБИТ на {0}', de: 'UNTERBOTEN um {0}', ptBR: 'SUPERADO por {0}' },
-  noneSelectedListings: { en: 'Tick the listings to remove first.', he: 'סמן קודם את ההצעות להסרה.', ru: 'Сначала отметьте лоты, которые нужно снять.', de: 'Hake zuerst die zu entfernenden Angebote an.', ptBR: 'Marque primeiro os anúncios a remover.' },
-  confirmRemoveListings: { en: 'Remove {0} listing(s) from the market?', he: 'להסיר {0} הצעות מה-Market?', ru: 'Снять с продажи лотов: {0}?', de: '{0} Angebot(e) vom Markt nehmen?', ptBR: 'Remover {0} anúncio(s) do mercado?' },
-  removingListings: { en: 'Removed {0}/{1}…', he: 'הוסרו {0}/{1}…', ru: 'Снято {0}/{1}…', de: '{0}/{1} entfernt…', ptBR: '{0}/{1} removidos…' },
-  removedListings: { en: 'Removed {0} of {1}. Reload the page to refresh Steam\'s list.', he: 'הוסרו {0} מתוך {1}. טען מחדש את העמוד כדי לרענן את הרשימה של Steam.', ru: 'Снято {0} из {1}. Перезагрузите страницу, чтобы обновить список Steam.', de: '{0} von {1} entfernt. Lade die Seite neu, um Steams Liste zu aktualisieren.', ptBR: '{0} de {1} removidos. Recarregue a página para atualizar a lista da Steam.' },
 
   // v1.5.0 — notification center.
   recentAlerts: { en: 'Recent alerts', he: 'התראות אחרונות', ru: 'Последние уведомления', de: 'Letzte Benachrichtigungen', ptBR: 'Alertas recentes' },
@@ -917,10 +783,10 @@ const T = {
   opt_enableMarketTools: { en: 'Market tools (net price, undercut, my listings)', he: 'כלי Market (מחיר נטו, עקיפה, ההצעות שלי)', ru: 'Инструменты рынка (цена после комиссии, перебить, мои лоты)', de: 'Markt-Tools (Nettopreis, Unterbieten, meine Angebote)', ptBR: 'Ferramentas do mercado (preço líquido, superar, meus anúncios)' },
   opt_showBuyOrderHelper: { en: 'Buy-order helper', he: 'עזרה בהזמנות קנייה', ru: 'Помощник запросов на покупку', de: 'Kaufauftrag-Helfer', ptBR: 'Assistente de ordens de compra' },
   opt_enableInventoryTools: { en: 'Inventory tools', he: 'כלי מלאי', ru: 'Инструменты инвентаря', de: 'Inventar-Tools', ptBR: 'Ferramentas do inventário' },
-  opt_enableQuickSell: { en: 'Quick sell / instant sell buttons', he: 'כפתורי מכירה מהירה / מיידית', ru: 'Кнопки быстрой / мгновенной продажи', de: 'Schnell- / Sofortverkauf-Buttons', ptBR: 'Botões de venda rápida / instantânea' },
+  opt_enableQuickSell: { en: 'Sell desk: fee and price calculator', he: 'שולחן מכירה: מחשבון מחיר ועמלות', ru: 'Стол продаж: расчёт цены и комиссии', de: 'Verkaufstisch: Preis- und Gebührenrechner', ptBR: 'Mesa de venda: calculadora de preço e taxas' },
   opt_showTileSortGroup: { en: 'Sort and group inventory items', he: 'מיון וקיבוץ פריטים במלאי', ru: 'Сортировка и группировка предметов', de: 'Inventar sortieren und gruppieren', ptBR: 'Ordenar e agrupar itens do inventário' },
   opt_enableTradeOfferTools: { en: 'Trade offer value summary', he: 'סיכום שווי בהצעות טרייד', ru: 'Сводка стоимости в обменах', de: 'Wertübersicht in Tauschangeboten', ptBR: 'Resumo de valor nas ofertas de troca' },
-  opt_showTradeHistory: { en: 'Remember trades per partner (this browser)', he: 'זכירת טריידים לפי שותף (בדפדפן הזה)', ru: 'Запоминать обмены с партнёрами (в этом браузере)', de: 'Tauschgeschäfte pro Partner merken (dieser Browser)', ptBR: 'Lembrar trocas por parceiro (neste navegador)' },
+  opt_showTradeHistory: { en: 'Remember offers viewed per partner (this browser)', he: 'זכירת הצעות שנצפו לפי שותף (בדפדפן הזה)', ru: 'Запоминать просмотренные предложения по партнёрам (в этом браузере)', de: 'Angesehene Angebote je Partner merken (dieser Browser)', ptBR: 'Lembrar ofertas vistas por parceiro (neste navegador)' },
   opt_showLibraryValue: { en: 'Library value estimate (/games page)', he: 'הערכת שווי הספרייה (עמוד /games)', ru: 'Оценка стоимости библиотеки (страница /games)', de: 'Wert der Bibliothek schätzen (/games-Seite)', ptBR: 'Estimativa do valor da biblioteca (página /games)' },
   opt_showBadgeTracker: { en: 'Badge progress summary (/badges page)', he: 'סיכום התקדמות תגים (עמוד /badges)', ru: 'Сводка по значкам (страница /badges)', de: 'Abzeichen-Fortschritt (/badges-Seite)', ptBR: 'Resumo de insígnias (página /badges)' },
   opt_showMediaShortcuts: { en: 'Screenshots / artwork shortcuts on profiles', he: 'קיצורי דרך לצילומי מסך ויצירות בפרופילים', ru: 'Ссылки на скриншоты и иллюстрации в профилях', de: 'Screenshot-/Artwork-Links auf Profilen', ptBR: 'Atalhos de capturas e artes nos perfis' },
@@ -932,7 +798,78 @@ const T = {
   // v1.5.0 — store page additions.
   myAchievements: { en: 'Your achievements:', he: 'ההישגים שלך:', ru: 'Ваши достижения:', de: 'Deine Erfolge:', ptBR: 'Suas conquistas:' },
   perfectGame: { en: '100%', he: '100%', ru: '100%', de: '100 %', ptBR: '100%' },
-  opt_showDeckBadge: { en: 'Steam Deck compatibility', he: 'תאימות ל-Steam Deck', ru: 'Совместимость со Steam Deck', de: 'Steam-Deck-Kompatibilität', ptBR: 'Compatibilidade com o Steam Deck' }
+  opt_showDeckBadge: { en: 'Steam Deck compatibility', he: 'תאימות ל-Steam Deck', ru: 'Совместимость со Steam Deck', de: 'Steam-Deck-Kompatibilität', ptBR: 'Compatibilidade com o Steam Deck' },
+
+  // v2.0.0: sell desk, honest values, trade offer changes.
+  stopWord: { en: 'Stop', he: 'עצירה', ru: 'Стоп', de: 'Stopp', ptBR: 'Parar' },
+  continueWord: { en: 'Continue', he: 'המשך', ru: 'Продолжить', de: 'Weiter', ptBR: 'Continuar' },
+  pricePageBtn: { en: 'Price this page', he: 'תמחור העמוד הזה', ru: 'Цены на этой странице', de: 'Diese Seite bepreisen', ptBR: 'Ver preços desta página' },
+  pricingPage: { en: 'Asked Steam for {0} of {1} prices on this page.', he: 'נשאלו {0} מתוך {1} מחירים בעמוד הזה.', ru: 'Запрошено цен: {0} из {1}.', de: '{0} von {1} Preisen dieser Seite abgefragt.', ptBR: '{0} de {1} preços desta página consultados.' },
+  selectSparesBtn: { en: 'Select spares', he: 'בחירת עודפים', ru: 'Выбрать лишние', de: 'Überzählige auswählen', ptBR: 'Selecionar repetidas' },
+  steamBusy: { en: 'Steam asked us to slow down. Try again after {0}.', he: 'Steam ביקש להאט. אפשר לנסות שוב אחרי {0}.', ru: 'Steam просит подождать. Повторите после {0}.', de: 'Steam bremst die Anfragen. Versuche es nach {0} erneut.', ptBR: 'A Steam pediu para ir mais devagar. Tente de novo depois das {0}.' },
+  invValueKnown: { en: 'Known value {0} · priced {1} of {2} items', he: 'שווי ידוע {0} · תומחרו {1} מתוך {2} פריטים', ru: 'Известная стоимость {0} · с ценой {1} из {2}', de: 'Bekannter Wert {0} · {1} von {2} Gegenständen mit Preis', ptBR: 'Valor conhecido {0} · {1} de {2} itens com preço' },
+  removeOneBtn: { en: 'Remove', he: 'הסרה', ru: 'Снять', de: 'Entfernen', ptBR: 'Remover' },
+  confirmRemoveOne: { en: 'Take "{0}" ({1}) off the market?', he: 'להסיר את "{0}" ({1}) מהשוק?', ru: 'Снять «{0}» ({1}) с продажи?', de: '„{0}“ ({1}) vom Markt nehmen?', ptBR: 'Tirar "{0}" ({1}) do mercado?' },
+  removedOne: { en: 'Steam accepted the removal of "{0}". Reload the page to see the current list.', he: 'Steam קיבל את ההסרה של "{0}". רעננו את העמוד כדי לראות את הרשימה העדכנית.', ru: 'Steam принял снятие «{0}». Обновите страницу, чтобы увидеть список.', de: 'Steam hat das Entfernen von „{0}“ angenommen. Lade die Seite neu.', ptBR: 'A Steam aceitou remover "{0}". Recarregue a página para ver a lista atual.' },
+  removeUnclear: { en: 'No clear answer from Steam about "{0}". Reload the page to check whether it is still listed.', he: 'לא התקבלה תשובה ברורה מ-Steam על "{0}". רעננו את העמוד כדי לבדוק אם הוא עדיין מוצע.', ru: 'Нет ясного ответа Steam о «{0}». Обновите страницу и проверьте.', de: 'Keine klare Antwort von Steam zu „{0}“. Lade die Seite neu und prüfe die Liste.', ptBR: 'Sem resposta clara da Steam sobre "{0}". Recarregue a página para conferir.' },
+  mktNoFees: { en: 'This page doesn\'t show your wallet\'s fees, so no net amount is calculated.', he: 'העמוד הזה לא מציג את עמלות הארנק, ולכן לא מחושב סכום נטו.', ru: 'На странице нет данных о комиссиях кошелька, сумма не рассчитана.', de: 'Diese Seite zeigt die Gebühren deines Guthabens nicht, daher kein Nettobetrag.', ptBR: 'Esta página não mostra as taxas da sua carteira, então não há valor líquido.' },
+  deskTitle: { en: 'Sell desk', he: 'שולחן מכירה', ru: 'Стол продаж', de: 'Verkaufstisch', ptBR: 'Mesa de venda' },
+  deskOpenBtn: { en: 'Open sell desk', he: 'פתיחת שולחן המכירה', ru: 'Открыть стол продаж', de: 'Verkaufstisch öffnen', ptBR: 'Abrir mesa de venda' },
+  deskOneBtn: { en: 'What would I get?', he: 'כמה אקבל?', ru: 'Сколько я получу?', de: 'Was bekomme ich?', ptBR: 'Quanto eu receberia?' },
+  deskClose: { en: 'Close', he: 'סגירה', ru: 'Закрыть', de: 'Schließen', ptBR: 'Fechar' },
+  deskIntro: { en: 'This only calculates. Nothing is listed from here: copy the price and sell in Steam\'s own window.', he: 'כאן רק מחשבים. שום דבר לא מוצע למכירה מכאן: מעתיקים את המחיר ומוכרים בחלון של Steam.', ru: 'Здесь только расчёт. Отсюда ничего не выставляется: скопируйте цену и продайте в окне Steam.', de: 'Hier wird nur gerechnet. Nichts wird von hier angeboten: Preis kopieren und in Steams Fenster verkaufen.', ptBR: 'Aqui só há cálculo. Nada é anunciado daqui: copie o preço e venda na janela da Steam.' },
+  deskNoWallet: { en: 'This page doesn\'t show your wallet\'s currency and fees, so nothing is calculated. Reload the inventory page while signed in.', he: 'העמוד הזה לא מציג את המטבע והעמלות של הארנק, ולכן לא מחושב דבר. רעננו את עמוד המלאי כשאתם מחוברים.', ru: 'На странице нет валюты и комиссий кошелька, расчёта нет. Обновите инвентарь, войдя в аккаунт.', de: 'Währung und Gebühren deines Guthabens fehlen auf dieser Seite, daher keine Berechnung. Lade das Inventar angemeldet neu.', ptBR: 'Esta página não mostra a moeda e as taxas da sua carteira, então nada é calculado. Recarregue o inventário com a conta conectada.' },
+  deskNotYours: { en: 'The sell desk works only in your own inventory.', he: 'שולחן המכירה עובד רק במלאי שלך.', ru: 'Стол продаж работает только в вашем инвентаре.', de: 'Der Verkaufstisch funktioniert nur in deinem eigenen Inventar.', ptBR: 'A mesa de venda só funciona no seu próprio inventário.' },
+  deskSkipped: { en: '{0} selected item(s) left out: not marketable, or no longer in this inventory.', he: '{0} פריטים שנבחרו לא נכללו: אי אפשר למכור אותם בשוק, או שאינם עוד במלאי הזה.', ru: 'Пропущено: {0}. Их нельзя продать или их уже нет в инвентаре.', de: '{0} ausgelassen: nicht marktfähig oder nicht mehr in diesem Inventar.', ptBR: '{0} item(ns) de fora: não negociáveis ou fora deste inventário.' },
+  deskSelectionChanged: { en: 'The open item changed. Pick the item and try again.', he: 'הפריט הפתוח השתנה. בחרו את הפריט ונסו שוב.', ru: 'Открытый предмет изменился. Выберите его и повторите.', de: 'Der geöffnete Gegenstand hat sich geändert. Wähle ihn erneut aus.', ptBR: 'O item aberto mudou. Escolha o item e tente de novo.' },
+  deskUnknown: { en: 'unknown', he: 'לא ידוע', ru: 'неизвестно', de: 'unbekannt', ptBR: 'desconhecido' },
+  deskCopy: { en: 'Copy price', he: 'העתקת מחיר', ru: 'Копировать цену', de: 'Preis kopieren', ptBR: 'Copiar preço' },
+  deskCopied: { en: 'Copied {0}', he: 'הועתק {0}', ru: 'Скопировано: {0}', de: '{0} kopiert', ptBR: '{0} copiado' },
+  deskCopyFailed: { en: 'The browser didn\'t allow copying.', he: 'הדפדפן לא אפשר להעתיק.', ru: 'Браузер не разрешил копирование.', de: 'Der Browser hat das Kopieren nicht erlaubt.', ptBR: 'O navegador não permitiu copiar.' },
+  deskRefresh: { en: 'Refresh price', he: 'רענון מחיר', ru: 'Обновить цену', de: 'Preis aktualisieren', ptBR: 'Atualizar preço' },
+  deskCopyId: { en: 'Copy #{0}', he: 'עותק מס\' {0}', ru: 'Экземпляр № {0}', de: 'Exemplar Nr. {0}', ptBR: 'Cópia nº {0}' },
+  deskHave: { en: '{0} in this stack', he: '{0} בערימה הזו', ru: 'в стопке: {0}', de: '{0} in diesem Stapel', ptBR: '{0} nesta pilha' },
+  deskQuantity: { en: 'Quantity', he: 'כמות', ru: 'Количество', de: 'Anzahl', ptBR: 'Quantidade' },
+  deskStart: { en: 'Start from', he: 'נקודת מוצא', ru: 'Исходная цена', de: 'Ausgangspunkt', ptBR: 'Partir de' },
+  deskMatch: { en: 'Cheapest listing', he: 'ההצעה הזולה ביותר', ru: 'Самое дешёвое предложение', de: 'Günstigstes Angebot', ptBR: 'Anúncio mais barato' },
+  deskUnder: { en: 'One step below cheapest', he: 'צעד אחד מתחת לזולה ביותר', ru: 'На шаг ниже самого дешёвого', de: 'Einen Schritt unter dem günstigsten', ptBR: 'Um passo abaixo do mais barato' },
+  deskTopBuyer: { en: 'Highest buy order', he: 'הזמנת הקנייה הגבוהה', ru: 'Самый высокий запрос на покупку', de: 'Höchster Kaufauftrag', ptBR: 'Maior ordem de compra' },
+  deskManual: { en: 'My own price', he: 'מחיר משלי', ru: 'Своя цена', de: 'Eigener Preis', ptBR: 'Meu próprio preço' },
+  deskBuyerPrice: { en: 'Buyer pays', he: 'הקונה משלם', ru: 'Платит покупатель', de: 'Käufer zahlt', ptBR: 'Comprador paga' },
+  deskBuyerPays: { en: 'Buyer pays', he: 'הקונה משלם', ru: 'Покупатель платит', de: 'Käufer zahlt', ptBR: 'Comprador paga' },
+  deskYouGet: { en: 'You receive', he: 'תקבלו', ru: 'Вы получите', de: 'Du erhältst', ptBR: 'Você recebe' },
+  deskLowest: { en: 'Cheapest', he: 'הזול ביותר', ru: 'Дешевле всего', de: 'Günstigster', ptBR: 'Mais barato' },
+  deskHighestBuy: { en: 'Highest buy', he: 'קנייה גבוהה', ru: 'Лучший запрос', de: 'Höchstes Gebot', ptBR: 'Maior compra' },
+  deskUsual: { en: 'Usual (median)', he: 'רגיל (חציון)', ru: 'Обычно (медиана)', de: 'Üblich (Median)', ptBR: 'Usual (mediana)' },
+  deskAsking: { en: 'Asking Steam…', he: 'שואל את Steam…', ru: 'Запрос к Steam…', de: 'Frage Steam…', ptBR: 'Consultando a Steam…' },
+  deskFailed: { en: 'Steam gave no price. Nothing is assumed; try again or type your own.', he: 'Steam לא החזיר מחיר. לא מניחים דבר; אפשר לנסות שוב או להקליד מחיר.', ru: 'Steam не дал цену. Повторите или введите свою.', de: 'Steam lieferte keinen Preis. Versuche es erneut oder gib einen eigenen ein.', ptBR: 'A Steam não deu um preço. Tente de novo ou digite o seu.' },
+  deskRateLimited: { en: 'Steam asked us to slow down, so pricing stopped. Try again in a few minutes.', he: 'Steam ביקש להאט, ולכן התמחור נעצר. אפשר לנסות שוב בעוד כמה דקות.', ru: 'Steam просит подождать, запросы остановлены. Повторите через несколько минут.', de: 'Steam bremst die Anfragen, daher gestoppt. Versuche es in ein paar Minuten erneut.', ptBR: 'A Steam pediu para ir mais devagar e a consulta parou. Tente de novo em alguns minutos.' },
+  deskNoPrice: { en: 'No price, so nothing is calculated. Type a price such as 1.25.', he: 'אין מחיר, ולכן לא מחושב דבר. אפשר להקליד מחיר, למשל 1.25.', ru: 'Нет цены, расчёта нет. Введите цену, например 1.25.', de: 'Kein Preis, daher keine Berechnung. Gib einen Preis ein, z. B. 1.25.', ptBR: 'Sem preço, nada é calculado. Digite um preço, como 1.25.' },
+  deskBadQuantity: { en: 'Quantity must be a whole number from 1 to {0}.', he: 'הכמות חייבת להיות מספר שלם מ-1 עד {0}.', ru: 'Количество: целое число от 1 до {0}.', de: 'Die Anzahl muss eine ganze Zahl von 1 bis {0} sein.', ptBR: 'A quantidade deve ser um número inteiro de 1 a {0}.' },
+  deskTooLow: { en: 'This price is too low to cover Steam\'s fees.', he: 'המחיר נמוך מכדי לכסות את העמלות של Steam.', ru: 'Цена слишком мала, чтобы покрыть комиссии Steam.', de: 'Dieser Preis deckt die Steam-Gebühren nicht.', ptBR: 'Este preço não cobre as taxas da Steam.' },
+  deskRounded: { en: 'Steam can\'t charge exactly {0}; the nearest price below is {1}.', he: 'אי אפשר לגבות ב-Steam בדיוק {0}; המחיר הקרוב מתחתיו הוא {1}.', ru: 'Steam не может взять ровно {0}; ближайшая цена ниже: {1}.', de: 'Genau {0} ist bei Steam nicht möglich; der nächste Preis darunter ist {1}.', ptBR: 'A Steam não consegue cobrar exatamente {0}; o preço abaixo mais próximo é {1}.' },
+  deskBelowUsual: { en: '{0}% below the usual price', he: '{0}% מתחת למחיר הרגיל', ru: 'На {0}% ниже обычной цены', de: '{0} % unter dem üblichen Preis', ptBR: '{0}% abaixo do preço usual' },
+  deskNoUsual: { en: 'No usual price to compare with', he: 'אין מחיר רגיל להשוואה', ru: 'Нет обычной цены для сравнения', de: 'Kein üblicher Preis zum Vergleich', ptBR: 'Sem preço usual para comparar' },
+  deskTotal: { en: 'You would receive {0} for all {2} item lines', he: 'תקבלו {0} על כל {2} השורות', ru: 'Вы получите {0} за все строки ({2})', de: 'Du würdest {0} für alle {2} Zeilen erhalten', ptBR: 'Você receberia {0} por todas as {2} linhas' },
+  deskTotalPartial: { en: 'Partial: {0} for {1} of {2} item lines. The others have no amount.', he: 'חלקי: {0} על {1} מתוך {2} שורות. לשאר אין סכום.', ru: 'Частично: {0} за {1} из {2} строк. У остальных нет суммы.', de: 'Teilweise: {0} für {1} von {2} Zeilen. Die übrigen haben keinen Betrag.', ptBR: 'Parcial: {0} por {1} de {2} linhas. As outras não têm valor.' },
+  deskTotalNone: { en: 'No total yet.', he: 'אין עדיין סכום כולל.', ru: 'Итога пока нет.', de: 'Noch keine Summe.', ptBR: 'Ainda sem total.' },
+  deskOld: { en: 'Price is over a minute old', he: 'המחיר ישן מדקה', ru: 'Цене больше минуты', de: 'Preis ist über eine Minute alt', ptBR: 'Preço com mais de um minuto' },
+  deskFresh: { en: 'Price checked just now', he: 'המחיר נבדק עכשיו', ru: 'Цена проверена только что', de: 'Preis gerade geprüft', ptBR: 'Preço verificado agora' },
+  tradeChanged: { en: 'This offer changed since you looked', he: 'ההצעה השתנתה מאז שהסתכלתם', ru: 'Предложение изменилось с момента просмотра', de: 'Dieses Angebot hat sich geändert, seit du es angesehen hast', ptBR: 'Esta oferta mudou desde que você olhou' },
+  tradeSeen: { en: 'I\'ve seen it', he: 'ראיתי', ru: 'Понятно', de: 'Gesehen', ptBR: 'Já vi' },
+  tradeAdded: { en: 'added: {0}', he: 'נוסף: {0}', ru: 'добавлено: {0}', de: 'hinzugefügt: {0}', ptBR: 'adicionado: {0}' },
+  tradeRemoved: { en: 'removed: {0}', he: 'הוסר: {0}', ru: 'убрано: {0}', de: 'entfernt: {0}', ptBR: 'removido: {0}' },
+  tradeSwapped: { en: 'replaced by a different copy with the same name: {0}', he: 'הוחלף בעותק אחר באותו שם: {0}', ru: 'заменено другим экземпляром с тем же названием: {0}', de: 'durch ein anderes Exemplar mit gleichem Namen ersetzt: {0}', ptBR: 'trocado por outra cópia com o mesmo nome: {0}' },
+  tradeAmount: { en: 'quantity changed: {0}, from {1} to {2}', he: 'הכמות השתנתה: {0}, מ-{1} ל-{2}', ru: 'изменено количество: {0}, с {1} на {2}', de: 'Anzahl geändert: {0}, von {1} auf {2}', ptBR: 'quantidade alterada: {0}, de {1} para {2}' },
+  tradeKnownValue: { en: 'known value', he: 'שווי ידוע', ru: 'известная стоимость', de: 'bekannter Wert', ptBR: 'valor conhecido' },
+  tradeNoPrice: { en: '{0} without a price', he: '{0} בלי מחיר', ru: 'без цены: {0}', de: '{0} ohne Preis', ptBR: '{0} sem preço' },
+  tradeUntradable: { en: '{0} marked untradable', he: '{0} מסומנים כלא סחירים', ru: 'нельзя обменять: {0}', de: '{0} als nicht tauschbar markiert', ptBR: '{0} marcados como não trocáveis' },
+  tradePartial: { en: 'Some items have no price, so the two sides can\'t be compared.', he: 'לחלק מהפריטים אין מחיר, ולכן אי אפשר להשוות בין הצדדים.', ru: 'У части предметов нет цены, стороны нельзя сравнить.', de: 'Einige Gegenstände haben keinen Preis, daher kein Vergleich.', ptBR: 'Alguns itens não têm preço, então não dá para comparar os lados.' },
+  tradePriorCount: { en: 'You looked at {0} earlier offer(s) with this partner in this browser.', he: 'צפיתם ב-{0} הצעות קודמות עם השותף הזה בדפדפן הזה.', ru: 'Ранее просмотрено предложений с этим партнёром: {0} (в этом браузере).', de: '{0} frühere Angebote mit diesem Partner in diesem Browser angesehen.', ptBR: 'Você viu {0} oferta(s) anterior(es) com este parceiro neste navegador.' },
+  tradeFlagGiveOnly: { en: 'You give items and get nothing back.', he: 'אתם נותנים פריטים ולא מקבלים דבר.', ru: 'Вы отдаёте предметы и ничего не получаете.', de: 'Du gibst Gegenstände und bekommst nichts.', ptBR: 'Você dá itens e não recebe nada.' },
+  tradeFlagSameName: { en: 'Both sides have an item with the same name. They are different copies; compare them.', he: 'בשני הצדדים יש פריט באותו שם. אלה עותקים שונים; כדאי להשוות.', ru: 'С обеих сторон есть предмет с одинаковым названием. Это разные экземпляры, сравните их.', de: 'Auf beiden Seiten liegt ein Gegenstand mit gleichem Namen. Es sind verschiedene Exemplare; vergleiche sie.', ptBR: 'Os dois lados têm um item com o mesmo nome. São cópias diferentes; compare.' },
+  tradeFlagOneForMany: { en: 'You give one valuable item for many cheap ones.', he: 'אתם נותנים פריט יקר תמורת הרבה פריטים זולים.', ru: 'Вы отдаёте ценный предмет за много дешёвых.', de: 'Du gibst einen wertvollen Gegenstand für viele billige.', ptBR: 'Você dá um item valioso por muitos baratos.' },
+  holdKeep: { en: 'Keep holding…', he: 'להמשיך להחזיק…', ru: 'Удерживайте…', de: 'Weiter halten…', ptBR: 'Continue segurando…' }
 };
 
 function build(lang) {

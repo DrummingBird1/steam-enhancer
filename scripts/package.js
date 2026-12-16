@@ -8,8 +8,6 @@
 //   node scripts/package.js                       all three, from the current commit (HEAD)
 //   node scripts/package.js --target firefox      one of them (--firefox is short for this)
 //   node scripts/package.js v1.5.0                package a tag (what was actually released)
-//   node scripts/package.js --sell-test           unpacked folder dist/sell-test/ with selling switched ON, for
-//                                                 the maintainer's own signed-in test. Never upload it.
 //
 // Every package holds only manifest.json, src/, icons/, _locales/ and LICENSE, taken from git as committed
 // (LF line endings, fixed timestamps), so the same commit always gives the same bytes and SHA-256. Packaging
@@ -34,7 +32,6 @@ const PATHS = ['manifest.json', 'src', 'icons', '_locales', 'LICENSE'];
 const ALLOWED = /^(manifest\.json|LICENSE|src\/[\w./-]+\.(js|css|html)|icons\/[\w.-]+\.png|_locales\/\w+\/messages\.json)$/;
 const TARGETS = ['chrome', 'firefox', 'edge'];
 const args = process.argv.slice(2);
-const SELL_TEST = args.includes('--sell-test');
 const ti = args.indexOf('--target');
 const only = args.includes('--firefox') ? 'firefox' : ti >= 0 ? args[ti + 1] : null;
 if (only && !TARGETS.includes(only)) { console.error(`--target must be one of: ${TARGETS.join(', ')}`); process.exit(1); }
@@ -153,28 +150,6 @@ const odd = files.filter((f) => !ALLOWED.test(f));
 if (odd.length) { console.error('Files that do not belong in a package:\n' + odd.join('\n')); process.exit(1); }
 const blobs = new Map(files.map((f) => [f, execFileSync('git', ['show', `${ref}:${f}`], { cwd: root, maxBuffer: 64 * 1024 * 1024 })]));
 const from = ref === 'HEAD' ? git('rev-parse', '--short', 'HEAD') : ref;
-
-if (SELL_TEST) {
-  const dir = path.join(dist, 'sell-test');
-  fs.rmSync(dir, { recursive: true, force: true }); // generated folder, rebuilt each time
-  let switched = 0;
-  for (const [f, data] of blobs) {
-    let out = data;
-    if (f.endsWith('.js')) {
-      const text = data.toString('utf8');
-      const next = text.replace('const SELLING_VERIFIED = false;', 'const SELLING_VERIFIED = true;');
-      if (next !== text) { switched++; out = Buffer.from(next); }
-    }
-    if (f === 'manifest.json') {
-      const m = JSON.parse(data); m.name = 'Steam Enhancer (SELL TEST, do not publish)'; out = Buffer.from(JSON.stringify(m, null, 2));
-    }
-    fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true });
-    fs.writeFileSync(path.join(dir, f), out);
-  }
-  if (switched !== 2) { console.error(`Expected the selling switch in 2 files, found ${switched}.`); process.exit(1); }
-  console.log(`wrote dist/sell-test/ (from ${from}) with selling ON. Load it unpacked for the maintainer test; never upload it.`);
-  process.exit(0);
-}
 
 const wanted = only ? [only] : TARGETS;
 const current = new Set(TARGETS.map((t) => `steam-enhancer-${t}-v${version}.zip`));

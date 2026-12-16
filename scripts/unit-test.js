@@ -20,7 +20,7 @@ const vm = require('vm');
 const sandbox = { console };
 sandbox.window = sandbox;
 vm.createContext(sandbox);
-for (const file of ['utils.js', 'currency.js', 'itad.js', 'wishlist.js', 'chart.js', 'market.js', 'alerts.js', 'health.js', 'steamdata.js']) {
+for (const file of ['utils.js', 'currency.js', 'itad.js', 'wishlist.js', 'chart.js', 'market.js', 'alerts.js', 'health.js', 'steamdata.js', 'wallet-rules.js', 'sell-calc.js', 'trade-summary.js']) {
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'lib', file), 'utf8');
   vm.runInContext(src, sandbox, { filename: file });
 }
@@ -63,24 +63,119 @@ t('kuwaiti dinar keeps 3 decimals', () => assert.strictEqual(SE.parsePrice('2.15
 t('"Free Weekend $19.99" is the price, not free', () => assert.strictEqual(SE.parsePrice('Free Weekend $19.99'), 19.99));
 t('"Free to Play" is 0', () => assert.strictEqual(SE.parsePrice('Free to Play'), 0));
 
-console.log('SE.marketFees');
-t('buyer pays receive + 5% + 10%, floored, 1-cent minimums', () => {
-  assert.strictEqual(SE.marketFees.buyerPays(100), 115);
-  assert.strictEqual(SE.marketFees.buyerPays(1), 3);
-  assert.strictEqual(SE.marketFees.buyerPays(19), 21);
+console.log('SE.walletRules');
+const wallet = (min = 1, step = 1, pub = '0.10') => SE.walletRules.fromWalletInfo({ wallet_market_minimum: min, wallet_currency_increment: step, wallet_fee_percent: '0.05', wallet_publisher_fee_percent_default: pub });
+t('known prices on a plain one-cent wallet', () => {
+  const r = wallet();
+  assert.strictEqual(r.buyerPays(100), 115);
+  assert.strictEqual(r.buyerPays(1), 3);
+  assert.strictEqual(r.buyerPays(19), 21);
+  assert.strictEqual(r.sellerReceives(115), 100);
+  assert.strictEqual(r.sellerReceives(3), 1);
+  assert.strictEqual(r.sellerReceives(1000), 870);
 });
-t('sellerReceives inverts buyerPays', () => {
-  assert.strictEqual(SE.marketFees.sellerReceives(115), 100);
-  assert.strictEqual(SE.marketFees.sellerReceives(3), 1);
-  assert.strictEqual(SE.marketFees.sellerReceives(2), 0);
-  for (let b = 3; b < 5000; b++) {
-    const r = SE.marketFees.sellerReceives(b);
-    assert.ok(SE.marketFees.buyerPays(r) <= b, `buyer ${b}: pays ${SE.marketFees.buyerPays(r)} > ${b}`);
-    assert.ok(SE.marketFees.buyerPays(r + 1) > b, `buyer ${b}: ${r} is not the max`);
+t('a price that can\'t cover the fees gives null, never a number', () => {
+  for (const b of [2, 1, 0, -5, NaN, null, undefined, 1.5]) assert.strictEqual(wallet().sellerReceives(b), null);
+});
+t('every price 1–20,000, steps 1/10/100, minimums 1/3/10: the most the seller can get without the buyer paying more', () => {
+  for (const step of [1, 10, 100]) for (const min of [1, 3, 10]) {
+    const r = wallet(min, step);
+    for (let b = 1; b <= 20000; b++) {
+      const got = r.sellerReceives(b);
+      if (got === null) { assert.ok(r.buyerPays(min) > b, `${step}/${min}: ${b} was refused but is payable`); continue; }
+      assert.ok(r.buyerPays(got) <= b, `${step}/${min}: buyer ${b} would pay ${r.buyerPays(got)}`);
+      assert.ok(r.buyerPays(r.toValidPrice(got + step)) > b, `${step}/${min}: ${got} is not the most for ${b}`);
+    }
   }
 });
-t('net is ~13% below the buyer price, not 15%', () => {
-  assert.strictEqual(SE.marketFees.sellerReceives(1000), 870);
+t('a wallet with a missing or odd value has no rules', () => {
+  const full = { wallet_market_minimum: 1, wallet_currency_increment: 1, wallet_fee_percent: '0.05', wallet_publisher_fee_percent_default: '0.10' };
+  assert.ok(SE.walletRules.fromWalletInfo(full));
+  for (const k of Object.keys(full)) for (const bad of [null, undefined, '', 'x', -1]) assert.strictEqual(SE.walletRules.fromWalletInfo({ ...full, [k]: bad }), null, `${k}=${bad}`);
+  assert.strictEqual(SE.walletRules.fromWalletInfo(null), null);
+});
+t('an item\'s own publisher fee', () => {
+  assert.strictEqual(SE.walletRules.withPublisherFee(wallet(), '0.0').buyerPays(100), 105);
+  assert.strictEqual(SE.walletRules.withPublisherFee(wallet(), null).buyerPays(100), 115);
+});
+
+console.log('SE.sellCalc');
+const SC = SE.sellCalc;
+const plainObj = (o) => JSON.parse(JSON.stringify(o));
+t('no price stays unknown: {"success":true}, HTML, empty, null, zero', () => {
+  for (const o of [{ success: true }, '<html></html>', {}, null, undefined, { lowest_price: '', median_price: 'N/A' }, { lowest_price: '$0.00' }]) {
+    const q = SC.quote(o, null, 1);
+    assert.deepStrictEqual(plainObj(q), { lowest: null, median: null, highestBuy: null });
+    for (const s of ['lowest', 'under', 'buyer', 'manual']) assert.strictEqual(SC.suggest(s, q, wallet()), null);
+  }
+  const l = SC.line({ buyer: null, amount: 1, have: 1 }, wallet());
+  assert.strictEqual(l.problem, 'noPrice');
+  assert.strictEqual(l.receive, null);
+  assert.strictEqual(l.total, null);
+});
+t('an order book in another currency is ignored', () => {
+  const book = { currency: 3, lowestSell: 500, highestBuy: 400 };
+  assert.deepStrictEqual(plainObj(SC.quote({ lowest_price: '$1.20', median_price: '$1.10' }, book, 1)), { lowest: 120, median: 110, highestBuy: null });
+  assert.strictEqual(SC.quote(null, book, 3).highestBuy, 400);
+});
+t('typed prices: only what can be read one way', () => {
+  for (const [x, want] of [['1.25', 125], ['1,25', 125], ['3', 300], ['0.5', 50], [' 2.10 ', 210], ['1.147', null], ['1,234.50', null], ['0', null], ['-1', null], ['', null], ['1e3', null], ['NaN', null], [null, null]]) assert.strictEqual(SC.parseTyped(x), want, String(x));
+});
+t('quantity: total is for the chosen units, and only 1…stack', () => {
+  const r = wallet();
+  const l = SC.line({ buyer: 115, amount: 3, have: 50, median: 115 }, r);
+  assert.strictEqual(l.receive, 100);
+  assert.strictEqual(l.total, 300);
+  for (const amount of [0, 51, 1.5, null, NaN, '3']) assert.strictEqual(SC.line({ buyer: 115, amount, have: 50 }, r).problem, 'badQuantity', String(amount));
+});
+t('shows what the buyer really pays (22 → 21)', () => {
+  const l = SC.line({ buyer: 22, amount: 1, have: 1, median: 22 }, wallet());
+  assert.strictEqual(l.buyer, 21);
+  assert.strictEqual(l.receive, 19);
+});
+t('no wallet rules → nothing is calculated', () => assert.strictEqual(SC.line({ buyer: 100, amount: 1, have: 1 }, null).problem, 'walletUnknown'));
+t('price far below usual is marked; no usual price is said', () => {
+  assert.strictEqual(SC.risk(100, 100).level, 'none');
+  assert.strictEqual(SC.risk(79, 100).level, 'low');
+  assert.strictEqual(SC.risk(49, 100).level, 'veryLow');
+  assert.strictEqual(SC.risk(100, null).level, 'unknown');
+});
+t('totals count the lines without an amount', () => assert.deepStrictEqual(plainObj(SC.totals([{ total: 100 }, { total: null }, { total: 50 }])), { total: 150, priced: 2, missing: 1 }));
+
+console.log('SE.tradeSummary');
+const TS = SE.tradeSummary;
+const it = (assetid, name, more = {}) => ({ appid: '730', contextid: '2', assetid, amount: 1, name, market_hash_name: name, tradable: true, ...more });
+t('a missing price is "unpriced", not zero, and blocks the percentage', () => {
+  const y = TS.side([it('1', 'A'), it('2', 'B')], (i) => (i.name === 'A' ? 1000 : null));
+  assert.strictEqual(y.known, 1000);
+  assert.strictEqual(y.unpriced, 1);
+  const b = TS.balance(y, TS.side([it('3', 'C')], () => 10));
+  assert.strictEqual(b.complete, false);
+  assert.strictEqual(b.pct, null);
+});
+t('values are multiplied by the quantity; an unknown quantity is not assumed to be one', () => {
+  assert.strictEqual(TS.side([it('1', 'A', { amount: 50 })], () => 3).known, 150);
+  const u = TS.side([it('1', 'A', { amount: null })], () => 3);
+  assert.strictEqual(u.known, 0);
+  assert.strictEqual(u.unpriced, 1);
+});
+t('signature: exact copies and quantities, in any order', () => {
+  const o = (your) => ({ your, their: [] });
+  assert.strictEqual(TS.signature(o([it('1', 'A'), it('2', 'B')])), TS.signature(o([it('2', 'B'), it('1', 'A')])));
+  assert.notStrictEqual(TS.signature(o([it('1', 'A')])), TS.signature(o([it('9', 'A')])));
+  assert.notStrictEqual(TS.signature(o([it('1', 'A')])), TS.signature(o([it('1', 'A', { amount: 2 })])));
+});
+t('changes: swapped copy, added, removed, quantity', () => {
+  const before = { your: [it('1', 'A')], their: [it('5', 'Knife'), it('6', 'Coin', { amount: 9 }), it('7', 'Old')] };
+  const after = { your: [it('1', 'A')], their: [it('8', 'Knife'), it('6', 'Coin', { amount: 1 }), it('9', 'New')] };
+  assert.deepStrictEqual(plainObj(TS.changes(before, after)).map((c) => `${c.side}:${c.kind}:${c.name}`), ['their:swapped:Knife', 'their:amount:Coin', 'their:added:New', 'their:removed:Old']);
+  assert.strictEqual(TS.changes(before, before).length, 0);
+});
+t('flags: giving for nothing, same name on both sides, one for many', () => {
+  const f = (your, their, price) => plainObj(TS.flags({ your, their }, TS.side(your, price), TS.side(their, price)));
+  assert.deepStrictEqual(f([it('1', 'A')], [], () => 5), ['giveOnly']);
+  assert.deepStrictEqual(f([it('1', 'A')], [it('2', 'A')], () => 5), ['sameName']);
+  assert.deepStrictEqual(f([it('1', 'A')], [2, 3, 4, 5, 6].map((n) => it(String(n), 'c' + n)), (i) => (i.name === 'A' ? 10000 : 5)), ['oneForMany']);
 });
 
 console.log('SE.wishlistModel');
@@ -196,16 +291,6 @@ t('price history: Steam\'s `prices` rows → UTC points', () => {
   assert.strictEqual(pts[1].v, 2.5);
   assert.strictEqual(MM.historyPoints(null).length, 0);
   assert.strictEqual(MM.historyPoints({ success: false }).length, 0);
-});
-t('quick sell: one cent under the lowest, 3-cent floor', () => {
-  assert.strictEqual(MM.quickSellBuyerCents(125), 124);
-  assert.strictEqual(MM.quickSellBuyerCents(3), 3);
-  assert.strictEqual(MM.quickSellBuyerCents(null), null);
-});
-t('instant sell: exactly the highest buy order', () => {
-  assert.strictEqual(MM.instantSellBuyerCents('87'), 87);
-  assert.strictEqual(MM.instantSellBuyerCents(null), null);
-  assert.strictEqual(MM.instantSellBuyerCents('2'), null);
 });
 t('listing status', () => {
   assert.deepStrictEqual({ ...MM.listingStatus(120, 120) }, { status: 'lowest', byCents: 0 });

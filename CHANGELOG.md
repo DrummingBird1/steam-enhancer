@@ -5,6 +5,23 @@ All notable changes to Steam Enhancer are documented here. Versions follow the
 
 ## [Unreleased]
 
+- **Sell desk replaces quick, instant and mass selling.** It shows the cheapest
+  listing, the highest buy order, what the buyer would pay and what you would
+  receive, with the quantity in plain sight. It only calculates: the extension
+  no longer contains any code that lists an item. You sell in Steam's own window.
+- An item without a market price is shown as "unknown" and gets no amount.
+  Before, it was given a price of 0.03.
+- Fees follow the wallet on the page (lowest price, price step, fee rates).
+  Without them no net amount is shown.
+- Trade offers: an item without a price counts as "no price", values are
+  multiplied by the quantity, changes since you looked are listed (including a
+  copy swapped for another with the same name), and a change locks Steam's
+  button again. Holding works with Space and Enter.
+- My listings: one press removes one listing, after a question with its name and
+  price. Removing a whole selection at once is gone.
+- Inventory value is the sum of the prices Steam gave ("priced 37 of 412"), not
+  an estimate from 25 items. Tile prices load only when you ask for them.
+
 ## [1.6.1] — Solvaris and support links
 
 - "More from Solvaris" link in the popup and on the options page, and Ko-fi,

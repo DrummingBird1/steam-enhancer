@@ -15,6 +15,15 @@
   const ops = {
     steamId: () => window.g_steamID || null,
 
+    // The live wallet's price rules. Never remembered between pages.
+    wallet: () => {
+      const w = window.g_rgWalletInfo;
+      if (!w) return null;
+      const pick = {};
+      for (const k of ['wallet_currency', 'wallet_market_minimum', 'wallet_currency_increment', 'wallet_fee_percent', 'wallet_publisher_fee_percent_default']) pick[k] = w[k] ?? null;
+      return { info: pick };
+    },
+
     walletCurrency: () => (window.g_rgWalletInfo && window.g_rgWalletInfo.wallet_currency) || null,
 
     // Items of the inventory currently shown. contextid matters: game items
@@ -28,6 +37,7 @@
         contextid: String(asset.contextid || contextid || inv.contextid || ''),
         market_hash_name: d.market_hash_name, name: d.name,
         tradable: !!d.tradable, marketable: !!d.marketable,
+        market_fee: d.market_fee ?? null, icon: typeof d.icon_url === 'string' ? d.icon_url : null,
         tags: (d.tags || []).map((t) => ({ category: t.category, name: t.localized_tag_name || t.name })),
         actions: d.actions || []
       });
@@ -43,8 +53,11 @@
           toItem(it, inv.rgDescriptions[it.classid + '_' + it.instanceid] || {}, inv.contextid));
       }
       if (!items) return null;
-      return { items, owner: inv.m_owner && inv.m_owner.strSteamId };
+      return { items, owner: (inv.m_owner && inv.m_owner.strSteamId) || null, viewer: window.g_steamID || null };
     },
+
+    // Who the open trade offer is with, when the page says so.
+    tradePartner: () => String(window.g_ulTradePartnerSteamID || (window.UserThem && window.UserThem.strSteamId) || '') || null,
 
     // Both sides of the trade offer being composed or viewed.
     tradeItems: () => {
@@ -58,18 +71,23 @@
           // Steam's item elements carry their item (rgItem) — the only source
           // for an offer you received, where the partner's inventory isn't
           // loaded. Otherwise look it up in the loaded inventory.
+          const own = node.rgItem || null;
+          let asset = null;
           let desc = node.rgItem && node.rgItem.description ? node.rgItem.description : node.rgItem || null;
           if (!desc || !desc.market_hash_name) {
             const user = slotsId === 'your_slots' ? window.UserYou : window.UserThem;
             const inv = user && user.getInventory && user.getInventory(appid, contextid);
-            const asset = inv && inv.rgInventory && inv.rgInventory[assetid];
+            asset = inv && inv.rgInventory && inv.rgInventory[assetid];
             desc = (asset && inv.rgDescriptions[asset.classid + '_' + asset.instanceid]) || desc;
           }
           items.push({
-            appid, contextid,
+            appid, contextid, assetid,
+            // Copies of a stack in this offer. null when the page doesn't say: never assumed to be one.
+            amount: [own && own.amount, asset && asset.amount, desc && desc.amount].map(Number).find((n) => Number.isSafeInteger(n) && n > 0) ?? null,
+            tradable: desc && desc.tradable != null ? !!Number(desc.tradable) : null,
             name: (desc && desc.name) || '',
             market_hash_name: (desc && desc.market_hash_name) || '',
-            marketable: !!(desc && desc.marketable)
+            marketable: desc && desc.marketable != null ? !!Number(desc.marketable) : null
           });
         });
         return items;
@@ -98,20 +116,6 @@
         body: new URLSearchParams({ sessionid: window.g_sessionID })
       });
       return { ok: resp.ok, status: resp.status };
-    },
-
-    // `price` is what the seller receives, in wallet-currency cents.
-    sellItem: async ({ appid, contextid, assetid, amount, price }) => {
-      const body = new URLSearchParams({
-        sessionid: window.g_sessionID, appid, contextid, assetid,
-        amount: String(amount), price: String(price)
-      });
-      const resp = await fetch('/market/sellitem/', {
-        method: 'POST', credentials: 'include',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-        body
-      });
-      return resp.json();
     }
   };
 
@@ -120,7 +124,7 @@
     const { __se_req: id, op, args } = ev.data;
     let reply;
     try {
-      reply = ops[op] ? { ok: true, result: await ops[op](args || {}) } : { ok: false, error: `unknown op ${op}` };
+      reply = Object.hasOwn(ops, op) ? { ok: true, result: await ops[op](args || {}) } : { ok: false, error: `unknown op ${op}` };
     } catch (e) {
       reply = { ok: false, error: String(e) };
     }

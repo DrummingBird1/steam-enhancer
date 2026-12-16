@@ -43,6 +43,8 @@ for (const file of walk(path.join(root, 'src'))) {
   if (!/\.(js|html)$/.test(file)) continue;
   const text = fs.readFileSync(file, 'utf8');
   const rel = path.relative(root, file).replace(/\\/g, '/');
+  // This extension calculates prices; it never lists an item for sale (docs/PLAN-2.0.0.md).
+  if (/market\/sellitem/i.test(text)) problems.push(`${rel}: contains a request that lists an item for sale`);
   for (const m of text.matchAll(/SE\.t\(\s*'(\w+)'/g)) used.set(m[1], rel);
   for (const m of text.matchAll(/data-i18n="(\w+)"/g)) used.set(m[1], rel);
   for (const m of text.matchAll(/getMessage\(\s*'(\w+)'/g)) used.set(m[1], rel);

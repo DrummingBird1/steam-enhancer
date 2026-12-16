@@ -16,7 +16,13 @@
     SE.safe('mkt:fx', insertCurrencyConverter);
   }
 
-  function decorateListings() {
+  // Fees come from the wallet on this page; without it (Market Beta) no net amount is shown.
+  let walletAsked = null;
+  const pageWallet = () => (walletAsked = walletAsked || SE.liveWallet());
+
+  async function decorateListings() {
+    const wallet = await pageWallet();
+    if (!wallet) return;
     for (const it of SE.$$('.market_listing_row_link, .market_recent_listing_row, .market_listing_row')) {
       if (it.dataset.seDone) continue;
       it.dataset.seDone = '1';
@@ -26,16 +32,16 @@
       if (!priceEl || priceEl.querySelector('.se-market-net')) continue;
       const price = SE.parsePrice(priceEl.textContent);
       if (price == null) continue;
-      const net = SE.marketFees.sellerReceives(Math.round(price * 100)) / 100;
-      if (net <= 0) continue;
-      priceEl.appendChild(SE.el('div', { class: 'se-market-net' }, `${SE.t('netWord')} ≈ ${net.toFixed(2)}`));
+      const net = wallet.rules.sellerReceives(Math.round(price * 100));
+      if (!net) continue;
+      priceEl.appendChild(SE.el('div', { class: 'se-market-net' }, `${SE.t('netWord')} ≈ ${(net / 100).toFixed(2)}`));
     }
   }
 
   // ---- My listings (market home page) -------------------------------------
   // Checks each of your active sell listings against the cheapest listing of
-  // the same item, tags it LOWEST or UNDERCUT, and lets you remove a
-  // selection in one go. Rows are Steam's own "My listings" table
+  // the same item, tags it LOWEST or UNDERCUT, and puts a remove button on
+  // each row: one press, one listing, with its name and price in the question. Rows are Steam's own "My listings" table
   // (#tabContentsMyListings .market_listing_row[id^="mylisting_"]).
   const myListingRows = () => SE.$$('#tabContentsMyListings .market_listing_row[id^="mylisting_"]');
 
@@ -46,9 +52,6 @@
     const bar = SE.el('div', { id: 'se-mylistings', class: 'se-toolbar' },
       SE.el('span', { class: 'se-label' }, SE.t('myListingsTitle')),
       SE.el('button', { class: 'se-btn', onclick: checkListings }, SE.t('checkListingsBtn')),
-      SE.el('button', { class: 'se-btn', onclick: () => selectRows((row) => row.dataset.seStatus === 'undercut') }, SE.t('selectUndercutBtn')),
-      SE.el('button', { class: 'se-btn', onclick: () => selectRows(() => false) }, SE.t('selectNoneBtn')),
-      SE.el('button', { class: 'se-btn se-btn-danger', onclick: removeSelected }, SE.t('removeSelectedBtn')),
       out);
     anchor.prepend(bar);
     summarize(out);
@@ -61,15 +64,11 @@
     return { listingid: row.id.replace('mylisting_', ''), item, ...price };
   }
 
-  function rowCheckbox(row) {
-    let cb = row.querySelector('.se-ml-check');
-    if (!cb) {
-      cb = SE.el('input', { type: 'checkbox', class: 'se-ml-check' });
-      row.prepend(cb);
-    }
-    return cb;
+  function rowRemoveButton(row) {
+    if (row.querySelector('.se-ml-remove')) return;
+    const { item } = rowInfo(row);
+    row.prepend(SE.el('button', { class: 'se-btn se-btn-danger se-ml-remove', type: 'button', 'aria-label': `${SE.t('removeOneBtn')}: ${item?.name || ''}`, onclick: (e) => removeOne(row, e) }, SE.t('removeOneBtn')));
   }
-  function selectRows(pred) { myListingRows().forEach((row) => { rowCheckbox(row).checked = pred(row); }); }
 
   async function summarize(out) {
     const rows = myListingRows();
@@ -81,15 +80,20 @@
   async function checkListings() {
     const out = SE.$('#se-mylistings .se-muted');
     const wallet = await SE.walletCurrency();
-    const rows = myListingRows().slice(0, 100);
-    let undercut = 0;
+    const all = myListingRows();
+    const rows = all.slice(0, 100);
+    let undercut = 0, checked = 0;
     for (let i = 0; i < rows.length; i++) {
       const row = rows[i];
-      rowCheckbox(row);
+      rowRemoveButton(row);
       out.textContent = SE.t('checkingListings', i + 1, rows.length);
       const info = rowInfo(row);
       if (!info.item) continue;
-      const p = await SE.api.marketPriceOverview(info.item.appid, info.item.name, 'US', wallet.id);
+      const p = await SE.api.marketPriceOverview(info.item.appid, info.item.name, 'US', wallet.id, { priority: 'click' });
+      if (p?.rateLimited) {
+        out.textContent = SE.t('steamBusy', new Date(p.retryAt || Date.now() + 60_000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+        return;
+      }
       const lowest = SE.marketMath.cents(SE.parsePrice(p?.data?.lowest_price));
       const st = SE.marketMath.listingStatus(info.buyerCents, lowest);
       row.dataset.seStatus = st.status;
@@ -102,24 +106,24 @@
         row.querySelector('.market_listing_price')?.appendChild(tag);
       }
       if (st.status === 'undercut') undercut++;
+      if (st.status !== 'unknown') checked++;
     }
-    out.textContent = SE.t('listingsChecked', rows.length, undercut);
+    out.textContent = SE.t('listingsChecked', checked, undercut, all.length);
   }
 
-  async function removeSelected() {
+  let removing = false;
+  async function removeOne(row, ev) {
+    if (!ev.isTrusted || removing) return;
     const out = SE.$('#se-mylistings .se-muted');
-    const rows = myListingRows().filter((row) => row.querySelector('.se-ml-check')?.checked);
-    if (!rows.length) { out.textContent = SE.t('noneSelectedListings'); return; }
-    if (!window.confirm(SE.t('confirmRemoveListings', rows.length))) return;
-    let removed = 0;
-    for (const row of rows) {
-      const { listingid } = rowInfo(row);
+    const { listingid, item } = rowInfo(row);
+    const price = (row.querySelector('.market_listing_price')?.firstChild?.textContent || '').trim();
+    if (!window.confirm(SE.t('confirmRemoveOne', item?.name || listingid, price))) return;
+    removing = true;
+    try {
       const r = await SE.pageCall('removeListing', { listingid });
-      if (r?.ok && r.result?.ok) { removed++; row.style.opacity = '0.35'; row.querySelector('.se-ml-check')?.remove(); }
-      out.textContent = SE.t('removingListings', removed, rows.length);
-      await SE.sleep(800);
-    }
-    out.textContent = SE.t('removedListings', removed, rows.length);
+      if (r?.ok && r.result?.ok) { row.style.opacity = '0.35'; row.querySelector('.se-ml-remove')?.remove(); out.textContent = SE.t('removedOne', item?.name || listingid); }
+      else out.textContent = SE.t('removeUnclear', item?.name || listingid);
+    } finally { removing = false; }
   }
 
   async function insertItemTools() {
@@ -227,11 +231,14 @@
     if (p == null) { out.textContent = SE.t('mktNoListing'); return; }
     out.innerHTML = '';
     out.appendChild(SE.el('div', null, SE.t('mktLowestListing', p.toFixed(2))));
-    [0.01, 0.02, 0.05].forEach(c => {
-      const np = Math.max(0.03, +(p - c).toFixed(2));
-      const net = SE.marketFees.sellerReceives(Math.round(np * 100)) / 100;
-      out.appendChild(SE.el('div', null, SE.t('mktUndercutRow', c.toFixed(2), np.toFixed(2), net.toFixed(2))));
-    });
+    const wallet = await pageWallet();
+    if (!wallet) { out.appendChild(SE.el('div', { class: 'se-muted' }, SE.t('mktNoFees'))); return; }
+    for (const steps of [1, 2, 5]) {
+      const receive = wallet.rules.sellerReceives(Math.round(p * 100) - steps * wallet.rules.step);
+      if (!receive) continue;
+      const buyer = wallet.rules.buyerPays(receive);
+      out.appendChild(SE.el('div', null, SE.t('mktUndercutRow', ((Math.round(p * 100) - buyer) / 100).toFixed(2), (buyer / 100).toFixed(2), (receive / 100).toFixed(2))));
+    }
   }
   function copyHash() {
     const name = decodeURIComponent(location.pathname.split('/').pop());
@@ -306,7 +313,7 @@
     out.appendChild(SE.el('div', null, SE.t('mktHighestBuy', show(highestBuy), book.buyCount || 0)));
     out.appendChild(SE.el('div', null, SE.t('mktLowestSell', show(lowestSell), book.sellCount || 0)));
     if (highestBuy != null) {
-      const suggested = highestBuy + 0.01;
+      const suggested = highestBuy + ((await pageWallet())?.rules.step || 1) / 100;
       out.appendChild(SE.el('div', null,
         SE.tag(SE.t('mktSuggestedBuy', suggested.toFixed(2)), 'info'),
         SE.t('mktSuggestedBuyWhy')
