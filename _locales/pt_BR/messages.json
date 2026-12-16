@@ -113,9 +113,6 @@
   "theyOffer": {
     "message": "Eles oferecem"
   },
-  "difference": {
-    "message": "Diferença"
-  },
   "clearCache": {
     "message": "Limpar cache"
   },
@@ -399,10 +396,10 @@
     "message": "Verificar no SteamRep"
   },
   "holdToConfirmTitle": {
-    "message": "Segure por 2 segundos para confirmar"
+    "message": "Segure por 2 segundos e solte para liberar o botão da Steam"
   },
   "holdToConfirmTrade": {
-    "message": "Segure para confirmar a troca"
+    "message": "Segure para liberar o botão da Steam"
   },
   "useNormalButton": {
     "message": "usar botão normal"
@@ -504,7 +501,7 @@
     "message": "Precificando itens para ordenar (os primeiros 60)…"
   },
   "invSorted": {
-    "message": "{0} itens ordenados, {1} com preço. Os sem preço ficam no fim."
+    "message": "Os primeiros {0} itens foram ordenados pelo valor da pilha inteira; {1} têm preço. Os sem preço vêm depois."
   },
   "invGrouped": {
     "message": "{0} itens agrupados em {1} tipo(s): {2}"
@@ -906,7 +903,7 @@
     "message": "Verificar preços"
   },
   "myListingsSummary": {
-    "message": "{0} anúncios · você receberia {1}"
+    "message": "{0} anúncios nesta página · você receberia {1}"
   },
   "checkingListings": {
     "message": "Verificando {0}/{1}…"
@@ -1474,5 +1471,26 @@
   },
   "popupGrant": {
     "message": "Permitir acesso à Steam"
+  },
+  "holdRelease": {
+    "message": "Agora solte"
+  },
+  "tradeGiveMore": {
+    "message": "Você dá {0} a mais do que recebe"
+  },
+  "tradeGetMore": {
+    "message": "Você recebe {0} a mais do que dá"
+  },
+  "tradeEven": {
+    "message": "Os dois lados têm o mesmo valor conhecido"
+  },
+  "deskHaveUnknown": {
+    "message": "tamanho da pilha desconhecido"
+  },
+  "invPartLoaded": {
+    "message": "(a Steam carregou só {0} de {1} itens)"
+  },
+  "removeNoPrice": {
+    "message": "Não foi possível ler o nome ou o preço deste anúncio, então ele não é removido daqui. Use o botão da Steam."
   }
 }

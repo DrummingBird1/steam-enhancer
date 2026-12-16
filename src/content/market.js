@@ -24,7 +24,8 @@
     const wallet = await pageWallet();
     if (!wallet) return;
     for (const it of SE.$$('.market_listing_row_link, .market_recent_listing_row, .market_listing_row')) {
-      if (it.dataset.seDone) continue;
+      // Your buy orders read "5 @ $1.00": no sale there, so no net amount.
+      if (it.dataset.seDone || it.id.startsWith('mybuyorder_')) continue;
       it.dataset.seDone = '1';
       const priceEl = it.querySelector('.market_listing_price_with_fee, .market_listing_their_price, .market_listing_price');
       // Search results nest a .market_listing_row inside a .market_listing_row_link,
@@ -73,8 +74,11 @@
   async function summarize(out) {
     const rows = myListingRows();
     const wallet = await SE.walletCurrency();
-    const receive = rows.reduce((a, row) => a + (rowInfo(row).receiveCents || 0), 0);
-    out.textContent = SE.t('myListingsSummary', rows.length, SE.formatMoney(receive / 100, wallet.iso));
+    // Only what is on this page of the list, and a price that can't be read is said, not counted as zero.
+    const known = rows.map((row) => rowInfo(row).receiveCents).filter((c) => c > 0);
+    const unread = rows.length - known.length;
+    out.textContent = SE.t('myListingsSummary', rows.length, known.length ? SE.formatMoney(known.reduce((a, c) => a + c, 0) / 100, wallet.iso) : SE.t('deskUnknown'))
+      + (unread ? ` · ${SE.t('tradeNoPrice', unread)}` : '');
   }
 
   async function checkListings() {
@@ -115,8 +119,10 @@
   async function removeOne(row, ev) {
     if (!ev.isTrusted || removing) return;
     const out = SE.$('#se-mylistings .se-muted');
-    const { listingid, item } = rowInfo(row);
-    const price = (row.querySelector('.market_listing_price')?.firstChild?.textContent || '').trim();
+    const { listingid, item, buyerCents } = rowInfo(row);
+    if (!item || !buyerCents) { out.textContent = SE.t('removeNoPrice'); return; }
+    const price = SE.formatMoney(buyerCents / 100, (await SE.walletCurrency()).iso);
+    if (removing) return;
     if (!window.confirm(SE.t('confirmRemoveOne', item?.name || listingid, price))) return;
     removing = true;
     try {
@@ -312,10 +318,12 @@
     out.innerHTML = '';
     out.appendChild(SE.el('div', null, SE.t('mktHighestBuy', show(highestBuy), book.buyCount || 0)));
     out.appendChild(SE.el('div', null, SE.t('mktLowestSell', show(lowestSell), book.sellCount || 0)));
-    if (highestBuy != null) {
-      const suggested = highestBuy + ((await pageWallet())?.rules.step || 1) / 100;
+    // The next price up depends on the wallet's price step: without it, or in another currency, no suggestion.
+    const wallet = highestBuy != null ? await pageWallet() : null;
+    if (wallet && book.iso === wallet.iso) {
+      const suggested = highestBuy + wallet.rules.step / 100;
       out.appendChild(SE.el('div', null,
-        SE.tag(SE.t('mktSuggestedBuy', suggested.toFixed(2)), 'info'),
+        SE.tag(SE.t('mktSuggestedBuy', SE.formatMoney(suggested, wallet.iso)), 'info'),
         SE.t('mktSuggestedBuyWhy')
       ));
     }

@@ -113,9 +113,6 @@
   "theyOffer": {
     "message": "They offer"
   },
-  "difference": {
-    "message": "Difference"
-  },
   "clearCache": {
     "message": "Clear cache"
   },
@@ -399,10 +396,10 @@
     "message": "Check on SteamRep"
   },
   "holdToConfirmTitle": {
-    "message": "Hold for 2 seconds to confirm"
+    "message": "Hold for 2 seconds, then let go, to unlock Steam's own button"
   },
   "holdToConfirmTrade": {
-    "message": "Hold to confirm trade"
+    "message": "Hold to unlock Steam's button"
   },
   "useNormalButton": {
     "message": "use normal button"
@@ -504,7 +501,7 @@
     "message": "Pricing tiles for sort (first 60)…"
   },
   "invSorted": {
-    "message": "Sorted {0} items, {1} with a price. Items without a price are last."
+    "message": "Sorted the first {0} items by the value of the whole stack; {1} have a price. Those without a price come after them."
   },
   "invGrouped": {
     "message": "Grouped {0} tiles into {1} type(s): {2}"
@@ -906,7 +903,7 @@
     "message": "Check prices"
   },
   "myListingsSummary": {
-    "message": "{0} listings · you'd receive {1}"
+    "message": "{0} listings on this page · you'd receive {1}"
   },
   "checkingListings": {
     "message": "Checking {0}/{1}…"
@@ -1474,5 +1471,26 @@
   },
   "popupGrant": {
     "message": "Allow access to Steam"
+  },
+  "holdRelease": {
+    "message": "Now let go"
+  },
+  "tradeGiveMore": {
+    "message": "You give {0} more than you get"
+  },
+  "tradeGetMore": {
+    "message": "You get {0} more than you give"
+  },
+  "tradeEven": {
+    "message": "Both sides have the same known value"
+  },
+  "deskHaveUnknown": {
+    "message": "stack size unknown"
+  },
+  "invPartLoaded": {
+    "message": "(Steam has loaded only {0} of {1} items)"
+  },
+  "removeNoPrice": {
+    "message": "The name or price of this listing can't be read, so it isn't removed from here. Use Steam's own button."
   }
 }

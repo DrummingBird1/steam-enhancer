@@ -113,9 +113,6 @@
   "theyOffer": {
     "message": "הם מציעים"
   },
-  "difference": {
-    "message": "הפרש"
-  },
   "clearCache": {
     "message": "נקה מטמון"
   },
@@ -399,10 +396,10 @@
     "message": "בדוק ב-SteamRep"
   },
   "holdToConfirmTitle": {
-    "message": "החזק 2 שניות לאישור"
+    "message": "החזיקו 2 שניות ושחררו כדי לפתוח את הכפתור של Steam"
   },
   "holdToConfirmTrade": {
-    "message": "החזק לאישור העסקה"
+    "message": "החזיקו לפתיחת הכפתור של Steam"
   },
   "useNormalButton": {
     "message": "השתמש בכפתור הרגיל"
@@ -504,7 +501,7 @@
     "message": "מתמחר פריטים למיון (60 הראשונים)…"
   },
   "invSorted": {
-    "message": "מוינו {0} פריטים, ל-{1} יש מחיר. פריטים בלי מחיר בסוף."
+    "message": "מוינו {0} הפריטים הראשונים לפי שווי הערימה כולה; ל-{1} יש מחיר. אלה שאין להם מחיר מופיעים אחריהם."
   },
   "invGrouped": {
     "message": "קובצו {0} פריטים ל-{1} סוגים: {2}"
@@ -906,7 +903,7 @@
     "message": "בדוק מחירים"
   },
   "myListingsSummary": {
-    "message": "{0} הצעות · תקבל {1}"
+    "message": "{0} הצעות בעמוד הזה · תקבלו {1}"
   },
   "checkingListings": {
     "message": "בודק {0}/{1}…"
@@ -1474,5 +1471,26 @@
   },
   "popupGrant": {
     "message": "אישור גישה ל-Steam"
+  },
+  "holdRelease": {
+    "message": "עכשיו לשחרר"
+  },
+  "tradeGiveMore": {
+    "message": "אתם נותנים {0} יותר ממה שאתם מקבלים"
+  },
+  "tradeGetMore": {
+    "message": "אתם מקבלים {0} יותר ממה שאתם נותנים"
+  },
+  "tradeEven": {
+    "message": "לשני הצדדים אותו שווי ידוע"
+  },
+  "deskHaveUnknown": {
+    "message": "גודל הערימה לא ידוע"
+  },
+  "invPartLoaded": {
+    "message": "(Steam טען רק {0} מתוך {1} פריטים)"
+  },
+  "removeNoPrice": {
+    "message": "אי אפשר לקרוא את השם או המחיר של ההצעה הזו, ולכן היא לא מוסרת מכאן. השתמשו בכפתור של Steam."
   }
 }

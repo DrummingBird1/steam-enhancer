@@ -48,7 +48,6 @@ const T = {
   tradeSummary: { en: 'Trade summary (estimated)', he: 'סיכום עסקה (אומדן)', ru: 'Сводка обмена (оценка)', de: 'Tausch-Übersicht (geschätzt)', ptBR: 'Resumo da troca (estimado)' },
   youOffer: { en: 'You offer', he: 'אתה מציע', ru: 'Вы предлагаете', de: 'Du bietest', ptBR: 'Você oferece' },
   theyOffer: { en: 'They offer', he: 'הם מציעים', ru: 'Вам предлагают', de: 'Gegenüber bietet', ptBR: 'Eles oferecem' },
-  difference: { en: 'Difference', he: 'הפרש', ru: 'Разница', de: 'Differenz', ptBR: 'Diferença' },
   clearCache: { en: 'Clear cache', he: 'נקה מטמון', ru: 'Очистить кэш', de: 'Cache leeren', ptBR: 'Limpar cache' },
   viewOnMarket: { en: 'View on Market', he: 'צפה ב-Market', ru: 'Открыть на площадке', de: 'Im Markt ansehen', ptBR: 'Ver no Mercado' },
   remainingCardDrops: { en: 'Your remaining card drops', he: 'drops קלפים שנותרו', ru: 'Оставшиеся карточки', de: 'Verbleibende Kartendrops', ptBR: 'Cartas restantes para dropar' },
@@ -153,8 +152,8 @@ const T = {
 
   // Trade offer
   checkSteamRep: { en: 'Check on SteamRep', he: 'בדוק ב-SteamRep', ru: 'Проверить на SteamRep', de: 'Auf SteamRep prüfen', ptBR: 'Verificar no SteamRep' },
-  holdToConfirmTitle: { en: 'Hold for 2 seconds to confirm', he: 'החזק 2 שניות לאישור', ru: 'Удерживайте 2 секунды для подтверждения', de: '2 Sekunden halten zum Bestätigen', ptBR: 'Segure por 2 segundos para confirmar' },
-  holdToConfirmTrade: { en: 'Hold to confirm trade', he: 'החזק לאישור העסקה', ru: 'Удерживайте для подтверждения обмена', de: 'Halten, um Tausch zu bestätigen', ptBR: 'Segure para confirmar a troca' },
+  holdToConfirmTitle: { en: 'Hold for 2 seconds, then let go, to unlock Steam\'s own button', he: 'החזיקו 2 שניות ושחררו כדי לפתוח את הכפתור של Steam', ru: 'Удерживайте 2 секунды и отпустите, чтобы разблокировать кнопку Steam', de: '2 Sekunden halten und loslassen, um Steams Button freizugeben', ptBR: 'Segure por 2 segundos e solte para liberar o botão da Steam' },
+  holdToConfirmTrade: { en: 'Hold to unlock Steam\'s button', he: 'החזיקו לפתיחת הכפתור של Steam', ru: 'Удерживайте, чтобы разблокировать кнопку Steam', de: 'Halten, um Steams Button freizugeben', ptBR: 'Segure para liberar o botão da Steam' },
   useNormalButton: { en: 'use normal button', he: 'השתמש בכפתור הרגיל', ru: 'использовать обычную кнопку', de: 'normalen Button verwenden', ptBR: 'usar botão normal' },
   countingItems: { en: 'Counting items…', he: 'סופר פריטים…', ru: 'Подсчёт предметов…', de: 'Artikel werden gezählt…', ptBR: 'Contando itens…' },
   itemsWord: { en: 'items', he: 'פריטים', ru: 'предметов', de: 'Artikel', ptBR: 'itens' },
@@ -233,7 +232,7 @@ const T = {
     de: 'Bewerte Kacheln zum Sortieren (die ersten 60)…',
     ptBR: 'Precificando itens para ordenar (os primeiros 60)…'
   },
-  invSorted: { en: 'Sorted {0} items, {1} with a price. Items without a price are last.', he: 'מוינו {0} פריטים, ל-{1} יש מחיר. פריטים בלי מחיר בסוף.', ru: 'Отсортировано: {0}, с ценой: {1}. Предметы без цены в конце.', de: '{0} Gegenstände sortiert, {1} mit Preis. Ohne Preis stehen sie am Ende.', ptBR: '{0} itens ordenados, {1} com preço. Os sem preço ficam no fim.' },
+  invSorted: { en: 'Sorted the first {0} items by the value of the whole stack; {1} have a price. Those without a price come after them.', he: 'מוינו {0} הפריטים הראשונים לפי שווי הערימה כולה; ל-{1} יש מחיר. אלה שאין להם מחיר מופיעים אחריהם.', ru: 'Первые {0} предметов отсортированы по стоимости всей стопки; с ценой: {1}. Предметы без цены идут после них.', de: 'Die ersten {0} Gegenstände sind nach dem Wert des ganzen Stapels sortiert; {1} haben einen Preis. Die ohne Preis folgen danach.', ptBR: 'Os primeiros {0} itens foram ordenados pelo valor da pilha inteira; {1} têm preço. Os sem preço vêm depois.' },
   invGrouped: {
     en: 'Grouped {0} tiles into {1} type(s): {2}',
     he: 'קובצו {0} פריטים ל-{1} סוגים: {2}',
@@ -609,7 +608,7 @@ const T = {
   ctxSearchProtonDb: { en: 'Check ProtonDB rating', he: 'בדוק דירוג ב-ProtonDB', ru: 'Проверить рейтинг ProtonDB', de: 'ProtonDB-Bewertung prüfen', ptBR: 'Ver avaliação no ProtonDB' },
   myListingsTitle: { en: 'My listings:', he: 'ההצעות שלי:', ru: 'Мои лоты:', de: 'Meine Angebote:', ptBR: 'Meus anúncios:' },
   checkListingsBtn: { en: 'Check prices', he: 'בדוק מחירים', ru: 'Проверить цены', de: 'Preise prüfen', ptBR: 'Verificar preços' },
-  myListingsSummary: { en: '{0} listings · you\'d receive {1}', he: '{0} הצעות · תקבל {1}', ru: 'Лотов: {0} · вы получите {1}', de: '{0} Angebote · du erhältst {1}', ptBR: '{0} anúncios · você receberia {1}' },
+  myListingsSummary: { en: '{0} listings on this page · you\'d receive {1}', he: '{0} הצעות בעמוד הזה · תקבלו {1}', ru: 'Лотов на этой странице: {0} · вы получите {1}', de: '{0} Angebote auf dieser Seite · du erhältst {1}', ptBR: '{0} anúncios nesta página · você receberia {1}' },
   checkingListings: { en: 'Checking {0}/{1}…', he: 'בודק {0}/{1}…', ru: 'Проверка {0}/{1}…', de: 'Prüfe {0}/{1}…', ptBR: 'Verificando {0}/{1}…' },
   listingsChecked: { en: 'Checked {0} of {2} listings · {1} undercut', he: 'נבדקו {0} מתוך {2} הצעות · {1} נעקפו במחיר', ru: 'Проверено {0} из {2} · перебито: {1}', de: '{0} von {2} Angeboten geprüft · {1} unterboten', ptBR: '{0} de {2} anúncios verificados · {1} com preço superado' },
   listingLowest: { en: 'LOWEST', he: 'הזול ביותר', ru: 'САМЫЙ ДЕШЁВЫЙ', de: 'GÜNSTIGSTES', ptBR: 'MAIS BARATO' },
@@ -808,7 +807,14 @@ const T = {
   optKeyNoAnswer: { en: 'No clear answer from IsThereAnyDeal. Try again later.', he: 'לא התקבלה תשובה ברורה מ-IsThereAnyDeal. נסו שוב מאוחר יותר.', ru: 'Нет ясного ответа от IsThereAnyDeal. Попробуйте позже.', de: 'Keine klare Antwort von IsThereAnyDeal. Versuche es später.', ptBR: 'Sem resposta clara do IsThereAnyDeal. Tente mais tarde.' },
   optKeyMissing: { en: 'Paste a key first.', he: 'הדביקו קודם מפתח.', ru: 'Сначала вставьте ключ.', de: 'Füge zuerst einen Schlüssel ein.', ptBR: 'Cole uma chave primeiro.' },
   popupNoAccess: { en: 'The browser is not letting this extension work on Steam pages.', he: 'הדפדפן לא מאפשר לתוסף הזה לפעול בעמודי Steam.', ru: 'Браузер не разрешает расширению работать на страницах Steam.', de: 'Der Browser lässt diese Erweiterung auf Steam-Seiten nicht arbeiten.', ptBR: 'O navegador não está deixando a extensão funcionar nas páginas da Steam.' },
-  popupGrant: { en: 'Allow access to Steam', he: 'אישור גישה ל-Steam', ru: 'Разрешить доступ к Steam', de: 'Zugriff auf Steam erlauben', ptBR: 'Permitir acesso à Steam' }
+  popupGrant: { en: 'Allow access to Steam', he: 'אישור גישה ל-Steam', ru: 'Разрешить доступ к Steam', de: 'Zugriff auf Steam erlauben', ptBR: 'Permitir acesso à Steam' },
+  holdRelease: { en: 'Now let go', he: 'עכשיו לשחרר', ru: 'Теперь отпустите', de: 'Jetzt loslassen', ptBR: 'Agora solte' },
+  tradeGiveMore: { en: 'You give {0} more than you get', he: 'אתם נותנים {0} יותר ממה שאתם מקבלים', ru: 'Вы отдаёте на {0} больше, чем получаете', de: 'Du gibst {0} mehr, als du bekommst', ptBR: 'Você dá {0} a mais do que recebe' },
+  tradeGetMore: { en: 'You get {0} more than you give', he: 'אתם מקבלים {0} יותר ממה שאתם נותנים', ru: 'Вы получаете на {0} больше, чем отдаёте', de: 'Du bekommst {0} mehr, als du gibst', ptBR: 'Você recebe {0} a mais do que dá' },
+  tradeEven: { en: 'Both sides have the same known value', he: 'לשני הצדדים אותו שווי ידוע', ru: 'Известная стоимость сторон одинакова', de: 'Beide Seiten haben denselben bekannten Wert', ptBR: 'Os dois lados têm o mesmo valor conhecido' },
+  deskHaveUnknown: { en: 'stack size unknown', he: 'גודל הערימה לא ידוע', ru: 'размер стопки неизвестен', de: 'Stapelgröße unbekannt', ptBR: 'tamanho da pilha desconhecido' },
+  invPartLoaded: { en: '(Steam has loaded only {0} of {1} items)', he: '(Steam טען רק {0} מתוך {1} פריטים)', ru: '(Steam загрузил только {0} из {1} предметов)', de: '(Steam hat erst {0} von {1} Gegenständen geladen)', ptBR: '(a Steam carregou só {0} de {1} itens)' },
+  removeNoPrice: { en: 'The name or price of this listing can\'t be read, so it isn\'t removed from here. Use Steam\'s own button.', he: 'אי אפשר לקרוא את השם או המחיר של ההצעה הזו, ולכן היא לא מוסרת מכאן. השתמשו בכפתור של Steam.', ru: 'Не удалось прочитать название или цену лота, поэтому отсюда он не снимается. Используйте кнопку Steam.', de: 'Name oder Preis dieses Angebots ist nicht lesbar, daher wird es hier nicht entfernt. Nutze Steams eigenen Button.', ptBR: 'Não foi possível ler o nome ou o preço deste anúncio, então ele não é removido daqui. Use o botão da Steam.' }
 };
 
 function build(lang) {

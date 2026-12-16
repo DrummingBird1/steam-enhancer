@@ -8,6 +8,7 @@
   let cachedFor = null;
   let cachedOwnerId = null;
   let cachedIsMine = false;
+  let loaded = { complete: true, total: null }; // Steam loads a big inventory in parts
 
   async function init() {
     if (!SE.ctx?.settings.enableInventoryTools) return;
@@ -96,12 +97,15 @@
   async function getItems(force = false) {
     // Switching games (#730 → #753) is only a hash change: the items read
     // before belong to the previous game's inventory.
-    if (cachedItems && !force && cachedFor === location.hash) return cachedItems;
+    if (cachedItems && !force && loaded.complete && cachedFor === location.hash) return cachedItems;
     // Each item carries its own contextid (Steam items are context 6, not 2) —
     // see inventoryItems in page-bridge.js.
-    const r = await SE.pageCall('inventoryItems');
+    const at = location.hash;
+    const r = await SE.pageCall('inventoryItems', { all: force }, force ? 25_000 : undefined);
+    if (at !== location.hash) return null; // another game was opened meanwhile
     if (r?.ok && r.result) {
       cachedItems = r.result.items;
+      loaded = { complete: r.result.complete, total: r.result.total };
       cachedFor = location.hash;
       cachedOwnerId = r.result.owner || null;
       cachedIsMine = !!r.result.owner && r.result.owner === r.result.viewer;
@@ -111,43 +115,54 @@
     return cachedItems;
   }
 
+  const partNote = () => (loaded.complete ? '' : ` ${SE.t('invPartLoaded', cachedItems?.length || 0, loaded.total ?? '?')}`);
+
   // Prices every marketable item, one name at a time, and says how far it got: "known value X, 37 of 412 priced".
   // The sum is only of prices Steam gave; nothing is extrapolated. The same button stops and continues.
-  let run = null; // { key, items, names, next, prices, on }
+  let run = null; // { key, items, names, prices, on }
+  let valueAsked = 0;
   async function toggleValue() {
-    if (run?.on) { run.on = false; return; }
+    if (run?.on && valueKey() === run.key) { run.on = false; return; }
     const out = SE.$('#se-inv-out'), btn = SE.$('#se-inv-value');
+    const asked = ++valueAsked;
     const items = await getItems(true);
+    if (asked !== valueAsked) return; // pressed again meanwhile
     if (!items) { out.textContent = SE.t('invReadFailed'); return; }
     const key = valueKey();
     const marketable = items.filter((i) => i.marketable && i.market_hash_name);
     if (!marketable.length) { out.textContent = SE.t('invNoMarketable'); return; }
     const old = run?.key === key ? run.prices : new Map();
-    const me = run = { key, items: marketable, names: [...new Map(marketable.map((i) => [i.appid + ':' + i.market_hash_name, i])).entries()], prices: old, on: true };
+    const whole = loaded.complete, part = partNote();
     const wallet = await SE.walletCurrency();
+    if (asked !== valueAsked || valueKey() !== key) return;
+    const me = run = { key, items: marketable, names: [...new Map(marketable.map((i) => [i.appid + ':' + i.market_hash_name, i])).entries()], prices: old, on: true };
+    const current = () => run === me && valueKey() === key; // still this inventory, still this run
     btn.textContent = SE.t('stopWord');
     let note = '';
     for (const [k, it] of me.names) {
-      if (!me.on || run !== me || valueKey() !== key) break;
+      if (!me.on || !current()) break;
       if (me.prices.has(k)) continue;
       const p = await SE.api.marketPriceOverview(it.appid, it.market_hash_name, 'US', wallet.id, { priority: 'visible' });
+      if (!current()) break;
       if (p?.rateLimited) { note = SE.t('steamBusy', retryTime(p)); break; }
       if (p?.ok && p.data && typeof p.data === 'object') me.prices.set(k, SE.parsePrice(p.data.median_price || p.data.lowest_price));
       report();
     }
     me.on = false;
+    // Another game is open: its page must not get this one's total.
+    if (!current()) { if (run === me) { btn.textContent = SE.t('estimateValue'); out.textContent = ''; } return; }
     const c = report();
     btn.textContent = SE.t(c.asked < me.names.length ? 'continueWord' : 'estimateValue');
     if (note) out.append(' ', note);
-    if (c.asked === me.names.length && c.priced) SE.safe('inv:valueSnapshot', () => recordValueSnapshot(c, wallet.iso));
+    if (whole && me.names.every(([k]) => me.prices.has(k)) && c.priced) SE.safe('inv:valueSnapshot', () => recordValueSnapshot(key, c, wallet.iso));
 
     function report() {
       let value = 0, priced = 0;
       for (const i of me.items) {
         const v = me.prices.get(i.appid + ':' + i.market_hash_name);
-        if (v > 0) { value += v * i.amount; priced++; }
+        if (v > 0 && i.amount != null) { value += v * i.amount; priced++; }
       }
-      out.textContent = SE.t('invValueKnown', SE.formatMoney(value, wallet.iso), priced, me.items.length);
+      out.textContent = SE.t('invValueKnown', SE.formatMoney(value, wallet.iso), priced, me.items.length) + part;
       return { value, priced, total: me.items.length, asked: me.prices.size };
     }
   }
@@ -234,11 +249,13 @@
           valueCache.set(key, val);
         }
       }
-      tile.dataset.seValue = val == null ? '' : String(val);
-      if (val != null) priced++;
+      // A stack is worth all its copies.
+      const worth = val != null && it.amount != null ? val * it.amount : null;
+      tile.dataset.seValue = worth == null ? '' : String(worth);
+      if (worth != null) priced++;
     }
     const sorted = tiles.slice().sort((a, b) => (+b.dataset.seValue || 0) - (+a.dataset.seValue || 0));
-    sorted.forEach(t => container.appendChild(t));
+    container.prepend(...sorted);
     out.textContent = SE.t('invSorted', sorted.length, priced);
     if (limited) out.append(' ', SE.t('steamBusy', retryTime(limited)));
   }
@@ -286,6 +303,7 @@
 
   let selectMode = false;
   const selectedIds = new Set();
+  const spare = new Map(); // asset id → spare copies in that stack, from "keep N"
 
   function toggleSelectMode() {
     selectMode = !selectMode;
@@ -309,6 +327,7 @@
         checked: selectedIds.has(assetid),
         onclick: (e) => {
           e.stopPropagation();
+          spare.delete(assetid);
           if (e.target.checked) selectedIds.add(assetid); else selectedIds.delete(assetid);
           const out = SE.$('#se-inv-out');
           if (out) out.textContent = SE.t('invSelectionOn', selectedIds.size);
@@ -324,7 +343,8 @@
     if (!items) { out.textContent = SE.t('invReadFailed'); return; }
     const keep = Math.max(0, Math.floor(Number(SE.$('#se-inv-keep')?.value) || 0));
     selectedIds.clear();
-    for (const { item } of SE.marketMath.selectForListing(items.filter((i) => i.marketable && i.market_hash_name && i.id), keep)) selectedIds.add(String(item.id));
+    spare.clear();
+    for (const { item, amount } of SE.marketMath.selectForListing(items.filter((i) => i.marketable && i.market_hash_name && i.id), keep)) { selectedIds.add(String(item.id)); spare.set(String(item.id), amount); }
     SE.$$('.se-select-checkbox').forEach((cb) => cb.remove());
     if (!selectMode) toggleSelectMode(); else renderSelectionOverlays();
     out.textContent = SE.t('invSelectionOn', selectedIds.size);
@@ -336,7 +356,7 @@
     const items = await getItems(true);
     if (!items) { out.textContent = SE.t('invReadFailed'); return; }
     if (!cachedIsMine) { out.textContent = SE.t('deskNotYours'); return; }
-    const chosen = items.filter((i) => selectedIds.has(String(i.id)) && i.marketable && i.market_hash_name);
+    const chosen = items.filter((i) => selectedIds.has(String(i.id)) && i.marketable && i.market_hash_name).map((i) => ({ ...i, want: spare.get(String(i.id)) }));
     if (!chosen.length) { out.textContent = SE.t('invNoneMarketableSelected'); return; }
     const skipped = selectedIds.size - chosen.length;
     SE.sellDesk.open(chosen, { anchor: SE.$('#se-inv-toolbar'), notice: skipped ? SE.t('deskSkipped', skipped) : null });
@@ -354,8 +374,7 @@
   // 1.5.x the key was the profile alone; those snapshots are left as they are.)
   const valueKey = () => `${location.pathname}|${currentGameId() || ''}`;
 
-  async function recordValueSnapshot(c, currency) {
-    const key = valueKey();
+  async function recordValueSnapshot(key, c, currency) {
     const all = await new Promise((r) => chrome.storage.local.get([VALUE_HISTORY_KEY], (d) => r(d[VALUE_HISTORY_KEY] || {})));
     const list = [...(all[key] || []), { ts: Date.now(), v: c.value, priced: c.priced, total: c.total, currency }].slice(-30);
     all[key] = list;
@@ -392,11 +411,10 @@
   }
 
   // A button under the open item that takes it to the desk.
-  async function addDeskButton(sel) {
-    const it0 = (await SE.pageCall('selectedItem'))?.result;
+  async function addDeskButton(sel, stamp, it0) {
     if (!it0?.marketable || !it0.market_hash_name || sel.querySelector('.se-desk-one')) return;
     const items = await getItems();
-    if (!cachedIsMine || !items?.some((i) => String(i.id) === it0.id)) return;
+    if (sel.dataset.seDone !== stamp || !cachedIsMine || !items?.some((i) => String(i.id) === it0.id)) return;
     sel.appendChild(SE.el('button', {
       class: 'se-btn se-desk-one se-inv-added',
       onclick: async () => {
@@ -471,7 +489,9 @@
   async function decorateSelected() {
     const sel = visibleInfoPane();
     if (!sel) return;
-    const stamp = sel.id + paneItemName(sel);
+    // Which copy is open is part of it: the next one can have the same name.
+    const selected = (await SE.pageCall('selectedItem'))?.result;
+    const stamp = `${sel.id}|${paneItemName(sel)}|${selected?.id || ''}`;
     if (sel.dataset.seDone === stamp) return;
     sel.dataset.seDone = stamp;
     // Steam alternates between two info panes and refills them in place, so
@@ -489,7 +509,6 @@
     if (!appid) return;
     // The market page is keyed by market_hash_name, which can differ from the
     // display name (CS2 wear, item renames).
-    const selected = (await SE.pageCall('selectedItem'))?.result;
     const hashName = (selected?.name === name && selected.market_hash_name) || name;
     sel.appendChild(SE.el('a', {
       class: 'se-btn se-quicksell se-inv-added',
@@ -497,16 +516,16 @@
       target: '_blank', rel: 'noopener'
     }, SE.t('viewOnMarket')));
     SE.safe('inv:note', () => addItemNote(sel, stamp, `${appid}:${hashName}`));
-    if (SE.ctx?.settings.enableQuickSell) SE.safe('inv:desk', () => addDeskButton(sel));
+    if (SE.ctx?.settings.enableQuickSell) SE.safe('inv:desk', () => addDeskButton(sel, stamp, selected));
 
     // CSGO-specific inspect link / float lookup helper. Prefer the exact
     // per-item inspect link (Steam embeds one per asset) so CSFloat opens the
     // precise item rather than a generic name search.
     if (appid === '730') {
       // The selected asset itself — several items can share a name.
-      const selected = (await SE.pageCall('selectedItem'))?.result;
       const items = await getItems();
-      const it = items?.find(x => String(x.id) === String(selected?.id)) || items?.find(x => x.name === name);
+      if (sel.dataset.seDone !== stamp) return; // another item was opened meanwhile
+      const it = items?.find(x => String(x.id) === String(selected?.id));
       const inspectAction = it?.actions?.find(a => /inspect/i.test(a.name || ''));
       if (inspectAction?.link && cachedOwnerId && it?.id) {
         const inspectLink = inspectAction.link

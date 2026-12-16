@@ -12,6 +12,8 @@
   if (window.__seBridgeInstalled) return;
   window.__seBridgeInstalled = true;
 
+  const count = (v) => { const n = Number(v); return Number.isSafeInteger(n) && n > 0 ? n : null; };
+
   const ops = {
     steamId: () => window.g_steamID || null,
 
@@ -28,12 +30,18 @@
 
     // Items of the inventory currently shown. contextid matters: game items
     // live in context 2, Steam's own items (appid 753) in context 6.
-    inventoryItems: () => {
+    // Steam loads a big inventory in parts. `all` asks Steam's own loader for the rest (at most 20 s); `complete` says
+    // whether everything is here, and `total` how many items Steam counts.
+    inventoryItems: async ({ all }) => {
       const inv = window.g_ActiveInventory;
       if (!inv) return null;
+      if (all && inv.m_bFullyLoaded === false && typeof inv.LoadCompleteInventory === 'function') {
+        await Promise.race([Promise.resolve(inv.LoadCompleteInventory()).catch(() => {}), new Promise((r) => setTimeout(r, 20000))]);
+      }
       const toItem = (asset, d, contextid) => ({
         id: asset.assetid || asset.id, classid: asset.classid, instanceid: asset.instanceid,
-        amount: Number(asset.amount) || 1, appid: String(asset.appid || inv.appid),
+        // null when the page doesn't say: never assumed to be one.
+        amount: count(asset.amount), appid: String(asset.appid || inv.appid),
         contextid: String(asset.contextid || contextid || inv.contextid || ''),
         market_hash_name: d.market_hash_name, name: d.name,
         tradable: !!d.tradable, marketable: !!d.marketable,
@@ -53,7 +61,7 @@
           toItem(it, inv.rgDescriptions[it.classid + '_' + it.instanceid] || {}, inv.contextid));
       }
       if (!items) return null;
-      return { items, owner: (inv.m_owner && inv.m_owner.strSteamId) || null, viewer: window.g_steamID || null };
+      return { items, complete: inv.m_bFullyLoaded !== false, total: count(inv.m_cItems), owner: (inv.m_owner && inv.m_owner.strSteamId) || null, viewer: window.g_steamID || null };
     },
 
     // Who the open trade offer is with, when the page says so.
@@ -72,18 +80,19 @@
           // for an offer you received, where the partner's inventory isn't
           // loaded. Otherwise look it up in the loaded inventory.
           const own = node.rgItem || null;
-          let asset = null;
           let desc = node.rgItem && node.rgItem.description ? node.rgItem.description : node.rgItem || null;
           if (!desc || !desc.market_hash_name) {
             const user = slotsId === 'your_slots' ? window.UserYou : window.UserThem;
             const inv = user && user.getInventory && user.getInventory(appid, contextid);
-            asset = inv && inv.rgInventory && inv.rgInventory[assetid];
+            const asset = inv && inv.rgInventory && inv.rgInventory[assetid];
             desc = (asset && inv.rgDescriptions[asset.classid + '_' + asset.instanceid]) || desc;
           }
           items.push({
             appid, contextid, assetid,
-            // Copies of a stack in this offer. null when the page doesn't say: never assumed to be one.
-            amount: [own && own.amount, asset && asset.amount, desc && desc.amount].map(Number).find((n) => Number.isSafeInteger(n) && n > 0) ?? null,
+            // Copies of a stack in this offer: only the slot's own item says it. The inventory's amount is what is left
+            // of the whole stack. null when the page doesn't say.
+            amount: own && !own.unknown ? count(own.amount) : null,
+            loading: !own || !!own.unknown,
             tradable: desc && desc.tradable != null ? !!Number(desc.tradable) : null,
             name: (desc && desc.name) || '',
             market_hash_name: (desc && desc.market_hash_name) || '',
@@ -102,7 +111,7 @@
       const d = a.description || {};
       return {
         id: String(a.assetid || a.id), appid: String(a.appid), contextid: String(a.contextid),
-        amount: Number(a.amount) || 1, name: d.name, market_hash_name: d.market_hash_name,
+        amount: count(a.amount), name: d.name, market_hash_name: d.market_hash_name,
         marketable: !!d.marketable
       };
     },

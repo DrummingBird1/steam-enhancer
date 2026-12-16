@@ -113,9 +113,6 @@
   "theyOffer": {
     "message": "Gegenüber bietet"
   },
-  "difference": {
-    "message": "Differenz"
-  },
   "clearCache": {
     "message": "Cache leeren"
   },
@@ -399,10 +396,10 @@
     "message": "Auf SteamRep prüfen"
   },
   "holdToConfirmTitle": {
-    "message": "2 Sekunden halten zum Bestätigen"
+    "message": "2 Sekunden halten und loslassen, um Steams Button freizugeben"
   },
   "holdToConfirmTrade": {
-    "message": "Halten, um Tausch zu bestätigen"
+    "message": "Halten, um Steams Button freizugeben"
   },
   "useNormalButton": {
     "message": "normalen Button verwenden"
@@ -504,7 +501,7 @@
     "message": "Bewerte Kacheln zum Sortieren (die ersten 60)…"
   },
   "invSorted": {
-    "message": "{0} Gegenstände sortiert, {1} mit Preis. Ohne Preis stehen sie am Ende."
+    "message": "Die ersten {0} Gegenstände sind nach dem Wert des ganzen Stapels sortiert; {1} haben einen Preis. Die ohne Preis folgen danach."
   },
   "invGrouped": {
     "message": "{0} Kacheln in {1} Typ(en) gruppiert: {2}"
@@ -906,7 +903,7 @@
     "message": "Preise prüfen"
   },
   "myListingsSummary": {
-    "message": "{0} Angebote · du erhältst {1}"
+    "message": "{0} Angebote auf dieser Seite · du erhältst {1}"
   },
   "checkingListings": {
     "message": "Prüfe {0}/{1}…"
@@ -1474,5 +1471,26 @@
   },
   "popupGrant": {
     "message": "Zugriff auf Steam erlauben"
+  },
+  "holdRelease": {
+    "message": "Jetzt loslassen"
+  },
+  "tradeGiveMore": {
+    "message": "Du gibst {0} mehr, als du bekommst"
+  },
+  "tradeGetMore": {
+    "message": "Du bekommst {0} mehr, als du gibst"
+  },
+  "tradeEven": {
+    "message": "Beide Seiten haben denselben bekannten Wert"
+  },
+  "deskHaveUnknown": {
+    "message": "Stapelgröße unbekannt"
+  },
+  "invPartLoaded": {
+    "message": "(Steam hat erst {0} von {1} Gegenständen geladen)"
+  },
+  "removeNoPrice": {
+    "message": "Name oder Preis dieses Angebots ist nicht lesbar, daher wird es hier nicht entfernt. Nutze Steams eigenen Button."
   }
 }

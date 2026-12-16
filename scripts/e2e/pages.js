@@ -23,6 +23,7 @@ function inventory(state) {
     function asset(i){return {assetid:i.id,appid:i.appid,contextid:String(i.ctx),classid:i.id,instanceid:'0',amount:i.amount,
       description:{name:i.name,market_hash_name:i.hash,marketable:i.marketable===false?0:1,tradable:i.tradable===false?0:1,tags:[{category:'Type',localized_tag_name:'Rifle'}],actions:[]}}}
     var g_ActiveInventory={appid:730,contextid:'2',m_owner:{strSteamId:${jsonIn(state.owner)}},m_rgAssets:{},selectedItem:null};
+    if(${jsonIn(!!state.partial)}){g_ActiveInventory.m_bFullyLoaded=false;g_ActiveInventory.m_cItems=2000;}
     ITEMS.forEach(function(i){g_ActiveInventory.m_rgAssets[i.id]=asset(i)});
     function sel(id){var a=g_ActiveInventory.m_rgAssets[id];g_ActiveInventory.selectedItem=a;
       document.querySelector('#iteminfo0 h1').textContent=a.description.name;}`;
@@ -47,7 +48,8 @@ function trade(state) {
 function marketHome(state) {
   const rows = state.listings.map((l) => `<div class="market_listing_row" id="mylisting_${l.id}">
     <a class="market_listing_item_name_link" href="https://steamcommunity.com/market/listings/730/${encodeURIComponent(l.hash)}">${l.hash}</a>
-    <span class="market_listing_price">$${l.buyer} <br>($${l.receive})</span></div>`).join('');
+    <span class="market_listing_price">
+      <span><span title="buyer pays">$${l.buyer}</span><br><span title="you receive">(${l.receive ? `$${l.receive}` : '?'})</span></span></span></div>`).join('');
   return shell('Market', `<section><div id="tabContentsMyListings">${rows}</div></section><div id="mainContents"></div>`,
     `var g_steamID=${jsonIn(state.viewer)}, g_sessionID='e2e-session', g_rgWalletInfo=${jsonIn(state.wallet)};`);
 }

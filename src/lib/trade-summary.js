@@ -9,17 +9,17 @@
 
   // items: from the page; priceOf(item) → minor units per unit, or null when unknown.
   function side(items, priceOf) {
-    let known = 0, unpriced = 0, untradable = 0, units = 0;
+    let known = 0, unpriced = 0, untradable = 0, units = 0, uncounted = 0;
     const rows = items.map((i) => {
       const each = priceOf(i);
       const amount = Number.isSafeInteger(i.amount) && i.amount > 0 ? i.amount : null;
       const value = Number.isFinite(each) && each > 0 && amount != null ? each * amount : null;
       if (value == null) unpriced++; else known += value;
       if (i.tradable === false) untradable++;
-      units += amount ?? 1;
+      if (amount == null) uncounted++; else units += amount;
       return { key: key(i), name: i.name || label(i), amount, each: value == null ? null : each, value };
     });
-    return { rows, known, unpriced, untradable, units, count: items.length };
+    return { rows, known, unpriced, untradable, units, uncounted, count: items.length };
   }
 
   // The difference (what you give minus what you get). A percentage only when every item on both sides has a price.
@@ -43,7 +43,8 @@
       for (const i of after[s]) {
         const old = was.get(key(i));
         if (old) {
-          if (old.amount !== i.amount) out.push({ side: s, kind: 'amount', name: label(i), key: key(i), from: old.amount, to: i.amount });
+          // A quantity that was unknown and now isn't is the page still loading, not a change.
+          if (old.amount !== i.amount && old.amount != null) out.push({ side: s, kind: 'amount', name: label(i), key: key(i), from: old.amount, to: i.amount });
           continue;
         }
         const twin = gone.findIndex((g) => label(g) && label(g) === label(i) && g.appid === i.appid);

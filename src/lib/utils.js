@@ -151,7 +151,7 @@
   // Call a named operation in src/content/page-bridge.js, which runs in the
   // page's own JS world where Steam's globals (g_sessionID, g_ActiveInventory,
   // …) live. Resolves { ok, result } or { ok: false, error }.
-  SE.pageCall = (op, args = {}) => new Promise((resolve) => {
+  SE.pageCall = (op, args = {}, ms = 8000) => new Promise((resolve) => {
     const id = 'se-call-' + Math.random().toString(36).slice(2);
     let timer = null;
     const onMsg = (ev) => {
@@ -162,7 +162,7 @@
     };
     window.addEventListener('message', onMsg);
     window.postMessage({ __se_req: id, op, args }, location.origin);
-    timer = setTimeout(() => { window.removeEventListener('message', onMsg); resolve({ ok: false, error: 'timeout' }); }, 8000);
+    timer = setTimeout(() => { window.removeEventListener('message', onMsg); resolve({ ok: false, error: 'timeout' }); }, ms);
   });
 
   SE.onUrlChange = (cb) => {

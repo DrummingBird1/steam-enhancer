@@ -54,23 +54,37 @@
   // ---- what changed --------------------------------------------------------
 
   let seen = null;      // the offer you last looked at
-  let lastSig = null;
+  let lastSig = null, lastView = null;
+  let steady = 0;       // looks in a row with the same items
   let busy = false;
-  // While you build an offer yourself, adding and removing is you. A swapped copy or a changed quantity isn't.
+  // A new offer is all your own doing, on both sides: nothing to announce.
   const composing = /^\/tradeoffer\/new/.test(location.pathname);
-  const worthSaying = (c) => !composing || c.side === 'their' || c.kind === 'swapped' || c.kind === 'amount';
+  // In a live trade only your side is yours to change; in a counter-offer both are.
+  const yourSides = /^\/trade\//.test(location.pathname) ? ['your'] : ['your', 'their'];
+  // When you last clicked or typed on the page itself. A change right after that is your own edit.
+  let touched = 0;
+  for (const type of ['pointerup', 'keyup']) {
+    document.addEventListener(type, (e) => {
+      if (e.isTrusted && !e.target.closest?.('.se-hold, #se-trade-summary, #trade_confirmbtn')) touched = Date.now();
+    }, true);
+  }
 
   async function refresh() {
     const r = await SE.pageCall('tradeItems');
     if (!r?.ok || !r.result) return;
-    const offer = r.result, sig = T.signature(offer);
+    const offer = r.result, sig = T.signature(offer), both = [...offer.your, ...offer.their];
+    steady = sig === lastSig ? steady + 1 : 0;
     if (sig !== lastSig) {
       if (lastSig != null) lock();
       lastSig = sig;
-      if (!seen) seen = offer;
-      showChanges(offer);
-      render(offer, sig);
+      if (seen) showChanges(offer);
     }
+    // What you first saw counts from when the page has finished filling in: the same items three looks in a row, and
+    // none still loading (after 15 looks, whatever is there).
+    if (!seen && both.length && (steady >= 15 || (steady >= 2 && !both.some((i) => i.loading)))) seen = offer;
+    // Names and quantities can arrive after the items themselves.
+    const view = sig + both.map((i) => i.market_hash_name || i.name).join('|');
+    if (view !== lastView) { lastView = view; render(offer, sig); }
     if (!busy) { busy = true; try { await priceOffer(offer, sig); } finally { busy = false; } }
   }
 
@@ -78,8 +92,14 @@
     const box = SE.$('#se-trade-changes');
     if (!box) return;
     box.textContent = '';
-    const list = T.changes(seen, offer).filter(worthSaying);
-    if (!list.length) { if (composing) seen = offer; return; }
+    if (composing) { seen = offer; return; }
+    // Your own edits are taken as seen, except a copy swapped for another: that is always worth a look.
+    if (Date.now() - touched < 3000) {
+      const swapped = new Set(T.changes(seen, offer).filter((c) => c.kind === 'swapped').map((c) => c.side));
+      for (const side of yourSides) if (!swapped.has(side)) seen = { ...seen, [side]: offer[side] };
+    }
+    const list = T.changes(seen, offer);
+    if (!list.length) return;
     const who = { your: SE.t('youOffer'), their: SE.t('theyOffer') };
     const text = { added: 'tradeAdded', removed: 'tradeRemoved', swapped: 'tradeSwapped', amount: 'tradeAmount' };
     box.append(SE.el('div', { class: 'se-trade-changed' },
@@ -120,12 +140,12 @@
     const yours = T.side(offer.your, priceOf), theirs = T.side(offer.their, priceOf);
     const b = T.balance(yours, theirs);
     const money = (m) => (known ? SE.formatMoney(m / 100, iso) : (m / 100).toFixed(2));
-    const line = (label, s) => SE.el('div', { class: 'se-row' }, `${label}: ${s.units} ${SE.t('itemsWord')} · ${SE.t('tradeKnownValue')} ${money(s.known)}`,
+    const line = (label, s) => SE.el('div', { class: 'se-row' }, `${label}: ${s.units}${s.uncounted ? ' + ?' : ''} ${SE.t('itemsWord')} · ${SE.t('tradeKnownValue')} ${money(s.known)}`,
       s.unpriced ? ` · ${SE.t('tradeNoPrice', s.unpriced)}` : '', s.untradable ? ` · ${SE.t('tradeUntradable', s.untradable)}` : '');
     body.textContent = '';
     body.append(line(SE.t('youOffer'), yours), line(SE.t('theyOffer'), theirs));
     body.append(SE.el('div', { class: 'se-row' }, b.complete
-      ? `${SE.t('difference')}: ${b.diff > 0 ? '+' : ''}${money(b.diff)}${b.pct == null ? '' : ` (${b.pct}%)`}`
+      ? `${b.diff === 0 ? SE.t('tradeEven') : SE.t(b.diff > 0 ? 'tradeGiveMore' : 'tradeGetMore', money(Math.abs(b.diff)))}${b.pct ? ` (${b.pct}%)` : ''}`
       : SE.t('tradePartial')));
     if (b.pct >= 20 && b.diff > 0) body.append(SE.el('div', { class: 'se-row' }, SE.tag(SE.t('valueMismatch'), 'ignored'), ` ${SE.t('reviewCarefully')}`));
     const flagText = { giveOnly: 'tradeFlagGiveOnly', sameName: 'tradeFlagSameName', oneForMany: 'tradeFlagOneForMany' };
@@ -149,47 +169,55 @@
   const HISTORY_KEY = 'se_trade_history_v1';
   const HISTORY_MAX_PER_PARTNER = 20;
   const pageStart = Date.now();
+  // Which offer this is. Opening one offer five times is still one offer; a new offer isn't one yet.
+  const offerId = location.pathname.match(/^\/tradeoffer\/(\d+)/)?.[1] || (/^\/trade\//.test(location.pathname) ? `live-${pageStart}` : null);
   const readAll = () => new Promise((r) => chrome.storage.local.get([HISTORY_KEY], (d) => r(d[HISTORY_KEY] || {})));
-  const readHistory = async (id) => ((await readAll())[id] || []).filter((e) => e.ts < pageStart);
+  // Entries from before 2.0.0 don't say which offer they were, so they are kept but not counted.
+  const readHistory = async (id) => ((await readAll())[id] || []).filter((e) => e.offer && e.offer !== offerId);
   let remembered = null;
   async function remember(id, sig, yours, theirs, currency) {
-    if (remembered === sig) return;
+    if (remembered === sig || !offerId) return;
     remembered = sig;
     const all = await readAll();
-    // One entry per visit: the offer as it was last seen on this page.
-    const entry = { ts: Date.now(), yourCount: yours.units, theirCount: theirs.units, yourVal: yours.known / 100, theirVal: theirs.known / 100, currency };
-    all[id] = [...(all[id] || []).filter((e) => e.ts < pageStart), entry].slice(-HISTORY_MAX_PER_PARTNER);
+    // One entry per offer, as it was last seen.
+    const entry = { ts: Date.now(), offer: offerId, yourCount: yours.units, theirCount: theirs.units, yourVal: yours.known / 100, theirVal: theirs.known / 100, currency };
+    all[id] = [...(all[id] || []).filter((e) => e.offer !== offerId), entry].slice(-HISTORY_MAX_PER_PARTNER);
     chrome.storage.local.set({ [HISTORY_KEY]: all });
   }
 
   // ---- hold before confirming ----------------------------------------------
-  // Steam's button is inert until you hold ours for two seconds (mouse, touch, Space or Enter). Then it is yours to
-  // press: this code never presses it. Any change to the offer locks it again.
+  // Steam's button is inert until you hold ours for two seconds and let go (mouse, touch, Space or Enter). Then it is
+  // yours to press. It opens only on release, so a key still held down can't repeat onto it: this code never presses it. Any change to the offer locks it again.
   let gate = null, optedOut = false;
   function guardButton() {
     const btn = SE.$('#trade_confirmbtn');
     if (!btn || optedOut || (gate && gate.btn === btn && (gate.open || gate.box.isConnected))) return;
-    if (gate) { gate.box.remove(); gate = null; }
+    if (gate) { clearTimeout(gate.timer); gate.box.remove(); gate = null; }
     const hold = SE.el('button', { type: 'button', class: 'se-hold-overlay', title: SE.t('holdToConfirmTitle') }, SE.t('holdToConfirmTrade'));
     const state = SE.el('span', { class: 'se-muted', role: 'status', 'aria-live': 'polite' });
     const skip = SE.el('button', { type: 'button', class: 'se-btn se-hold-skip', onclick: () => { optedOut = true; unlock(); } }, SE.t('useNormalButton'));
     const box = SE.el('div', { class: 'se-hold' }, hold, ' ', skip, ' ', state);
-    gate = { btn, box, hold, state, open: false, timer: null };
+    const g = gate = { btn, box, hold, state, open: false, timer: null, ready: false };
     const start = () => {
-      if (gate.timer) return;
+      if (g.timer || g.ready) return;
       hold.classList.add('se-holding');
       state.textContent = SE.t('holdKeep');
-      gate.timer = setTimeout(() => { gate.timer = null; unlock(); btn.focus?.(); }, HOLD_MS);
+      g.timer = setTimeout(() => { g.timer = null; g.ready = true; state.textContent = SE.t('holdRelease'); }, HOLD_MS);
     };
     const stop = () => {
-      if (!gate?.timer) return;
-      clearTimeout(gate.timer); gate.timer = null;
+      clearTimeout(g.timer); g.timer = null; g.ready = false;
       hold.classList.remove('se-holding'); state.textContent = '';
     };
     hold.addEventListener('pointerdown', start);
-    for (const e of ['pointerup', 'pointerleave', 'pointercancel', 'blur']) hold.addEventListener(e, stop);
+    const release = () => {
+      if (!g.ready || gate !== g) { stop(); return; }
+      unlock();
+      setTimeout(() => btn.focus?.(), 0); // after this key or click has run its course
+    };
+    for (const e of ['pointerleave', 'pointercancel', 'blur']) hold.addEventListener(e, stop);
+    hold.addEventListener('pointerup', release);
     hold.addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) start(); } });
-    hold.addEventListener('keyup', stop);
+    hold.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); release(); } });
     btn.parentElement?.insertBefore(box, btn);
     btn.inert = true;
     btn.classList.add('se-hold-locked');

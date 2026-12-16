@@ -111,7 +111,113 @@ const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)'
     assert.match(await p.locator('.se-desk-total').innerText(), /\$10\.00 for all 10/);
   });
 
+  await t('two quick presses open one desk', async (p) => {
+    await desk(p, ['103']);
+    await p.evaluate(() => { const b = document.querySelector('#se-inv-desk'); b.click(); b.click(); b.click(); });
+    await p.waitForTimeout(1500);
+    assert.strictEqual(await p.locator('#se-desk').count(), 1);
+    await p.locator('#se-desk').getByRole('button', { name: 'Close' }).click();
+    assert.strictEqual(await p.locator('#se-desk').count(), 0);
+  });
+  await t('a refresh without an answer removes the earlier amount', async (p) => {
+    s.state.prices[CASE] = { low: 115, median: 115 };
+    await desk(p, ['103']);
+    await settled(p);
+    s.state.overview = 'html';
+    await row(p).getByRole('button', { name: /Refresh price/ }).click();
+    await p.waitForFunction(() => /No price, so nothing/.test(document.querySelector('.se-desk-row').innerText), null, { timeout: 30000 });
+    assert.strictEqual(await row(p).locator('.se-desk-get').count(), 0);
+    assert.ok(await row(p).getByRole('button', { name: /Copy price/ }).isDisabled());
+  });
+  await t('spare copies: the quantity starts at the number of spares', async (p) => {
+    s.state.items = [ITEMS[2]];
+    await open(p, INV, '#se-inv-toolbar');
+    await p.locator('#se-inv-toolbar').getByRole('button', { name: /spare/i }).click();
+    await p.waitForFunction(() => document.querySelector('.se-select-checkbox')?.checked);
+    await p.click('#se-inv-desk');
+    await p.waitForSelector('.se-desk-row');
+    assert.strictEqual(await row(p).locator('.se-desk-amount').inputValue(), '49');
+  });
+  await t('another copy with the same name gets its own button', async (p) => {
+    await open(p, INV, '#se-inv-toolbar');
+    for (const id of ['101', '102']) {
+      await p.evaluate((i) => window.sel(i), id);
+      await p.waitForTimeout(2500);
+      await p.locator('.se-desk-one').click();
+      await p.waitForFunction((i) => document.querySelector('.se-desk-row')?.innerText.includes(`#${i}`), id, { timeout: 5000 });
+    }
+  });
+  await t('opening another game while pricing: no total of the first one', async (p) => {
+    s.state.prices = { [CASE]: { low: 115, median: 115 }, [RIFLE]: { low: 1000, median: 1000 }, [KNIFE]: { low: 900, median: 900 } };
+    s.state.priceDelay = 1200;
+    await open(p, INV, '#se-inv-toolbar');
+    await p.click('#se-inv-value');
+    await p.waitForFunction(() => /Known value/.test(document.querySelector('#se-inv-out').textContent), null, { timeout: 20000 });
+    await p.evaluate(() => { location.hash = '#440'; });
+    await p.waitForTimeout(5000);
+    assert.doesNotMatch(await p.locator('#se-inv-out').innerText(), /Known value/);
+    const saved = await b.worker.evaluate(() => chrome.storage.local.get('se_inventory_value_history_v1'));
+    assert.deepStrictEqual(saved, {});
+  });
+  await t('an inventory Steam loaded only in part says so', async (p) => {
+    s.state.partial = true;
+    s.state.prices = { [CASE]: { low: 115, median: 115 } };
+    await open(p, INV, '#se-inv-toolbar');
+    await p.click('#se-inv-value');
+    await p.waitForFunction(() => /only 5 of 2000/.test(document.querySelector('#se-inv-out').textContent), null, { timeout: 20000 });
+  });
+
   console.log('Trade offers');
+  await t('a key that stays down never presses Steam\'s button', async (p) => {
+    for (const key of ['Enter', ' ']) {
+      await open(p, TRADE, '.se-hold-overlay');
+      await p.locator('.se-hold-overlay').focus();
+      for (let i = 0; i < 70; i++) { await p.keyboard.down(key); await p.waitForTimeout(50); } // down again = auto-repeat
+      await p.keyboard.up(key);
+      await p.waitForFunction(() => !document.querySelector('#trade_confirmbtn').inert && document.activeElement.id === 'trade_confirmbtn', null, { timeout: 3000 });
+      assert.strictEqual(await p.evaluate(() => window.confirmed || 0), 0, `${key} reached Steam's button`);
+    }
+  });
+  const addItem = (p, side, n) => p.evaluate(([q, i]) => {
+    const d = document.createElement('div');
+    d.className = 'item'; d.id = `item730_2_${i.id}`; d.textContent = i.name;
+    d.rgItem = { id: i.id, amount: i.amount, name: i.name, market_hash_name: i.hash, marketable: 1, tradable: 1 };
+    document.querySelector(q).append(d);
+  }, [side, n]);
+  const said = async (p) => (await p.locator('#se-trade-changes').innerText()).trim();
+  await t('items you pick in a new offer are not announced', async (p) => {
+    await open(p, 'https://steamcommunity.com/tradeoffer/new/?partner=1', '#se-trade-summary');
+    await p.waitForTimeout(4000);
+    await addItem(p, '#their_slots', ITEMS[3]);
+    await addItem(p, '#your_slots', ITEMS[1]);
+    await p.waitForTimeout(2500);
+    assert.strictEqual(await said(p), '');
+  });
+  await t('an offer that fills in slowly is not a change, a later one is', async (p) => {
+    await open(p, TRADE, '#se-trade-summary');
+    await p.waitForTimeout(1200);
+    await addItem(p, '#their_slots', ITEMS[1]);
+    await p.waitForTimeout(5000);
+    assert.strictEqual(await said(p), '');
+    await addItem(p, '#their_slots', ITEMS[3]);
+    await p.locator('.se-trade-changed').waitFor({ timeout: 2500 });
+  });
+  await t('your own edit in a counter-offer is not announced', async (p) => {
+    await open(p, TRADE, '#se-trade-summary');
+    await p.waitForTimeout(5000);
+    await p.locator('#your_slots .item').click();
+    await addItem(p, '#your_slots', ITEMS[3]);
+    await p.waitForTimeout(2500);
+    assert.strictEqual(await said(p), '');
+  });
+  await t('one offer opened three times is not "earlier offers"', async (p) => {
+    s.state.prices = { [CASE]: { low: 10, median: 10 }, [RIFLE]: { low: 1000, median: 1000 } };
+    for (let i = 0; i < 3; i++) {
+      await open(p, TRADE, '#se-trade-summary');
+      await p.getByText(/You give \$5\.00 more than you get/).waitFor({ timeout: 20000 });
+      assert.doesNotMatch(await p.locator('#se-trade-body').innerText(), /earlier offer/);
+    }
+  });
   const mine = (...i) => ({ mine: i, theirs: [] });
   await t('a missing price is "unknown" and there is no percentage', async (p) => {
     s.state.trade = { mine: [ITEMS[3]], theirs: [ITEMS[2]] };
@@ -135,8 +241,10 @@ const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)'
     assert.ok(await p.evaluate(() => document.querySelector('#trade_confirmbtn').inert));
     await hold.focus();
     await p.keyboard.down('Enter');
-    await p.waitForFunction(() => !document.querySelector('#trade_confirmbtn').inert, null, { timeout: 4000 });
+    await p.getByText('Now let go').waitFor({ timeout: 4000 });
+    assert.ok(await p.evaluate(() => document.querySelector('#trade_confirmbtn').inert), 'open while the key is down');
     await p.keyboard.up('Enter');
+    await p.waitForFunction(() => !document.querySelector('#trade_confirmbtn').inert, null, { timeout: 1000 });
     await p.evaluate(() => { const n = document.querySelector('#their_slots .item'); n.id = 'item730_2_102'; n.rgItem.id = '102'; });
     await p.getByText(/replaced by a different copy/).waitFor({ timeout: 2000 });
     assert.ok(await p.evaluate(() => document.querySelector('#trade_confirmbtn').inert), 'still unlocked after the change');
@@ -165,6 +273,12 @@ const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)'
     await p.waitForTimeout(800);
     assert.match(asked, /Demo Supply Case.*\$1\.15/);
     assert.deepStrictEqual(s.posts('/market/removelisting').map((e) => e.path), ['/market/removelisting/7001']);
+  });
+
+  await t('a listing whose price can\'t be read is counted apart', async (p) => {
+    s.state.listings = [{ id: '7001', hash: CASE, buyer: '1.15', receive: '1.00' }, { id: '7002', hash: RIFLE, buyer: '9.00', receive: '' }];
+    await open(p, MARKET, '#se-mylistings');
+    await p.waitForFunction(() => /\$1\.00 · 1 without a price/.test(document.querySelector('#se-mylistings').innerText), null, { timeout: 5000 });
   });
 
   console.log('Accessibility');

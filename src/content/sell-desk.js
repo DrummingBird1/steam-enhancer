@@ -7,14 +7,18 @@
   const C = SE.sellCalc;
   const AUTO_PRICE = 5; // rows priced when the desk opens; the others when you reach them
 
+  let opening = 0; // only the latest open() may show a desk
   let desk = null; // { wallet, rows, body, total, status, timer }
 
   const money = (minor) => (minor == null ? SE.t('deskUnknown') : SE.formatMoney(minor / 100, desk.wallet.iso));
   const plain = (minor) => (minor / 100).toFixed(2);
 
   async function open(items, { anchor, notice } = {}) {
-    close();
+    const mine = ++opening;
+    const back = document.activeElement;
     const wallet = await SE.liveWallet();
+    if (mine !== opening) return;
+    close();
     const heading = SE.el('h2', { class: 'se-desk-h', tabindex: '-1' }, SE.t('deskTitle'));
     const status = SE.el('div', { class: 'se-desk-status se-muted', role: 'status', 'aria-live': 'polite' });
     const body = SE.el('div', { class: 'se-desk-rows' });
@@ -25,7 +29,7 @@
       SE.el('p', { class: 'se-muted' }, SE.t('deskIntro')),
       notice ? SE.el('p', null, notice) : null, status, body, total);
     anchor.after(panel);
-    desk = { panel, wallet, rows: [], body, total, status, back: document.activeElement, queue: Promise.resolve(), asking: false };
+    desk = { panel, wallet, rows: [], body, total, status, back, queue: Promise.resolve(), asking: false };
     heading.focus();
     if (!wallet) { status.textContent = SE.t('deskNoWallet'); return; }
     desk.rows = items.map(makeRow);
@@ -48,7 +52,7 @@
     const name = item.name || item.market_hash_name;
     const label = (key) => `${SE.t(key)}: ${name}`;
     row.rules = SE.walletRules.withPublisherFee(desk.wallet.rules, item.market_fee);
-    row.amount = SE.el('input', { type: 'number', class: 'se-input se-desk-amount', min: '1', max: String(item.amount), step: '1', value: '1', 'aria-label': label('deskQuantity') });
+    row.amount = SE.el('input', { type: 'number', class: 'se-input se-desk-amount', min: '1', max: item.amount == null ? null : String(item.amount), step: '1', value: String(Math.min(item.want || 1, item.amount || 1)), 'aria-label': label('deskQuantity') });
     row.price = SE.el('input', { type: 'text', inputmode: 'decimal', class: 'se-input se-desk-price', autocomplete: 'off', 'aria-label': label('deskBuyerPrice') });
     row.choice = SE.el('select', { class: 'se-input', 'aria-label': label('deskStart') },
       ...[['lowest', 'deskMatch'], ['under', 'deskUnder'], ['buyer', 'deskTopBuyer'], ['manual', 'deskManual']].map(([v, k]) => SE.el('option', { value: v }, SE.t(k))));
@@ -66,7 +70,7 @@
     row.el = SE.el('div', { class: 'se-desk-row', role: 'group', 'aria-label': name },
       icon,
       SE.el('div', { class: 'se-desk-name' }, SE.el('strong', null, name),
-        SE.el('div', { class: 'se-muted' }, SE.t('deskCopyId', item.id), ' · ', SE.t('deskHave', item.amount)), row.market),
+        SE.el('div', { class: 'se-muted' }, SE.t('deskCopyId', item.id), ' · ', item.amount == null ? SE.t('deskHaveUnknown') : SE.t('deskHave', item.amount)), row.market),
       SE.el('div', { class: 'se-desk-fields' },
         SE.el('label', null, SE.t('deskQuantity'), row.amount),
         SE.el('label', null, SE.t('deskStart'), row.choice),
@@ -92,7 +96,7 @@
       const b = o?.rateLimited ? null : await SE.api.orderBook(appid, hash, opt);
       if (desk !== mine) return;
       if (o?.rateLimited || b?.rateLimited) {
-        for (const r of mine.rows) if (r.state === 'waiting') { r.state = 'failed'; update(r); }
+        for (const r of mine.rows) if (r.state === 'waiting') { fail(r); update(r); }
         const at = new Date(o?.retryAt || b?.retryAt || Date.now() + 60_000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         mine.status.textContent = SE.t('steamBusy', at);
         return;
@@ -103,8 +107,11 @@
       row.at = answered ? Date.now() : null;
       row.state = answered ? 'done' : 'failed';
       update(row);
-    }).catch((e) => { SE.warn('sell desk price failed', e); row.state = 'failed'; if (desk === mine) update(row); });
+    }).catch((e) => { SE.warn('sell desk price failed', e); fail(row); if (desk === mine) update(row); });
   }
+
+  // No answer: the earlier price goes too, or it would sit next to "Steam gave no price".
+  function fail(row) { row.state = 'failed'; row.quote = null; row.at = null; }
 
   function update(row) {
     if (!desk) return;
@@ -116,7 +123,7 @@
       row.price.value = buyer == null ? '' : plain(buyer);
     }
     const amount = /^\d+$/.test(row.amount.value) ? Number(row.amount.value) : null;
-    row.line = C.line({ buyer, amount, have: row.item.amount, median: q?.median }, row.rules);
+    row.line = C.line({ buyer, amount, have: row.item.amount ?? 1, median: q?.median }, row.rules);
     row.market.textContent = row.state === 'waiting' ? SE.t('deskAsking')
       : row.state === 'failed' ? SE.t('deskFailed')
       : !q ? '' : `${SE.t('deskLowest')} ${money(q.lowest)} · ${SE.t('deskHighestBuy')} ${money(q.highestBuy)} · ${SE.t('deskUsual')} ${money(q.median)}`;
@@ -125,7 +132,7 @@
     if (l.problem) {
       const waiting = l.problem === 'noPrice' && (row.state === 'waiting' || row.state === 'idle');
       const key = { noPrice: 'deskNoPrice', badQuantity: 'deskBadQuantity', tooLow: 'deskTooLow', walletUnknown: 'deskNoWallet' }[l.problem];
-      out.append(SE.el('span', { class: 'se-muted' }, waiting ? '…' : SE.t(key, row.item.amount)));
+      out.append(SE.el('span', { class: 'se-muted' }, waiting ? '…' : SE.t(key, row.item.amount ?? 1)));
     } else {
       out.append(SE.el('div', null, `${SE.t('deskBuyerPays')} ${money(l.buyer)}`),
         SE.el('div', { class: 'se-desk-get' }, `${SE.t('deskYouGet')} ${money(l.total)}`,
