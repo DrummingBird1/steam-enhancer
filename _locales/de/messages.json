@@ -410,9 +410,6 @@
   "itemsWord": {
     "message": "Artikel"
   },
-  "estWord": {
-    "message": "geschätzt"
-  },
   "reviewCarefully": {
     "message": "Vor dem Annehmen sorgfältig prüfen."
   },
@@ -562,9 +559,6 @@
   },
   "mktVolume24": {
     "message": "Volumen (24 h): {0}"
-  },
-  "mktNoOrderBookId": {
-    "message": "Die Orderbuch-ID dieses Angebots wurde auf der Seite nicht gefunden."
   },
   "mktFetchingOrderBook": {
     "message": "Lade Orderbuch…"

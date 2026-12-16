@@ -410,9 +410,6 @@
   "itemsWord": {
     "message": "itens"
   },
-  "estWord": {
-    "message": "estimado"
-  },
   "reviewCarefully": {
     "message": "Revise com cuidado antes de aceitar."
   },
@@ -562,9 +559,6 @@
   },
   "mktVolume24": {
     "message": "Volume (24h): {0}"
-  },
-  "mktNoOrderBookId": {
-    "message": "Não foi possível encontrar o ID do livro de ofertas nesta página."
   },
   "mktFetchingOrderBook": {
     "message": "Carregando livro de ofertas…"

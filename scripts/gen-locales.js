@@ -46,7 +46,7 @@ const T = {
   cardSetProgress: { en: 'Card set progress', he: 'התקדמות סטי קלפים', ru: 'Прогресс наборов карточек', de: 'Kartenset-Fortschritt', ptBR: 'Progresso do conjunto de cartas' },
   filterByName: { en: 'Filter by name…', he: 'סינון לפי שם…', ru: 'Фильтр по названию…', de: 'Nach Name filtern…', ptBR: 'Filtrar por nome…' },
   tradeSummary: { en: 'Trade summary (estimated)', he: 'סיכום עסקה (אומדן)', ru: 'Сводка обмена (оценка)', de: 'Tausch-Übersicht (geschätzt)', ptBR: 'Resumo da troca (estimado)' },
-  youOffer: { en: 'You offer', he: 'אתה מציע', ru: 'Вы предлагаете', de: 'Du bietest', ptBR: 'Você oferece' },
+  youOffer: { en: 'You offer', he: 'אתם מציעים', ru: 'Вы предлагаете', de: 'Du bietest', ptBR: 'Você oferece' },
   theyOffer: { en: 'They offer', he: 'הם מציעים', ru: 'Вам предлагают', de: 'Gegenüber bietet', ptBR: 'Eles oferecem' },
   clearCache: { en: 'Clear cache', he: 'נקה מטמון', ru: 'Очистить кэш', de: 'Cache leeren', ptBR: 'Limpar cache' },
   viewOnMarket: { en: 'View on Market', he: 'צפה ב-Market', ru: 'Открыть на площадке', de: 'Im Markt ansehen', ptBR: 'Ver no Mercado' },
@@ -157,8 +157,7 @@ const T = {
   useNormalButton: { en: 'use normal button', he: 'השתמש בכפתור הרגיל', ru: 'использовать обычную кнопку', de: 'normalen Button verwenden', ptBR: 'usar botão normal' },
   countingItems: { en: 'Counting items…', he: 'סופר פריטים…', ru: 'Подсчёт предметов…', de: 'Artikel werden gezählt…', ptBR: 'Contando itens…' },
   itemsWord: { en: 'items', he: 'פריטים', ru: 'предметов', de: 'Artikel', ptBR: 'itens' },
-  estWord: { en: 'est.', he: 'אומדן', ru: 'оценка', de: 'geschätzt', ptBR: 'estimado' },
-  reviewCarefully: { en: 'Review carefully before accepting.', he: 'בדוק בעיון לפני אישור.', ru: 'Внимательно проверьте перед принятием.', de: 'Vor dem Annehmen sorgfältig prüfen.', ptBR: 'Revise com cuidado antes de aceitar.' },
+  reviewCarefully: { en: 'Review carefully before accepting.', he: 'בדקו בעיון לפני אישור.', ru: 'Внимательно проверьте перед принятием.', de: 'Vor dem Annehmen sorgfältig prüfen.', ptBR: 'Revise com cuidado antes de aceitar.' },
 
   // Profile / library / badges
   libraryLastSeen: { en: 'Library (last seen):', he: 'ספרייה (נראתה לאחרונה):', ru: 'Библиотека (последний раз видели):', de: 'Bibliothek (zuletzt gesehen):', ptBR: 'Biblioteca (visto por último):' },
@@ -360,13 +359,6 @@ const T = {
     ru: 'Объём (24 ч): {0}',
     de: 'Volumen (24 h): {0}',
     ptBR: 'Volume (24h): {0}'
-  },
-  mktNoOrderBookId: {
-    en: 'Could not find this listing\'s order book id on the page.',
-    he: 'לא נמצא בעמוד המזהה של ספר ההזמנות של הפריט.',
-    ru: 'Не удалось найти на странице идентификатор книги заказов.',
-    de: 'Die Orderbuch-ID dieses Angebots wurde auf der Seite nicht gefunden.',
-    ptBR: 'Não foi possível encontrar o ID do livro de ofertas nesta página.'
   },
   mktFetchingOrderBook: {
     en: 'Fetching order book…',

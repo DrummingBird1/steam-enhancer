@@ -1,67 +1,72 @@
-# Store-Eintrag — Deutsch
+# Store-Eintrag: Deutsch
 
 ## Kurzbeschreibung (max. 132 Zeichen)
-Das Alles-in-einem-Upgrade für Steam: Preisverlauf, Wunschlisten-Übersicht, Markt- & Inventar-Tools, Regionalpreise, Steam Deck.
+Klare Steam-Preise: Preisverlauf, Regionalpreise, Wunschliste, Erlös nach Marktgebühren und Änderungen in Tauschangeboten.
 
 ## Ausführliche Beschreibung
 
-**Steam Enhancer** vereint die beliebtesten Funktionen der bekannten Steam-Browsererweiterungen in einer sauberen, schnellen und werbefreien Manifest-V3-Erweiterung: Preisverlauf und Preisalarme, eine Wunschlisten-Übersicht, Verkaufs-Tools für Markt und Inventar, Werte in Tauschangeboten und mehr. Keine Telemetrie, kein Konto.
+**Steam Enhancer** zeigt die Zahlen hinter einem Preis auf Steam: ob ein Rabatt wirklich ein Tiefstpreis ist, was sich auf deiner Wunschliste lohnt, was dir nach der Marktgebühr bleibt und was sich in einem Tauschangebot geändert hat.
+
+Es zeigt an und rechnet. Es kauft nicht, verkauft nicht, stellt keine Gegenstände ein und nimmt keine Tauschangebote für dich an. Kostenlos, Open Source, ohne Werbung, ohne Konto, ohne Telemetrie.
 
 ### Preise
-• Aktuell günstigster Preis über alle Shops und Steams historischer Tiefstpreis (über IsThereAnyDeal — erfordert einen kostenlosen API-Schlüssel, den du unter isthereanydeal.com/apps/my/ registrierst und in den Optionen einfügst; IsThereAnyDeal verlangt das von jeder App, die ihre API nutzt)
-• Interaktiver Preisverlauf: drei Jahre Steam-Preise, Datum und Preis beim Überfahren, 3M / 1J / Alles
-• Regionale Preise in deine Währung umgerechnet, günstigste zuerst, verglichen mit deinem Preis
-• Preisalarme direkt auf der Spieleseite oder in der Wunschliste, im Hintergrund geprüft
-• Bundle-Check: Einzelkauf vs. Bundle-Preis
-• Tiefstpreis-Markierung bei jedem Suchergebnis
-• Optionaler Alarm, wenn ein Wunschlisten-Spiel nahe an seinem Tiefstpreis liegt; Alarme spielweise stummschalten
-• Wie lange der aktuelle Preis gilt und wann er zuletzt gesenkt wurde
+• Der günstigste Preis im Moment und Steams historischer Tiefstpreis
+• Preisdiagramm über bis zu drei Jahre: Datum und Preis beim Überfahren
+• Regionalpreise in deine Währung umgerechnet, günstigste zuerst (aus, bis du es einschaltest)
+• Preisalarme mit Währung, gesetzt auf der Spieleseite oder in der Wunschliste, geprüft solange dein Browser läuft
+• Seit wann der aktuelle Preis gilt und wann er zuletzt gesenkt wurde
+
+Preise anderer Shops, Tiefstpreise und das volle Diagramm kommen von IsThereAnyDeal und brauchen deinen eigenen kostenlosen API-Schlüssel: registriere eine App unter isthereanydeal.com/apps/my/ und füge den Schlüssel in den Optionen ein. Alles andere funktioniert ohne.
+
+### Wunschliste
+• Eine Tabelle für die ganze Wunschliste: Preis, Rabatt, Tiefstpreis, Rezensionen, Steam-Deck-Status, dein Alarmpreis
+• Summen: Kosten jetzt gegenüber Vollpreis, Spiele im Angebot, zum Tiefstpreis oder an deinem Zielpreis
+• Suchen, sortieren, filtern und als CSV oder JSON exportieren
 
 ### Shop-Seiten
-• Steam-Deck-Kompatibilität und ProtonDB-Bewertung
-• Dein eigener Erfolgsfortschritt (mit deinem eigenen Steam-Web-API-Schlüssel), Erfolgsstatistik, aktuelle Spielerzahl
-• Rezensionsaufteilung, hilfreichste Rezension, Hinweis auf mögliches Review-Bombing, Live-Rezensionsfilter — in jeder Steam-Sprache
-• Markierung besessener DLCs, Sammelkarten-Links, private Notizen pro Spiel, Links zu HowLongToBeat und SteamDB
-• Vollständige Erfolgsliste mit globalen Freischaltquoten
-
-### Wunschlisten-Übersicht
-• Eine Tabelle für deine ganze Wunschliste: Preis, Rabatt, Tiefstpreis, Rezensionen, Steam-Deck-Status, Alarmpreis
-• Summen: aktuelle Kosten vs. Vollpreis, Spiele im Angebot, zum Tiefstpreis oder bei deinem Zielpreis
-• Suchen, sortieren, filtern; Export als CSV oder JSON
-• Stündliche Hintergrundprüfung der ganzen Wunschliste, jedes Angebot wird einmal gemeldet
+• Steam-Deck-Status und ProtonDB-Bewertung
+• Aufteilung der Rezensionen, Hinweis auf mögliches Review-Bombing, Live-Filter für Rezensionen
+• Erfolgsstatistik, Spieler online, private Notizen pro Spiel
+• Spiele hervorheben, die du besitzt, dir wünschst oder ignorierst, und Unerwünschtes ausblenden
 
 ### Markt und Inventar
-• Was du nach Steams Gebühren tatsächlich erhältst, bei jedem Angebot
-• Schnellverkauf (einen Cent unter dem günstigsten Angebot) und Sofortverkauf (an den höchsten Kaufauftrag)
-• Prüfe deine aktiven Angebote: welche am günstigsten sind und welche unterboten wurden — mehrere auf einmal entfernen
-• Mehrfachauswahl-Verkauf und Einstellen zum Median, immer in deiner Geldbörsenwährung mit Vorschau „Käufer zahlt / du erhältst“ — nichts wird ohne deinen ausdrücklichen Bestätigungsklick eingestellt
-• Massen-Angebot kann eine Anzahl Exemplare jedes Gegenstands behalten
-• Inventarwert mit Verlaufsdiagramm, Duplikate, Sortieren nach Wert, Seltenheitsübersicht
-• Private Notizen zu jedem Inventar-Gegenstand, in deinem Browser gespeichert
-• Marktpreisverlauf, Kaufauftrag-Helfer, Währungsrechner
-• Funktioniert auf Steams neuen Market-Beta-Seiten: Unterbieten, Kaufauftrag-Helfer und Sofortverkauf aus dem Orderbuch
+• Was du nach Steams Gebühr erhalten würdest, nach den Gebührenregeln des Guthabens auf der Seite
+• Verkaufstisch: Gegenstände wählen, Menge und Preis eingeben und sehen, was der Käufer zahlt, wie hoch die Gebühr ist und was dir bleibt. Ohne Marktpreis steht dort „unbekannt“, nie ein erfundener Betrag
+• Prüfe, welche deiner Angebote noch die günstigsten sind. Entfernt wird eines nach dem anderen, nach einer Rückfrage mit Name und Preis
+• Inventarwert mit Angabe, wie viele Gegenstände wirklich einen Preis haben
+• Preisdiagramm, Orderbuch-Hilfe, Duplikate, private Notizen pro Gegenstand
 
 ### Tauschangebote
-• Wert-Tabelle Gegenstand für Gegenstand für beide Seiten, auch für Steam-Gegenstände wie Sammelkarten
-• Lokaler Tauschverlauf pro Partner, nur in deinem Browser gespeichert
+• Werte für beide Seiten, mal Menge; Gegenstände ohne Preis werden getrennt gezählt
+• Was sich geändert hat, seit du hingesehen hast, auch wenn ein Gegenstand durch ein anderes Exemplar mit gleichem Namen ersetzt wurde
+• Steams Bestätigungsknopf wird erst durch Gedrückthalten frei. Eine Änderung im Angebot sperrt ihn wieder
 
-### Und mehr
-• Benachrichtigungszentrale im Popup der Symbolleiste, mit Ruhezeiten
-• Einstellungsseite mit Suche, Voreinstellungen (Minimal, Schnäppchenjäger, Händler, Alles) und vollständiger Sicherung und Wiederherstellung
-• „Problem melden“: ein Diagnosebericht nur zum Kopieren (nichts wird gesendet) und ein Hinweis, wenn ein Werkzeug nach einer Steam-Änderung seinen Platz nicht findet
-• Besserer Tastaturfokus, bessere Dialoge und Kontraste
-• Besessene, gewünschte und ignorierte Spiele hervorheben; Unerwünschtes ausblenden
-• Bibliothekswert, Abzeichen-Übersicht, Profil-Links
-• Englisch, Hebräisch (RTL), Russisch, Deutsch und Portugiesisch (Brasilien)
+### Außerdem
+• Alarmverlauf im Popup der Symbolleiste, mit Ruhezeiten
+• Einstellungen mit Suche, Voreinstellungen, Sicherung und Wiederherstellung
+• Ein Problembericht zum Lesen und Kopieren. Er wird nirgendwohin gesendet
+• Mit der Tastatur bedienbar. Englisch, Hebräisch (rechts nach links), Russisch, Deutsch und Portugiesisch (Brasilien)
 
-### Datenschutz zuerst
-Steam Enhancer **sammelt, überträgt oder verkauft keine persönlichen Daten**. Keine Analyse, kein externer Server, kein Konto nötig. Alles bleibt in deinem eigenen Browser.
+### Was wohin gesendet wird
+Wir haben keinen Server. Dein Browser fragt diese Dienste direkt, nur zu dem, was du ansiehst oder wofür du einen Alarm gesetzt hast:
+• Steam: die Seiten und Preise, die du ansiehst, mit deiner normalen Steam-Sitzung
+• IsThereAnyDeal: das Spiel und dein Land, mit deinem Schlüssel
+• ProtonDB: die Nummer des Spiels
+• open.er-api.com: der Name einer Währung, für Wechselkurse
+Schlüssel, Notizen, Zielpreise und Tauschverlauf liegen in diesem Browser. Schalter und ähnliche Einstellungen werden über dein Browserprofil synchronisiert, wenn die Synchronisierung an ist.
 
-### Open Source
-Steam Enhancer ist MIT-lizenziert und wird offen auf GitHub entwickelt: https://github.com/DrummingBird1/steam-enhancer
+### Gut zu wissen
+Preise können verspätet sein oder fehlen. Prüfe den Betrag in Steams eigenem Fenster, bevor du etwas bestätigst. Steams Regeln gelten für alles, was du auf Steam tust, mit oder ohne Erweiterung. Wir haben keine eigenen Affiliate-Links; Links von IsThereAnyDeal können deren enthalten.
+
+Open Source unter MIT-Lizenz: https://github.com/DrummingBird1/steam-enhancer
 
 ---
 
-**Hinweis:** Steam Enhancer ist ein inoffizielles Erweiterungstool. Es ist nicht mit Valve Corporation, Augmented Steam oder Steam Inventory Helper verbunden und wird von ihnen weder unterstützt noch gesponsert. „Steam“ ist eine Marke der Valve Corporation.
+**Inoffiziell.** Nicht mit Valve Corporation, IsThereAnyDeal, Augmented Steam oder Steam Inventory Helper verbunden und von ihnen weder unterstützt noch gesponsert. „Steam“ ist eine Marke der Valve Corporation.
 
 Steam Enhancer wird mit Hilfe von KI entwickelt und vom Entwickler überprüft.
+
+## Neu in 2.0.0
+• Schnellverkauf, Sofortverkauf und der Verkauf vieler Gegenstände auf einmal sind weg. Der neue Verkaufstisch rechnet nur, verkauft wird in Steams eigenem Fenster. Die alten Knöpfe konnten bei fehlendem Preis zu einem falschen Preis einstellen oder einen ganzen Stapel anbieten
+• Tauschangebote zeigen, was sich geändert hat, seit du hingesehen hast, und Gegenstände ohne Preis zählen nicht mehr als null
+• API-Schlüssel bleiben in diesem Browser und kommen nur auf Wunsch in die Sicherung. Zielpreise merken sich ihre Währung

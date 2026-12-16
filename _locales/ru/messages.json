@@ -410,9 +410,6 @@
   "itemsWord": {
     "message": "предметов"
   },
-  "estWord": {
-    "message": "оценка"
-  },
   "reviewCarefully": {
     "message": "Внимательно проверьте перед принятием."
   },
@@ -562,9 +559,6 @@
   },
   "mktVolume24": {
     "message": "Объём (24 ч): {0}"
-  },
-  "mktNoOrderBookId": {
-    "message": "Не удалось найти на странице идентификатор книги заказов."
   },
   "mktFetchingOrderBook": {
     "message": "Загружаем книгу заказов…"

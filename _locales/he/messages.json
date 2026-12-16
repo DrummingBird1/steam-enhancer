@@ -108,7 +108,7 @@
     "message": "סיכום עסקה (אומדן)"
   },
   "youOffer": {
-    "message": "אתה מציע"
+    "message": "אתם מציעים"
   },
   "theyOffer": {
     "message": "הם מציעים"
@@ -410,11 +410,8 @@
   "itemsWord": {
     "message": "פריטים"
   },
-  "estWord": {
-    "message": "אומדן"
-  },
   "reviewCarefully": {
-    "message": "בדוק בעיון לפני אישור."
+    "message": "בדקו בעיון לפני אישור."
   },
   "libraryLastSeen": {
     "message": "ספרייה (נראתה לאחרונה):"
@@ -562,9 +559,6 @@
   },
   "mktVolume24": {
     "message": "נפח (24 שעות): {0}"
-  },
-  "mktNoOrderBookId": {
-    "message": "לא נמצא בעמוד המזהה של ספר ההזמנות של הפריט."
   },
   "mktFetchingOrderBook": {
     "message": "טוען את ספר ההזמנות…"

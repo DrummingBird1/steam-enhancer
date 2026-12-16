@@ -410,9 +410,6 @@
   "itemsWord": {
     "message": "items"
   },
-  "estWord": {
-    "message": "est."
-  },
   "reviewCarefully": {
     "message": "Review carefully before accepting."
   },
@@ -562,9 +559,6 @@
   },
   "mktVolume24": {
     "message": "Volume (24h): {0}"
-  },
-  "mktNoOrderBookId": {
-    "message": "Could not find this listing's order book id on the page."
   },
   "mktFetchingOrderBook": {
     "message": "Fetching order book…"

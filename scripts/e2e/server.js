@@ -27,7 +27,7 @@ const fresh = () => ({
   wallet: { wallet_currency: 1, wallet_market_minimum: 1, wallet_currency_increment: 1, wallet_fee: 1, wallet_fee_base: 0, wallet_fee_minimum: 1, wallet_fee_percent: '0.05', wallet_publisher_fee_percent_default: '0.10', success: 1 },
   items: null, prices: {}, books: {}, listings: [],
   priceDelay: 0, overview: null, sell: { status: 200, json: { success: true } }, sellDelay: 0,
-  trade: null, country: 'US', wishlist: null, notJson: null
+  trade: null, country: 'US', wishlist: null, notJson: null, money: null
 });
 
 async function start() {

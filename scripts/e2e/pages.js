@@ -71,7 +71,7 @@ function library() {
 }
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const fmt = (cents) => `$${(cents / 100).toFixed(2)}`;
+const usd = (cents) => `$${(cents / 100).toFixed(2)}`;
 
 async function handle({ entry: e, state, json, send, html }) {
   const p = e.path, q = e.query;
@@ -85,6 +85,7 @@ async function handle({ entry: e, state, json, send, html }) {
       if (state.overview === 429) return send(429, 'application/json', 'null', { 'retry-after': String(state.retryAfter || 0) });
       if (state.overview === 'html') return html('<html><body>Sorry</body></html>');
       const v = state.prices[q.get('market_hash_name')];
+      const fmt = state.money || usd;
       return json(v ? { success: true, lowest_price: fmt(v.low), ...(v.median ? { median_price: fmt(v.median) } : {}), volume: '10' } : { success: true });
     }
     if (p === '/market/orderbook') {

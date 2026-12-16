@@ -1,0 +1,64 @@
+# Steam Enhancer 2.0.0 "Clear Deal": what it is and what was checked
+
+2.0.0 shows and calculates. It contains no request that lists an item for sale; `scripts/check-manifest.js` fails if one appears in `src/`.
+
+## Done
+
+| Part | How it was checked |
+|---|---|
+| Quick, instant and mass selling removed; sell desk that only calculates | Unit tests; browser tests that fail on any listing request |
+| A missing price is "unknown" everywhere | Unit and browser tests |
+| Trade offers: quantity, items without a price, replaced copies, the button locks again | Browser tests with invented offers |
+| Hold button: mouse, Space, Enter, opens only on release | Browser tests |
+| My listings: one removal per press, after a question | Browser tests |
+| One request queue, lasting pauses after "too many requests" | Unit tests with a fake clock; browser tests |
+| Targets with a currency, API keys only in this browser and out of backups | Unit tests; browser tests |
+| Update from 1.4.1, 1.5.0 and 1.6.1 keeps settings, keys, notes and targets | Chromium (all three), Edge and Firefox (1.6.1) |
+| Library with your own key | Browser test with invented answers |
+| Accessibility: axe finds no serious problem in our panels; keyboard | Chromium and Edge |
+| Hebrew right to left, German and Portuguese, at 100% and 200% zoom: nothing sticks out (`scripts/e2e/layout.js`) | Chromium |
+
+The browser tests run against a local stand-in for Steam with invented games and items. Public Steam addresses were also asked for real with `scripts/smoke-test.js`.
+
+## Not checked
+
+- Anything in a signed-in Steam account: real inventories, trade offers, listings, wallets. See [TESTING-2.0.0.md](TESTING-2.0.0.md).
+- Real IsThereAnyDeal and Steam Web API keys.
+- Firefox for Android (not declared as supported).
+- The German, Russian and Portuguese texts have not been read by a native speaker.
+
+## Speed
+
+Measured in Chromium on the test pages, which are lighter than Steam's own.
+
+| What | Goal | Measured |
+|---|---|---|
+| Script time on a game page | 50 ms | 3 to 22 ms |
+| Sell desk with 100 items | 300 ms | about 100 ms |
+| Filter an inventory of 5,000 items | 150 ms | about 65 ms the first time, then 26 ms |
+| Extra memory for it | 40 MB | 2 MB |
+| Market requests before you press anything | 0 | 0 |
+| Package | 300 KB | 192 KB |
+
+## Left out
+
+- Any selling from the extension, also behind a switch.
+- Warnings about trade partners (new account, trade hold, look-alike names): needs real offers to tune.
+
+## Code notes
+
+The code tour in `CLAUDE.md` was written for 1.6.1. What is different since then:
+
+| File | What it does |
+|---|---|
+| `src/content/sell-desk.js`, `src/lib/sell-calc.js` | The sell desk and its sums. Nothing that lists an item |
+| `src/lib/wallet-rules.js` | Fee rates, lowest price and price step of the wallet on the page. Unknown rules mean no net amount |
+| `src/lib/trade-summary.js` | Values and changes in a trade offer |
+| `src/lib/targets.js` | Price targets with a currency |
+| `src/lib/migrate.js` | Moves data of older versions once, on update |
+| `scripts/e2e/` | Tests of the loaded extension against a local stand-in for Steam: `run.js` (Chromium, or Edge with `SE_CHANNEL=msedge`), `firefox.js`, `upgrade.js`. They need playwright-core in a folder of your choice (`SE_PLAYWRIGHT`) and don't run in CI |
+| `scripts/store-shots.js` | Makes the store images |
+
+- `market/sellitem` is gone. `market/removelisting` stays: one listing per press, after a question.
+- API keys (`itadApiKey`, `steamWebApiKey`) are in `LOCAL_KEYS` of `src/lib/storage.js`.
+- All requests go through the paced queue in `src/background/service-worker.js`.

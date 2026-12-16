@@ -5,22 +5,56 @@ All notable changes to Steam Enhancer are documented here. Versions follow the
 
 ## [Unreleased]
 
-- **Sell desk replaces quick, instant and mass selling.** It shows the cheapest
-  listing, the highest buy order, what the buyer would pay and what you would
-  receive, with the quantity in plain sight. It only calculates: the extension
-  no longer contains any code that lists an item. You sell in Steam's own window.
-- An item without a market price is shown as "unknown" and gets no amount.
-  Before, it was given a price of 0.03.
+## [2.0.0] — Clear Deal
+
+Steam Enhancer now shows and calculates; it no longer lists anything for sale.
+What was checked and how is in `docs/PLAN-2.0.0.md`. Nothing was checked in a
+signed-in Steam account yet; `docs/TESTING-2.0.0.md` is the list for that.
+
+### Removed
+- **Quick sell, instant sell, selling several items at once and list-at-median.**
+  With a missing market price they could use 0.03, and one click could list a
+  whole stack. The extension no longer contains any request that lists an item.
+- Removing a whole selection of listings at once.
+
+### Added
+- **Sell desk** (inventory): the cheapest listing, the highest buy order, what
+  the buyer would pay, the fee and what you would receive, with the quantity in
+  plain sight (1, not the whole stack). You sell in Steam's own window.
+- **Trade offers: what changed since you looked**, including an item replaced by
+  another copy with the same name. A change locks Steam's button again.
+- **Firefox and Edge packages** next to the Chrome one, from the same commit.
+- The library page counts all games and playtime with your own Steam Web API key.
+- The popup says when the browser has taken away access to Steam, and offers to
+  allow it again.
+- Prices and lows from IsThereAnyDeal carry a visible link to it.
+
+### Changed
+- **API keys stay in this browser.** They are moved out of synced storage on
+  update, and a backup leaves them out unless you tick the box for it.
+- **Price targets remember their currency.** A target in another currency than
+  the store's is paused and says so, instead of being compared as a bare number.
+- Requests to Steam go through one queue with a pause between them. When Steam
+  asks to slow down, everything waits, also after a restart, and the page says
+  until when. Tile prices in the inventory load only when you ask for them.
+- Inventory value is the sum of the prices Steam gave ("priced 37 of 412"), not
+  an estimate from 25 items.
+- My listings: one press removes one listing, after a question with its name and
+  price.
+- The hold button works with mouse, touch, Space and Enter, and opens Steam's
+  button only when you let go.
+
+### Fixed
+- An item without a market price is "unknown" and gets no amount. In trade
+  offers it counts as "no price", and values are multiplied by the quantity.
 - Fees follow the wallet on the page (lowest price, price step, fee rates).
   Without them no net amount is shown.
-- Trade offers: an item without a price counts as "no price", values are
-  multiplied by the quantity, changes since you looked are listed (including a
-  copy swapped for another with the same name), and a change locks Steam's
-  button again. Holding works with Space and Enter.
-- My listings: one press removes one listing, after a question with its name and
-  price. Removing a whole selection at once is gone.
-- Inventory value is the sum of the prices Steam gave ("priced 37 of 412"), not
-  an estimate from 25 items. Tile prices load only when you ask for them.
+- A web page that arrives where data was expected (a sign-in page, for example)
+  is no longer remembered as an answer.
+- Filtering and sorting a large inventory no longer searches the whole list for
+  every tile.
+- Contrast, underlined links, and names for the chart, the sort menu and the
+  report text for screen readers.
 
 ## [1.6.1] — Solvaris and support links
 

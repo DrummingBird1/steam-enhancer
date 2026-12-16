@@ -172,14 +172,14 @@
   font: 12px/1.4 'Motiva Sans', Arial, sans-serif;
 }
 .se-trade-table caption {
-  text-align: left; color: #8f98a0; font-size: 10px; text-transform: uppercase;
+  text-align: start; color: #8f98a0; font-size: 10px; text-transform: uppercase;
   letter-spacing: 0.4px; padding-bottom: 2px;
 }
 .se-trade-table td {
   border-top: 1px solid #2a475e; padding: 2px 4px;
 }
 .se-trade-name { color: #c7d5e0; }
-.se-trade-value { color: #a4d007; text-align: right; white-space: nowrap; }
+.se-trade-value { color: #a4d007; text-align: end; white-space: nowrap; }
 
 .se-quote {
   border-left: 2px solid #2a475e; margin: 4px 0; padding: 4px 0 4px 10px;
@@ -283,7 +283,8 @@
 }
 .se-desk-img { width: 62px; height: 62px; background: #1b2838; border-radius: 3px; display: block; }
 .se-desk-name strong { color: #fff; overflow-wrap: anywhere; }
-.se-desk-fields { display: grid; gap: 4px; }
+.se-desk-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.se-desk-fields select { min-width: 0; flex: 0 1 auto; }
 .se-desk-fields label { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .se-desk-amount, .se-desk-price { width: 96px; }
 .se-desk-get { color: #b8dc3c; font-weight: 700; font-size: 15px; }
