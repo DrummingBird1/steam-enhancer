@@ -135,6 +135,7 @@
       out.append(SE.el('span', { class: 'se-muted' }, waiting ? '…' : SE.t(key, row.item.amount ?? 1)));
     } else {
       out.append(SE.el('div', null, `${SE.t('deskBuyerPays')} ${money(l.buyer)}`),
+        SE.el('div', { class: 'se-muted' }, `${SE.t('deskFee')} ${money(l.buyer - l.receive)}`),
         SE.el('div', { class: 'se-desk-get' }, `${SE.t('deskYouGet')} ${money(l.total)}`,
           amount > 1 ? SE.el('span', { class: 'se-muted' }, ` (${amount} × ${money(l.receive)})`) : null));
       if (row.strategy === 'manual' && buyer !== l.buyer) out.append(SE.el('div', { class: 'se-muted' }, SE.t('deskRounded', money(buyer), money(l.buyer))));

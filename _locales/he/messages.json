@@ -387,7 +387,7 @@
     "message": "בוחר… (לחץ לעצירה)"
   },
   "cs2StickerBtn": {
-    "message": "מחירי מדבקות CS2"
+    "message": "קישורי מדבקות CS2"
   },
   "exportJsonBtn": {
     "message": "ייצא JSON"
@@ -993,7 +993,7 @@
     "message": "מפתח Steam Web API שלך (לא חובה)"
   },
   "optSteamKeyHint": {
-    "message": "רק בשביל \"כמה חברים שלך מחזיקים במשחק\". קבלו מפתח חינמי משלכם ב-[steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey). הוא נשאר בדפדפן ונשלח רק ל-api.steampowered.com."
+    "message": "בשביל כמה חברים מחזיקים במשחק, ההתקדמות שלכם בהישגים, וכל הספרייה שלכם עם שעות המשחק. קבלו מפתח חינמי משלכם ב-[steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey). הוא נשאר בדפדפן ונשלח רק ל-api.steampowered.com."
   },
   "optDealThreshold": {
     "message": "הנחה מינימלית להתראות על מבצעים (%)"
@@ -1312,6 +1312,9 @@
   },
   "deskBuyerPrice": {
     "message": "הקונה משלם"
+  },
+  "deskFee": {
+    "message": "עמלות"
   },
   "deskBuyerPays": {
     "message": "הקונה משלם"

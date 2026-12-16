@@ -18,10 +18,10 @@ It shows and calculates. It does not buy, sell, list items or accept trades for 
 • The lowest price right now and Steam's historical low
 • A price chart of up to three years: hover for date and price
 • Regional prices converted to your currency, cheapest first (off until you turn it on)
-• Price alerts with a currency, set on the game page or in the wishlist and checked while your browser is open
+• Price alerts with a currency, set on the game page or in the wishlist and checked while your browser is open (off until you turn them on)
 • How long the current price has held and when it last dropped
 
-Cross-store prices, historical lows and the full chart come from IsThereAnyDeal and need a free API key of your own: register an app at isthereanydeal.com/apps/my/ and paste its key into Options. Everything else works without it.
+Cross-store prices, historical lows, the full chart, how long a price has held, and price and deal alerts come from IsThereAnyDeal and need a free API key of your own: register an app at isthereanydeal.com/apps/my/ and paste its key into Options. The other tools work without it.
 
 ### Wishlist
 • One table for the whole wishlist: price, discount, historical low, reviews, Steam Deck status, your alert price
@@ -57,6 +57,7 @@ There is no server of ours. Your browser asks these services directly, only for 
 • Steam: the pages and prices you look at, with your normal Steam session
 • IsThereAnyDeal: the game and your country, with your key
 • ProtonDB: the game number
+Some links open another site, and some of those addresses contain a Steam ID or a game number. They are opened only when you click them.
 • open.er-api.com: the name of a currency, for exchange rates
 Your keys, notes, targets and trade history are stored in this browser. Switches and similar settings sync through your browser profile if you have sync on.
 

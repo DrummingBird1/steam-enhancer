@@ -387,7 +387,7 @@
     "message": "Auswahl läuft… (zum Stoppen klicken)"
   },
   "cs2StickerBtn": {
-    "message": "CS2-Sticker-Preise"
+    "message": "CS2-Sticker-Links"
   },
   "exportJsonBtn": {
     "message": "JSON exportieren"
@@ -993,7 +993,7 @@
     "message": "Dein Steam-Web-API-Schlüssel (optional)"
   },
   "optSteamKeyHint": {
-    "message": "Nur für „wie viele Freunde das Spiel besitzen“. Hol dir einen kostenlosen Schlüssel unter [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey). Er bleibt in deinem Browser und geht nur an api.steampowered.com."
+    "message": "Dafür, wie viele Freunde ein Spiel besitzen, für deinen Errungenschaftsfortschritt und deine ganze Bibliothek mit Spielzeit. Hol dir einen kostenlosen Schlüssel unter [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey). Er bleibt in deinem Browser und geht nur an api.steampowered.com."
   },
   "optDealThreshold": {
     "message": "Mindestrabatt für Wunschlisten-Alarme (%)"
@@ -1312,6 +1312,9 @@
   },
   "deskBuyerPrice": {
     "message": "Käufer zahlt"
+  },
+  "deskFee": {
+    "message": "Gebühren"
   },
   "deskBuyerPays": {
     "message": "Käufer zahlt"

@@ -104,7 +104,10 @@ async function handle({ entry: e, state, json, send, html }) {
     if (p === '/market/mylistings' || p === '/market/mylistings/') {
       return json({ success: true, total_count: state.listings.length, listings: state.listings.map((l) => ({ listingid: l.id, price: l.price, time_created: Math.floor(Date.now() / 1000), asset: { appid: 730, contextid: '2', id: l.assetid, amount: String(l.amount), market_hash_name: l.hash } })), listings_to_confirm: [] });
     }
-    if (p.startsWith('/market/listings/')) return html(shell('Item', '<div class="market_listing_largeimage"></div>'));
+    if (p.startsWith('/market/listings/')) return html(shell('Item', `<div class="market_listing_largeimage"></div>
+      <div class="market_listing_row" id="mylisting_1"><span class="market_listing_price">$9.00</span></div>
+      <div class="market_listing_row" id="mybuyorder_2"><span class="market_listing_price">5 @ $1.00</span></div>
+      <div id="searchResultsRows"><div class="market_listing_row"><span class="market_listing_price market_listing_price_with_fee">$1.15</span></div></div>`));
     return html(shell('Profile', '<div class="profile_header"></div>'));
   }
   if (state.notJson && state.notJson.test(e.host + p)) return html('<html><body>Sign in</body></html>');

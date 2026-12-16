@@ -81,7 +81,7 @@
       if (!sum?.historicalLow) continue;
       const cur = SE.parsePrice(curText);
       const low = sum.historicalLow.price;
-      const isMatch = cur != null && low != null && Math.abs(cur - low) / Math.max(low, 0.01) < 0.02;
+      const isMatch = cur != null && low != null && sum.historicalLow.currency === SE.detectSteamCurrency() && Math.abs(cur - low) / Math.max(low, 0.01) < 0.02;
       priceEl.appendChild(SE.el('div', { class: 'se-row-tag ' + (isMatch ? 'se-row-tag-match' : '') },
         `${SE.t('lowWord')}: ${SE.formatMoney(low, sum.historicalLow.currency || 'USD')}${isMatch ? ' ✓' : ''}`
       ));

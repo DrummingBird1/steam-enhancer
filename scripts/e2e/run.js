@@ -318,6 +318,29 @@ const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)'
     assert.strictEqual(await p.locator('#se-wl-panel tr.se-wl-hit').count(), 1);
     assert.match(await p.locator('#se-wl-panel').innerText(), /ILS/);
   });
+  await t('a target follows the country chosen in Options, as the hourly check does', async (p) => {
+    await b.worker.evaluate(() => chrome.storage.sync.set({ se_settings_v1: { countryOverride: 'de' } }));
+    await open(p, APP, '#se-panel input[type=number]');
+    await p.locator('#se-panel input[type=number]').first().fill('9.5');
+    await p.locator('#se-panel input[type=number]').first().blur();
+    await p.waitForTimeout(400);
+    const saved = await b.worker.evaluate(() => chrome.storage.local.get('se_wishlist_targets'));
+    assert.deepStrictEqual(Object.values(saved.se_wishlist_targets), [{ amount: 9.5, currency: 'EUR' }]);
+  });
+  await t('the page never gets the API keys', async (p) => {
+    await keys({ itadApiKey: 'secret-itad', steamWebApiKey: 'secret-steam' });
+    await p.addInitScript(() => { window.heard = []; document.addEventListener('se-ready', (e) => window.heard.push(JSON.stringify(e.detail ?? null))); });
+    await open(p, APP, '#se-panel');
+    const heard = await p.evaluate(() => window.heard);
+    assert.ok(heard.length, 'the event was not seen at all');
+    assert.ok(!/secret/.test(heard.join()), heard.join().slice(0, 200));
+  });
+  await t('undercut: your own listing and buy order are not "the lowest listing"', async (p) => {
+    await open(p, `https://steamcommunity.com/market/listings/730/${encodeURIComponent(CASE)}`, '#se-mkt-tools');
+    await p.locator('#se-mkt-tools button').first().click();
+    await p.waitForFunction(() => /\d/.test(document.querySelector('#se-mkt-out').textContent), null, { timeout: 15000 });
+    assert.match(await p.locator('#se-mkt-out').innerText(), /1\.15/);
+  });
   await t('library with your own key: all games and playtime, not only the rows on the page', async (p) => {
     await keys({ steamWebApiKey: 'e2e' });
     await open(p, 'https://steamcommunity.com/id/demo/games', '#se-library-toolbar');

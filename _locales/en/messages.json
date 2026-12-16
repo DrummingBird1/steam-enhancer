@@ -387,7 +387,7 @@
     "message": "Selecting… (click to stop)"
   },
   "cs2StickerBtn": {
-    "message": "CS2 sticker prices"
+    "message": "CS2 sticker links"
   },
   "exportJsonBtn": {
     "message": "Export JSON"
@@ -993,7 +993,7 @@
     "message": "Your Steam Web API key (optional)"
   },
   "optSteamKeyHint": {
-    "message": "Only for \"how many friends own this game\". Get your own free key at [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey). It stays in your browser and goes only to api.steampowered.com."
+    "message": "For how many friends own a game, your achievement progress, and your whole library with playtime. Get your own free key at [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey). It stays in your browser and goes only to api.steampowered.com."
   },
   "optDealThreshold": {
     "message": "Minimum discount for wishlist deal alerts (%)"
@@ -1312,6 +1312,9 @@
   },
   "deskBuyerPrice": {
     "message": "Buyer pays"
+  },
+  "deskFee": {
+    "message": "Fees"
   },
   "deskBuyerPays": {
     "message": "Buyer pays"

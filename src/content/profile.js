@@ -23,7 +23,7 @@
     const fromUrl = resolveId();
     if (/^7656\d{13}$/.test(fromUrl || '')) return fromUrl;
     const script = SE.$$('script:not([src])').map((s) => s.textContent.match(/g_rgProfileData\s*=\s*\{[^;]*?"steamid":"(7656\d{13})"/)?.[1]).find(Boolean);
-    return script || SE.$('[data-steamid]')?.dataset.steamid || null;
+    return script || null; // a [data-steamid] elsewhere on the page can be a friend or a commenter
   }
 
   function panelBody() {

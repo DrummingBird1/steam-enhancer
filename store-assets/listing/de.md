@@ -16,7 +16,7 @@ Es zeigt an und rechnet. Es kauft nicht, verkauft nicht, stellt keine Gegenstän
 • Preisalarme mit Währung, gesetzt auf der Spieleseite oder in der Wunschliste, geprüft solange dein Browser läuft
 • Seit wann der aktuelle Preis gilt und wann er zuletzt gesenkt wurde
 
-Preise anderer Shops, Tiefstpreise und das volle Diagramm kommen von IsThereAnyDeal und brauchen deinen eigenen kostenlosen API-Schlüssel: registriere eine App unter isthereanydeal.com/apps/my/ und füge den Schlüssel in den Optionen ein. Alles andere funktioniert ohne.
+Preise anderer Shops, Tiefstpreise, das volle Diagramm, die Dauer eines Preises sowie Preis- und Angebotsalarme kommen von IsThereAnyDeal und brauchen deinen eigenen kostenlosen API-Schlüssel: registriere eine App unter isthereanydeal.com/apps/my/ und füge den Schlüssel in den Optionen ein. Die übrigen Werkzeuge funktionieren ohne.
 
 ### Wunschliste
 • Eine Tabelle für die ganze Wunschliste: Preis, Rabatt, Tiefstpreis, Rezensionen, Steam-Deck-Status, dein Alarmpreis

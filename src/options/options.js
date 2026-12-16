@@ -325,12 +325,13 @@ document.getElementById('import-file').addEventListener('change', async (e) => {
     const obj = JSON.parse(await f.text());
     if (!obj.__steam_enhancer) throw new Error(t('optNotABackup'));
     if (!window.confirm(t('optImportConfirm'))) return;
+    // Read before anything is overwritten, wherever the keys are now.
+    const mine = await store.getAll();
     // Works for 1.4.x exports too (same sync/local shape, fewer local keys).
     if (obj.sync && typeof obj.sync === 'object') await chrome.storage.sync.set(obj.sync);
     if (obj.local && typeof obj.local === 'object') {
       const local = Object.fromEntries(Object.entries(obj.local).filter(([k]) => !NOT_BACKED_UP.test(k)));
       // A backup made without keys must not erase the ones typed into this browser.
-      const mine = (await chrome.storage.local.get([LOCAL_SETTINGS]))[LOCAL_SETTINGS] || {};
       const box = { ...(local[LOCAL_SETTINGS] || {}) };
       for (const k of KEY_FIELDS) if (!box[k] && mine[k] && !obj.sync?.[SYNC_SETTINGS]?.[k]) box[k] = mine[k];
       local[LOCAL_SETTINGS] = box;

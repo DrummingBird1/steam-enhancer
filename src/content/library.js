@@ -83,7 +83,7 @@
       SE.el('span', { id: 'se-library-out', class: 'se-muted', role: 'status', 'aria-live': 'polite' }, '')
     );
     document.body.appendChild(bar);
-    SE.safe('lib:snapshot', () => saveSnapshot({ gameCount: ids.length, ...(all ? { totalMinutes: all.minutes } : {}) }));
+    SE.safe('lib:snapshot', () => saveSnapshot({ gameCount: ids.length, totalMinutes: all ? all.minutes : null }));
   }
 
   const SNAPSHOT_KEY = 'se_library_snapshot_v1';
@@ -102,7 +102,8 @@
     const out = SE.$('#se-library-out'), btn = SE.$('#se-library-value');
     if (run?.on) { run.on = false; return; }
     const ids = Array.isArray(appids) ? appids : readGames().map((g) => g.appid);
-    run = run || { prices: new Map(), currency: null };
+    // Continue a run that was stopped; a finished one starts over with today's prices.
+    if (!run || ids.every((id) => run.prices.has(id))) run = { prices: new Map(), currency: null };
     const me = run;
     me.on = true;
     btn.textContent = SE.t('stopWord');

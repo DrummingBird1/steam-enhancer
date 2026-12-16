@@ -20,7 +20,7 @@ const vm = require('vm');
 const sandbox = { console };
 sandbox.window = sandbox;
 vm.createContext(sandbox);
-for (const file of ['targets.js', 'migrate.js', 'utils.js', 'currency.js', 'itad.js', 'wishlist.js', 'chart.js', 'market.js', 'alerts.js', 'health.js', 'steamdata.js', 'wallet-rules.js', 'sell-calc.js', 'trade-summary.js']) {
+for (const file of ['targets.js', 'migrate.js', 'utils.js', 'currency.js', 'itad.js', 'prices.js', 'wishlist.js', 'chart.js', 'market.js', 'alerts.js', 'health.js', 'steamdata.js', 'wallet-rules.js', 'sell-calc.js', 'trade-summary.js']) {
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'lib', file), 'utf8');
   vm.runInContext(src, sandbox, { filename: file });
 }
@@ -615,6 +615,28 @@ t('SE.el never writes HTML: no html prop, no string on* handlers, text stays tex
   assert.strictEqual(n.children[0].textContent, '<b>name</b>');
 });
 
+t('prices in different currencies are never compared', () => {
+  const p = (amount, currency, id) => ({ price: { amount, currency }, shop: { id, name: String(id) }, cut: 0 });
+  const deals = (...d) => [{ id: 'g', deals: d, lows: d }];
+  assert.strictEqual(SE.itad.bestDeal(deals(p(15, 'USD', 35), p(40, 'PLN', 61), p(38, 'PLN', 6)), 'g').price, 38);
+  assert.strictEqual(SE.itad.bestDeal(deals(p(15, 'USD', 35), p(12, 'USD', 6)), 'g').price, 12);
+  assert.strictEqual(SE.itad.storeLow(deals(p(5, 'USD', 35), p(20, 'PLN', 61)), 'g').price, 20);
+});
+t('bundle: a sum only when every game has a price in the page currency', () => {
+  const eur = (price) => ({ price, currency: 'EUR' });
+  assert.strictEqual(SE.prices.sumSeparately([eur(10), eur(5)], 2, 'EUR'), 15);
+  assert.strictEqual(SE.prices.sumSeparately([eur(10), null], 2, 'EUR'), null);
+  assert.strictEqual(SE.prices.sumSeparately([eur(10)], 2, 'EUR'), null);
+  assert.strictEqual(SE.prices.sumSeparately([eur(10), { price: 5, currency: 'USD' }], 2, 'EUR'), null);
+  assert.strictEqual(SE.prices.sumSeparately([eur(10), eur(5)], 2, null), null);
+});
+t('a key you deleted does not come back from an old synced copy', () => {
+  const r = SE.migrate.splitSettings({ itadApiKey: 'old', steamWebApiKey: 'x', customCss: 'a{}' }, { itadApiKey: '', customCss: '' });
+  assert.strictEqual(r.local.itadApiKey, '');
+  assert.strictEqual(r.local.steamWebApiKey, 'x');
+  assert.strictEqual(r.local.customCss, 'a{}');
+  assert.ok(!('itadApiKey' in r.sync));
+});
 t('own library: ids, playtime and never played; no list is not an empty library', () => {
   const L = (b) => { const r = SE.steamData.library(b); return r && plainObj({ ...r, appids: [...r.appids] }); };
   assert.deepStrictEqual(L({ response: { games: [{ appid: 10, playtime_forever: 90 }, { appid: 20, playtime_forever: 0 }, { appid: 30 }] } }), { appids: ['10', '20', '30'], minutes: 90, unplayed: 2 });

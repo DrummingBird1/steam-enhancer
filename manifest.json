@@ -79,6 +79,7 @@
         "src/lib/utils.js",
         "src/lib/storage.js",
         "src/lib/targets.js",
+        "src/lib/migrate.js",
         "src/lib/currency.js",
         "src/lib/wallet-rules.js",
         "src/lib/api.js",

@@ -16,7 +16,7 @@ Ele mostra e calcula. Não compra, não vende, não anuncia itens e não aceita 
 • Alertas de preço com moeda, definidos na página do jogo ou na lista de desejos e verificados enquanto o navegador está aberto
 • Há quanto tempo o preço atual se mantém e quando caiu pela última vez
 
-Preços de outras lojas, menores preços históricos e o gráfico completo vêm do IsThereAnyDeal e precisam de uma chave de API gratuita sua: registre um app em isthereanydeal.com/apps/my/ e cole a chave nas Opções. Todo o resto funciona sem ela.
+Preços de outras lojas, menores preços históricos, o gráfico completo, há quanto tempo um preço se mantém e os alertas de preço e de ofertas vêm do IsThereAnyDeal e precisam de uma chave de API gratuita sua: registre um app em isthereanydeal.com/apps/my/ e cole a chave nas Opções. As outras ferramentas funcionam sem ela.
 
 ### Lista de desejos
 • Uma tabela para a lista inteira: preço, desconto, menor preço histórico, avaliações, Steam Deck, seu preço de alerta

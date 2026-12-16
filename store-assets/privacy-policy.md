@@ -31,22 +31,22 @@ The extension makes direct browser requests (no proxy server) to the following e
 
 | Endpoint | When | What is sent |
 |---|---|---|
-| `store.steampowered.com`, `steamcommunity.com` | While you're on Steam pages | Your normal Steam cookies (same as the page itself) |
+| `store.steampowered.com`, `steamcommunity.com` (including the review histogram and the store's list of specials) | While you're on Steam pages. The list of specials also every two hours, if you turned on the free-promotion alert | Your normal Steam cookies (same as the page itself) |
 | `api.isthereanydeal.com` | When you view a store page, search results or a wishlist, or when a price/deal alert check runs | The Steam app ID(s), your selected country code, and **your own free ITAD API key** (required by IsThereAnyDeal as of v1.4.0 — registered per-application at isthereanydeal.com/apps/my/, not a personal credential; entered by you in Options, never baked into the extension) |
-| `api.steampowered.com` (player count, achievements, featured specials, review histogram) | When you view a store app page, or hourly/every-2h if price/promo alerts are enabled | Steam app ID |
+| `api.steampowered.com` (player count, achievements) | When you view a store app page | Steam app ID |
 | `api.steampowered.com` (GetWishlist, StoreBrowse GetItems) | When you open a wishlist page | The wishlist owner's public Steam ID, app IDs, your country and language |
-| `api.steampowered.com` (GetFriendList, GetOwnedGames, ResolveVanityURL, GetPlayerAchievements) | Only if you supply your own API key ("owned by friends", your achievement progress, your library) | Your API key, your Steam ID, and up to 100 of your friends' Steam IDs (30 by default; you choose in Options) — sent straight to Steam, not to us |
-| `steamcommunity.com/market` (prices, order book, price history) | When you ask for prices on a market, inventory or trade page | The item's name and game, with your Steam session |
+| `api.steampowered.com` (GetFriendList, GetOwnedGames, ResolveVanityURL, GetPlayerAchievements) | Only if you supply your own API key ("owned by friends", your achievement progress, your library) | Your API key, your Steam ID (on someone else's games page: that person's public ID or profile name), and up to 100 of your friends' Steam IDs (30 by default; you choose in Options) — sent straight to Steam, not to us |
+| `steamcommunity.com/market` (prices, order book, price history) | When you press a price button on a market or inventory page, rest the pointer on an inventory item, or open a trade offer (its items are priced without a press) | The item's name and game, with your Steam session |
 | `steamcommunity.com/market` (remove a listing) | Only when you press Remove on one of your listings and then confirm | The number of that listing, with your Steam session. The extension has no request that lists an item for sale |
 | `open.er-api.com` | Currency converter / display-currency conversion | Currency codes only |
 | `protondb.com` | When you view a store app page | Steam app ID |
-| `steamdb.info`, `howlongtobeat.com`, `steamcharts.com`, `barter.vg`, `steamladder.com`, `steamrep.com`, `backpack.tf`, `csfloat.com` | Only when you click those links | None from the extension (they're ordinary links) |
+| `steamdb.info`, `howlongtobeat.com`, `steamcharts.com`, `barter.vg`, `steamladder.com`, `steamrep.com`, `backpack.tf`, `steamid.uk`, `csfloat.com`, `steamspy.com`, `steamgifts.com`, `steamtrades.com`, `isthereanydeal.com` | Only when you click those links, or choose a lookup in the right-click menu | What the address itself contains: a game number, the Steam ID of the profile, trade partner or inventory owner, an item, or the text you selected for the lookup |
 
 ## Report a problem
 
 Options → Help & report shows a short diagnostic text (the extension version, your browser version and system, your UI language, which settings differ from the defaults, whether a key is set — never the keys themselves — and which tool could not find its place on which kind of page). It is shown in full on the page and is only copied when you click Copy report; the extension sends it nowhere. What you paste into a GitHub issue is up to you.
 
-The extension does not send your persona name, email or account credentials anywhere. Your Steam ID goes only to Steam's own API, for the features in the table above.
+The extension does not send your persona name, email or account credentials anywhere. It sends your Steam ID only to Steam's own API, for the features in the table above. A link you click yourself can contain a Steam ID, as listed there.
 
 ## Notifications
 

@@ -9,12 +9,13 @@
   // Kept in this browser only: API keys don't belong in a synced account, and custom CSS is too big for it.
   const LOCAL_FIELDS = ['itadApiKey', 'steamWebApiKey', 'customCss'];
 
-  // Moves the local-only fields. A value already in local storage wins; an empty one doesn't.
+  // Moves the local-only fields. What local storage has wins. An empty key there is one you deleted: a copy another
+  // computer with an older version puts back in sync doesn't bring it back. (Empty custom CSS was always written.)
   function splitSettings(sync, local) {
     const s = { ...(sync || {}) }, l = { ...(local || {}) };
     for (const k of LOCAL_FIELDS) {
       if (!(k in s)) continue;
-      if (!l[k] && s[k]) l[k] = s[k];
+      if (s[k] && (k === 'customCss' ? !l[k] : !(k in l))) l[k] = s[k];
       delete s[k];
     }
     return { sync: s, local: l };

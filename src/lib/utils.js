@@ -262,7 +262,7 @@
   // when common.js re-dispatches se-ready after an SPA navigation, so per-page
   // decoration re-runs. Guard any setInterval/global side-effects with SE.once().
   SE.onReady = (fn) => {
-    document.addEventListener('se-ready', (ev) => SE.safe('onReady', () => fn(ev.detail)));
+    document.addEventListener('se-ready', () => SE.safe('onReady', () => fn(SE.ctx)));
   };
 
 })(window);

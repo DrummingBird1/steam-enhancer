@@ -93,7 +93,7 @@
       out.textContent = SE.t('checkingListings', i + 1, rows.length);
       const info = rowInfo(row);
       if (!info.item) continue;
-      const p = await SE.api.marketPriceOverview(info.item.appid, info.item.name, 'US', wallet.id, { priority: 'click' });
+      const p = await SE.api.marketPriceOverview(info.item.appid, info.item.name, 'US', wallet.id, { priority: 'click', fresh: true });
       if (p?.rateLimited) {
         out.textContent = SE.t('steamBusy', new Date(p.retryAt || Date.now() + 60_000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
         return;
@@ -226,18 +226,16 @@
 
   async function undercut() {
     const out = SE.$('#se-mkt-out');
-    const first = SE.$('.market_listing_price_with_fee, .market_listing_price');
-    let p = first ? SE.parsePrice(first.textContent) : null;
-    if (p == null) {
-      // Market Beta: the cheapest listing comes from the order book.
-      out.textContent = SE.t('mktFetching');
-      const book = await pageOrderBook();
-      if (book?.lowestSell) p = book.lowestSell / 100;
-    }
+    out.textContent = SE.t('mktFetching');
+    const wallet = await pageWallet();
+    // The order book first. On the page itself only the results list counts: your own listings and buy orders for
+    // this item stand above it.
+    const book = await pageOrderBook();
+    let p = book?.lowestSell && (!wallet || SE.currency.isoForSteamId(book.currency) === wallet.iso) ? book.lowestSell / 100 : null;
+    if (p == null) p = SE.parsePrice(SE.$('#searchResultsRows .market_listing_price_with_fee')?.textContent || '');
     if (p == null) { out.textContent = SE.t('mktNoListing'); return; }
     out.innerHTML = '';
     out.appendChild(SE.el('div', null, SE.t('mktLowestListing', p.toFixed(2))));
-    const wallet = await pageWallet();
     if (!wallet) { out.appendChild(SE.el('div', { class: 'se-muted' }, SE.t('mktNoFees'))); return; }
     for (const steps of [1, 2, 5]) {
       const receive = wallet.rules.sellerReceives(Math.round(p * 100) - steps * wallet.rules.step);

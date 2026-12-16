@@ -133,7 +133,9 @@
     const key = valueKey();
     const marketable = items.filter((i) => i.marketable && i.market_hash_name);
     if (!marketable.length) { out.textContent = SE.t('invNoMarketable'); return; }
-    const old = run?.key === key ? run.prices : new Map();
+    // Continue a run that was stopped; a finished one starts over, or its old prices would be saved as today's value.
+    const unfinished = run?.key === key && run.names.some(([k]) => !run.prices.has(k));
+    const old = unfinished ? run.prices : new Map();
     const whole = loaded.complete, part = partNote();
     const wallet = await SE.walletCurrency();
     if (asked !== valueAsked || valueKey() !== key) return;

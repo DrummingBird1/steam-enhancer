@@ -387,7 +387,7 @@
     "message": "Выбор… (нажмите, чтобы остановить)"
   },
   "cs2StickerBtn": {
-    "message": "Цены на наклейки CS2"
+    "message": "Ссылки на наклейки CS2"
   },
   "exportJsonBtn": {
     "message": "Экспорт в JSON"
@@ -993,7 +993,7 @@
     "message": "Ваш ключ Steam Web API (необязательно)"
   },
   "optSteamKeyHint": {
-    "message": "Только для «сколько друзей владеют игрой». Получите бесплатный ключ на [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey). Он остаётся в браузере и отправляется только на api.steampowered.com."
+    "message": "Для числа друзей с этой игрой, вашего прогресса достижений и всей библиотеки со временем игры. Получите бесплатный ключ на [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey). Он остаётся в браузере и отправляется только на api.steampowered.com."
   },
   "optDealThreshold": {
     "message": "Минимальная скидка для уведомлений (%)"
@@ -1312,6 +1312,9 @@
   },
   "deskBuyerPrice": {
     "message": "Платит покупатель"
+  },
+  "deskFee": {
+    "message": "Комиссия"
   },
   "deskBuyerPays": {
     "message": "Покупатель платит"

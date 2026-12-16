@@ -116,6 +116,9 @@ function sendsSteamCookies(url) {
     STEAM_COOKIE_HOSTS.some((h) => u.hostname === h || u.hostname.endsWith(`.${h}`));
 }
 
+// Requests of one service wait for each other, so one that never ends would hold up all the rest.
+const FETCH_TIMEOUT_MS = 20_000;
+
 const REDUCERS = {
   orderbook: (d) => SE.marketMath.orderBookSummary(d),
   ownedgames: (d) => SE.steamData.ownedAppIds(d),
@@ -139,6 +142,7 @@ async function doFetchJson({ url, method = 'GET', headers, body, cacheKey, ttl, 
       try {
         const resp = await fetch(url, {
           method, headers, body,
+          signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
           credentials: sendsSteamCookies(url) ? 'include' : 'omit'
         });
         const ct = resp.headers.get('content-type') || '';
@@ -150,7 +154,8 @@ async function doFetchJson({ url, method = 'GET', headers, body, cacheKey, ttl, 
           return { ok: false, status: resp.status, notJson: true, error: 'a page instead of data' };
         }
         if (resp.ok && REDUCERS[reduce]) data = REDUCERS[reduce](data);
-        if (resp.ok && cacheKey && data != null) await cachePut(cacheKey, data, ttl);
+        // A full store must not turn a good answer into a failure.
+        if (resp.ok && cacheKey && data != null) await cachePut(cacheKey, data, ttl).catch((e) => console.warn('[SE] not cached', e));
         return { ok: resp.ok, status: resp.status, data, rateLimited: resp.status === 429, retryAfter: resp.headers.get('retry-after') };
       } catch (e) {
         return { ok: false, error: String(e) };
@@ -434,7 +439,7 @@ async function handleWishlistPoll() {
       const nearSeen = (await localGet([NEAR_KEY]))[NEAR_KEY] || {};
       const freshNear = [];
       for (const [appid, deal] of deals) {
-        const near = !muted[appid] && deal && !(deal.cut >= threshold) && deal.low
+        const near = !muted[appid] && deal && !(deal.cut >= threshold) && deal.low && deal.low.currency === deal.currency
           && SE.alerts.nearLow(deal.price, deal.low.price, nearPct);
         if (!near) { delete nearSeen[appid]; continue; }
         if (SE.alerts.shouldAnnounceNear(nearSeen[appid], deal.price)) freshNear.push([appid, deal]);

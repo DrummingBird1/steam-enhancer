@@ -387,7 +387,7 @@
     "message": "Selecionando… (clique para parar)"
   },
   "cs2StickerBtn": {
-    "message": "Preços de adesivos CS2"
+    "message": "Links de adesivos CS2"
   },
   "exportJsonBtn": {
     "message": "Exportar JSON"
@@ -993,7 +993,7 @@
     "message": "Sua chave da Steam Web API (opcional)"
   },
   "optSteamKeyHint": {
-    "message": "Só para \"quantos amigos têm este jogo\". Obtenha sua chave gratuita em [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey). Ela fica no navegador e só é enviada para api.steampowered.com."
+    "message": "Para saber quantos amigos têm um jogo, seu progresso de conquistas e toda a sua biblioteca com tempo de jogo. Obtenha sua chave gratuita em [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey). Ela fica no navegador e só é enviada para api.steampowered.com."
   },
   "optDealThreshold": {
     "message": "Desconto mínimo para alertas de ofertas (%)"
@@ -1312,6 +1312,9 @@
   },
   "deskBuyerPrice": {
     "message": "Comprador paga"
+  },
+  "deskFee": {
+    "message": "Taxas"
   },
   "deskBuyerPays": {
     "message": "Comprador paga"

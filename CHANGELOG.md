@@ -34,9 +34,9 @@ signed-in Steam account yet; `docs/TESTING-2.0.0.md` is the list for that.
   update, and a backup leaves them out unless you tick the box for it.
 - **Price targets remember their currency.** A target in another currency than
   the store's is paused and says so, instead of being compared as a bare number.
-- Requests to Steam go through one queue with a pause between them. When Steam
-  asks to slow down, everything waits, also after a restart, and the page says
-  until when. Tile prices in the inventory load only when you ask for them.
+- Market prices, game prices, IsThereAnyDeal and friends' libraries each have a
+  queue with a pause between requests. When one of them asks to slow down, its
+  queue waits, also after the extension restarts, and the page says until when. Tile prices in the inventory load only when you ask for them.
 - Inventory value is the sum of the prices Steam gave ("priced 37 of 412"), not
   an estimate from 25 items.
 - My listings: one press removes one listing, after a question with its name and
@@ -45,6 +45,14 @@ signed-in Steam account yet; `docs/TESTING-2.0.0.md` is the list for that.
   button only when you let go.
 
 ### Fixed
+- The extension's internal page events no longer carry any settings.
+- The undercut tool no longer takes your own listing or buy order for the lowest
+  listing.
+- A bundle is compared with separate prices only when every game has a price in
+  the same currency. Deals in different currencies are no longer compared.
+- A request that never ends is dropped after 20 seconds, so it can't hold up the
+  others.
+- The hold button is there as soon as the trade page opens.
 - An item without a market price is "unknown" and gets no amount. In trade
   offers it counts as "no price", and values are multiplied by the quantity.
 - Fees follow the wallet on the page (lowest price, price step, fee rates).

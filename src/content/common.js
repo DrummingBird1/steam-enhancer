@@ -62,7 +62,8 @@
     applyCustomCss(settings.customCss);
     SE.log('ready', { url: location.href, hasColls: !!colls });
 
-    document.dispatchEvent(new CustomEvent('se-ready', { detail: SE.ctx }));
+    // No detail: Steam's page can hear this event too, and the settings hold API keys.
+    document.dispatchEvent(new Event('se-ready'));
   }
 
   // Options → Advanced → custom CSS, applied to every Steam page. Updated in

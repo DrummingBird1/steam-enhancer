@@ -72,6 +72,8 @@
     const regions = SE.currency.parseRegionList(settings?.regionalCountries, REGIONS);
     for (const cc of [...new Set([mine, ...regions])]) {
       const r = await SE.api.appDetails(appid, cc);
+      // A refused request is not "not sold there": say so instead of showing a table with holes in it.
+      if (r?.rateLimited) { out.textContent = SE.t('steamBusy', new Date(r.retryAt || Date.now() + 60_000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })); return; }
       const po = r?.data?.[appid]?.data?.price_overview;
       if (!po || !Number.isFinite(po.final)) { rows.push({ cc, amount: null }); continue; }
       const local = po.final / 100;
@@ -147,7 +149,7 @@
   async function addBundleSavings(appid, settings) {
     const bundleBoxes = SE.$$('.game_area_purchase_bundle, .game_area_purchase_game[data-ds-bundleid], .bundle_base_page_content');
     if (!bundleBoxes.length) return;
-    const country = SE.ctx.country;
+    const country = SE.ctx.country, pageCurrency = SE.detectSteamCurrency();
 
     for (const box of bundleBoxes.slice(0, 2)) {
       const bundlePriceEl = box.querySelector('.discount_final_price, .price, .game_purchase_price');
@@ -157,20 +159,21 @@
       const subIds = SE.$$('[data-ds-appid]', box)
         .map(el => el.getAttribute('data-ds-appid'))
         .filter((id, i, arr) => id && arr.indexOf(id) === i);
-      if (subIds.length < 2) continue;
+      if (subIds.length < 2 || subIds.length > 12) continue;
 
-      let sum = 0, resolved = 0;
-      for (const id of subIds.slice(0, 12)) {
-        const r = await SE.api.appDetails(id, country);
-        const po = r?.data?.[id]?.data?.price_overview;
-        if (po?.final) { sum += po.final / 100; resolved++; }
+      const prices = [];
+      for (const id of subIds) {
+        const po = (await SE.api.appDetails(id, country))?.data?.[id]?.data?.price_overview;
+        prices.push(po ? { price: po.final / 100, currency: po.currency } : null);
+        if (!po) break;
       }
-      if (resolved < 2) continue;
+      const sum = SE.prices.sumSeparately(prices, subIds.length, pageCurrency);
+      if (sum == null) continue;
 
       const diff = sum - bundlePrice;
       panelBody()?.appendChild(SE.el('div', { class: 'se-row' },
         SE.el('span', { class: 'se-label' }, SE.t('bundleMath')),
-        `${resolved} ${SE.t('itemsSeparately')} ≈ ${sum.toFixed(2)} ${SE.t('vsBundle')} ${bundlePrice.toFixed(2)} — `,
+        `${subIds.length} ${SE.t('itemsSeparately')} ≈ ${sum.toFixed(2)} ${SE.t('vsBundle')} ${bundlePrice.toFixed(2)} — `,
         diff > 0.01
           ? SE.tag(`${SE.t('saveWord')} ${diff.toFixed(2)} ${SE.t('inBundle')}`, 'good')
           : SE.tag(SE.t('bundleNotCheaper'), 'ignored')
@@ -187,7 +190,10 @@
     const body = panelBody(); if (!body) return;
     const targets = await new Promise((r) => chrome.storage.local.get(['se_wishlist_targets'], (d) => r(d.se_wishlist_targets || {})));
     const input = SE.el('input', { type: 'number', step: '0.01', min: '0', class: 'se-input', style: { width: '90px' }, placeholder: 'e.g. 9.99' });
-    const cur = SE.detectSteamCurrency() || SE.currency.forCountry(SE.ctx.country);
+    // The hourly check asks for the prices of your country in Options, if you set one. The target has to be in that
+    // currency, not in the one this page happens to show.
+    const chosen = String(SE.ctx.settings.countryOverride || '').trim();
+    const cur = (!chosen && SE.detectSteamCurrency()) || SE.currency.forCountry(SE.ctx.country);
     const note = SE.el('span', { class: 'se-desk-warn' });
     const show = (t) => { note.textContent = t?.currency && t.currency !== cur ? ` ${SE.t('targetPaused', t.currency)}` : ''; };
     const saved = SE.targets.read(targets[appid]);
@@ -203,7 +209,8 @@
     });
     body.appendChild(SE.el('div', { class: 'se-row' },
       SE.el('span', { class: 'se-label' }, SE.t('alertMeAt')), input, ` ${cur}`,
-      SE.el('span', { class: 'se-muted' }, ` (${SE.t('alertCheckedHourly')})`), note
+      SE.el('span', { class: 'se-muted' }, ` (${SE.t('alertCheckedHourly')})`), note,
+      SE.ctx.settings.itadApiKey ? null : SE.el('div', null, itadKeyNotice())
     ));
   }
 

@@ -27,7 +27,7 @@ This repository is the canonical home for the project.
 - 💸 **Lowest current price** across stores and **Steam's historical low** (via IsThereAnyDeal), with an optional second **display currency**
 - 📈 **Interactive price-history chart** — Steam's price over three years, hover for date and price, 3M / 1Y / All ranges, a line at the lowest price. Without an ITAD key it charts the prices you've seen on your own visits
 - 🌍 **Regional prices in your currency** — a dozen regions converted to one currency, cheapest first, each compared to your own price
-- 🔔 **Price alerts** — set a target right on the game page (shared with the wishlist) and get notified when it's hit
+- 🔔 **Price alerts** (opt-in, need the ITAD key) — set a target right on the game page (shared with the wishlist) and get notified when it's hit
 - 🎯 **Near-low alerts** (opt-in) when a wishlisted game is within X% of its historical low, per-game **mute**, and how long the current price has held and when it last dropped
 - 🎒 **Bundle check** — buying separately vs. the bundle price
 - 🎮 **Steam Deck status** (Verified / Playable / Unsupported) and 🐧 **ProtonDB rating**
@@ -62,12 +62,12 @@ A panel above Steam's own wishlist, built from Steam's wishlist and store data �
 - 🧮 **Sell desk**: choose items, set quantity and price, and see what the buyer pays, the fee and what is left for you. It only calculates: you sell in Steam's own window. An item without a market price is "unknown", never a made-up amount
 - 💎 Inventory value that says how many items were really priced, with a chart over time · 👯 duplicates and spares · 🗂 sort by value, group by type, rarity breakdown
 - 📝 Private per-item notes (kept in your browser)
-- 🃏 Card-set progress, booster-pack creator, CS2 sticker prices and exact-item inspect links
+- 🃏 Card-set progress, booster-pack creator, CS2 sticker market links and exact-item inspect links
 
 ### Trade offers
 - 📊 **Item-by-item values** for both sides, times the quantity; items without a price are counted separately
 - 🔍 **What changed since you looked**, including an item replaced by another copy with the same name
-- 🕓 Local trade history per partner (value gap across offers in this browser)
+- 🕓 How many earlier offers with the same partner you looked at in this browser
 - 🛡 Hold-to-unlock on Steam's confirm button (a change in the offer locks it again), SteamRep / Backpack.tf / SteamID.uk shortcuts
 
 ### Profiles, library (`/games/`) and badges (`/badges/`)
@@ -112,7 +112,7 @@ Full privacy policy: [`store-assets/privacy-policy.md`](store-assets/privacy-pol
 
 ## Development
 
-See [`CLAUDE.md`](CLAUDE.md) for a code-tour written for both humans and AI assistants.
+See [`CLAUDE.md`](CLAUDE.md) for a code-tour written for both humans and AI assistants. It describes 1.6.1; [`docs/PLAN-2.0.0.md`](docs/PLAN-2.0.0.md) lists what changed in the code since.
 
 ```
 src/

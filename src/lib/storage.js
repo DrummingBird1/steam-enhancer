@@ -95,18 +95,20 @@
   };
   const syncGet = () => new Promise((res) => chrome.storage.sync.get([STORAGE_KEY], (d) => res(d[STORAGE_KEY] || {})));
   const localGet = () => new Promise((res) => chrome.storage.local.get([LOCAL_KEY], (d) => res(d[LOCAL_KEY] || {})));
-  const write = (synced, local) => new Promise((res, rej) => chrome.storage.sync.set({ [STORAGE_KEY]: synced }, () => {
-    // Surface quota errors instead of failing silently.
+  const write = (synced, local) => new Promise((res, rej) => chrome.storage.local.set({ [LOCAL_KEY]: local }, () => {
+    // Local first: the sync write below drops an old copy of the keys. Quota errors are surfaced, not swallowed.
     if (chrome.runtime.lastError) { rej(new Error(chrome.runtime.lastError.message)); return; }
-    chrome.storage.local.set({ [LOCAL_KEY]: local }, () => res());
+    chrome.storage.sync.set({ [STORAGE_KEY]: synced }, () => {
+      if (chrome.runtime.lastError) rej(new Error(chrome.runtime.lastError.message)); else res();
+    });
   }));
 
   SE.storage = {
     async getAll() {
       // Older versions kept these in sync; a value still there counts until migrate.js moves it.
       const [synced, local] = await Promise.all([syncGet(), localGet()]);
-      const kept = Object.fromEntries(Object.entries(local).filter(([k, v]) => v || !synced[k]));
-      return { ...DEFAULTS, ...synced, ...kept };
+      const { sync: own, local: kept } = SE.migrate.splitSettings(synced, local);
+      return { ...DEFAULTS, ...own, ...kept };
     },
     async get(key) {
       const all = await SE.storage.getAll();

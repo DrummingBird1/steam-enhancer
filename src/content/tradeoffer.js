@@ -7,16 +7,20 @@
   const T = SE.tradeSummary;
   const HOLD_MS = 2000;
 
-  SE.onReady(() => init());
+  // Starts at once, without waiting for common.js: that first loads the list of your games, and until then Steam's
+  // button would be open and changes would go unseen.
+  let settings = {};
+  SE.safe('trade:init', init);
 
   async function init() {
-    if (!SE.ctx?.settings.enableTradeOfferTools) return;
+    settings = await SE.storage.getAll();
+    if (!settings.enableTradeOfferTools) return;
+    guardButton();
     SE.safe('trade:summary', insertSummaryBox);
     SE.safe('trade:links', insertPartnerLinks);
-    if (SE.once('trade:refresh')) {
-      setInterval(() => SE.safe('trade:refresh', refresh), 1000);
-      setInterval(() => SE.safe('trade:hold', guardButton), 1000);
-    }
+    SE.safe('trade:refresh', refresh);
+    setInterval(() => SE.safe('trade:refresh', refresh), 1000);
+    setInterval(() => SE.safe('trade:hold', guardButton), 250);
   }
 
   // The partner, from the page itself: an offer you received has no ?partner= in its address.
@@ -54,7 +58,7 @@
   // ---- what changed --------------------------------------------------------
 
   let seen = null;      // the offer you last looked at
-  let lastSig = null, lastView = null;
+  let lastSig = null, lastView = null, lastOffer = null;
   let steady = 0;       // looks in a row with the same items
   let busy = false;
   // A new offer is all your own doing, on both sides: nothing to announce.
@@ -73,6 +77,7 @@
     const r = await SE.pageCall('tradeItems');
     if (!r?.ok || !r.result) return;
     const offer = r.result, sig = T.signature(offer), both = [...offer.your, ...offer.their];
+    lastOffer = offer;
     steady = sig === lastSig ? steady + 1 : 0;
     if (sig !== lastSig) {
       if (lastSig != null) lock();
@@ -134,7 +139,7 @@
   async function render(offer, sig) {
     const body = SE.$('#se-trade-body');
     const { iso, known } = await SE.walletCurrency();
-    const partnerNow = SE.ctx?.settings.showTradeHistory ? await partner() : null;
+    const partnerNow = settings.showTradeHistory ? await partner() : null;
     const past = partnerNow ? await readHistory(partnerNow) : null;
     if (!body || sig !== lastSig) return;
     const yours = T.side(offer.your, priceOf), theirs = T.side(offer.their, priceOf);
@@ -224,6 +229,7 @@
   }
   function unlock() {
     if (!gate) return;
+    seen = seen || lastOffer; // unlocked means looked at, also before the page was steady
     gate.open = true;
     gate.btn.inert = false;
     gate.btn.classList.remove('se-hold-locked');

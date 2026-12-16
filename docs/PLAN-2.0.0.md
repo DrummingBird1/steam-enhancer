@@ -24,6 +24,7 @@ The browser tests run against a local stand-in for Steam with invented games and
 
 - Anything in a signed-in Steam account: real inventories, trade offers, listings, wallets. See [TESTING-2.0.0.md](TESTING-2.0.0.md).
 - Real IsThereAnyDeal and Steam Web API keys.
+- On market list rows the net amount uses the wallet's default publisher fee. The sell desk uses the item's own.
 - Firefox for Android (not declared as supported).
 - The German, Russian and Portuguese texts have not been read by a native speaker.
 
@@ -61,4 +62,4 @@ The code tour in `CLAUDE.md` was written for 1.6.1. What is different since then
 
 - `market/sellitem` is gone. `market/removelisting` stays: one listing per press, after a question.
 - API keys (`itadApiKey`, `steamWebApiKey`) are in `LOCAL_KEYS` of `src/lib/storage.js`.
-- All requests go through the paced queue in `src/background/service-worker.js`.
+- Requests to the market, `appdetails`, IsThereAnyDeal and `GetOwnedGames` each have a paced queue (`src/background/scheduler.js`). Other requests are not paced.
