@@ -1379,9 +1379,6 @@
   "deskFailed": {
     "message": "A Steam não deu um preço. Tente de novo ou digite o seu."
   },
-  "deskRateLimited": {
-    "message": "A Steam pediu para ir mais devagar e a consulta parou. Tente de novo em alguns minutos."
-  },
   "deskNoPrice": {
     "message": "Sem preço, nada é calculado. Digite um preço, como 1.25."
   },

@@ -615,5 +615,73 @@ t('SE.el never writes HTML: no html prop, no string on* handlers, text stays tex
   assert.strictEqual(n.children[0].textContent, '<b>name</b>');
 });
 
-console.log(`\n${passed}/${passed + failed} tests passed.`);
-process.exit(failed ? 1 : 0);
+// The scheduler is an ES module (the service worker's only one), and its tests take turns with a fake clock.
+(async () => {
+  console.log('scheduler');
+  const { createScheduler } = await import('../src/background/scheduler.js');
+  const ta = async (name, fn) => {
+    try { await fn(); passed++; console.log(`  OK  ${name}`); }
+    catch (e) { failed++; console.log(`FAIL  ${name}`); console.log(`      ${e.message}`); }
+  };
+  const kit = (stored) => {
+    const k = { time: 1e12, saved: stored || null, sent: [] };
+    k.s = createScheduler({
+      rules: [{ lane: 'm', gapMs: 2500, match: /^m:/ }], now: () => k.time,
+      sleep: async (ms) => { k.time += ms; await new Promise((r) => setImmediate(r)); },
+      load: async () => k.saved, save: async (v) => { k.saved = JSON.parse(JSON.stringify(v)); }
+    });
+    k.ask = (name, opt = {}, answer = { ok: true, status: 200 }) => k.s.submit({ url: 'm:' + name, ...opt, run: async () => { k.sent.push([name, k.time]); return answer; } });
+    return k;
+  };
+  const busy = (retryAfter) => ({ ok: false, status: 429, rateLimited: true, retryAfter });
+  await ta('one at a time, spaced, at most 24 a minute', async () => {
+    const k = kit();
+    await Promise.all(Array.from({ length: 30 }, (_, i) => k.ask(String(i))));
+    for (let i = 1; i < 30; i++) assert.ok(k.sent[i][1] - k.sent[i - 1][1] >= 2500);
+  });
+  await ta('a click goes before visible, and visible before background', async () => {
+    const k = kit();
+    await Promise.all([k.ask('first'), k.ask('bg', { priority: 'background' }), k.ask('vis'), k.ask('click', { priority: 'click' })]);
+    assert.deepStrictEqual(k.sent.map((x) => x[0]).slice(-2), ['vis', 'bg']);
+    assert.ok(k.sent.findIndex((x) => x[0] === 'click') < k.sent.findIndex((x) => x[0] === 'vis'));
+  });
+  await ta('429: everything waiting is told at once, nothing more is sent', async () => {
+    const k = kit();
+    const [a, b2] = await Promise.all([k.ask('a', {}, busy()), k.ask('b')]);
+    assert.strictEqual(a.retryAt, 1e12 + 60_000);
+    assert.strictEqual(b2.rateLimited, true);
+    assert.strictEqual(b2.retryAt, a.retryAt);
+    assert.strictEqual(k.sent.length, 1);
+    assert.strictEqual((await k.ask('c')).rateLimited, true);
+    assert.strictEqual(k.sent.length, 1);
+  });
+  await ta('the pause grows 1, 5, 15, 60 minutes, and Retry-After can make it longer', async () => {
+    const k = kit();
+    for (const min of [1, 5, 15, 60, 60]) {
+      const r = await k.ask('x', {}, busy());
+      assert.strictEqual(Math.round((r.retryAt - k.time) / 60_000), min);
+      k.time = r.retryAt + 1;
+    }
+    const k2 = kit();
+    assert.strictEqual((await k2.ask('x', {}, busy('600'))).retryAt - k2.time, 600_000);
+  });
+  await ta('a restarted worker remembers the pause', async () => {
+    const k = kit();
+    await k.ask('a', {}, busy());
+    const again = kit(k.saved);
+    assert.strictEqual((await again.ask('b')).rateLimited, true);
+    assert.strictEqual(again.sent.length, 0);
+  });
+  await ta('closing a page drops what only it asked for', async () => {
+    const k = kit();
+    const all = [k.ask('a', { group: 'p1', key: 'a' }), k.ask('b', { group: 'p1', key: 'b' }), k.ask('c', { group: 'p1', key: 'c' }), k.ask('c', { group: 'p2', key: 'c' })];
+    k.s.cancel('p1');
+    const r = await Promise.all(all);
+    assert.strictEqual(r[1].cancelled, true);
+    assert.strictEqual(r[2].ok, true);
+    assert.strictEqual(k.sent.filter((x) => x[0] === 'c').length, 1);
+  });
+
+  console.log(`\n${passed}/${passed + failed} tests passed.`);
+  process.exit(failed ? 1 : 0);
+})();

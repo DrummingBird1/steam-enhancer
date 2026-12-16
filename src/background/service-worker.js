@@ -4,6 +4,7 @@ import '../lib/itad.js';
 import '../lib/alerts.js';
 import '../lib/market.js';
 import '../lib/steamdata.js';
+import { createScheduler } from './scheduler.js';
 
 const SE = globalThis.SteamEnhancer;
 const SETTINGS_KEY = 'se_settings_v1';
@@ -79,11 +80,9 @@ async function withItadKey(url) {
   return `${url}${sep}key=${encodeURIComponent(key)}`;
 }
 
-// Per-endpoint pacing. Requests matching a rule run one at a time, at least
-// `gapMs` apart, across every tab. The market endpoints are the strict ones —
-// Steam answers 429 after a couple dozen quick priceoverview calls and then
-// blocks them for a while — so a 429 pauses that lane for a minute instead of
-// letting every queued request fail too.
+// Per-endpoint pacing (see scheduler.js). Requests matching a rule run one at a time, at least `gapMs` apart,
+// across every tab. The market endpoints are the strict ones: Steam answers 429 after a couple dozen quick
+// priceoverview calls and then blocks them for a while.
 const RATE_RULES = [
   { lane: 'scm-market', gapMs: 2500, match: /^https:\/\/steamcommunity\.com\/market\/(priceoverview|pricehistory|itemordershistogram|orderbook)/ },
   { lane: 'store-appdetails', gapMs: 1500, match: /^https:\/\/store\.steampowered\.com\/api\/appdetails/ },
@@ -91,24 +90,13 @@ const RATE_RULES = [
   // One call per friend for "owned by friends": spread out, up to 100 of them.
   { lane: 'steam-owned', gapMs: 250, match: /^https:\/\/api\.steampowered\.com\/IPlayerService\/GetOwnedGames/ }
 ];
-const RATE_LIMIT_PAUSE_MS = 60_000;
-const lanes = new Map();
-
-function paced(url, run) {
-  const rule = RATE_RULES.find((r) => r.match.test(url));
-  if (!rule) return run();
-  let lane = lanes.get(rule.lane);
-  if (!lane) lanes.set(rule.lane, (lane = { next: 0, tail: Promise.resolve() }));
-  const result = lane.tail.then(async () => {
-    const wait = lane.next - Date.now();
-    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-    const resp = await run();
-    lane.next = Date.now() + (resp.status === 429 ? RATE_LIMIT_PAUSE_MS : rule.gapMs);
-    return resp;
-  });
-  lane.tail = result.catch(() => {});
-  return result;
-}
+// storage.session outlives the worker but not the browser, which is how long a pause should last.
+const PAUSE_KEY = 'se_paused';
+const scheduler = createScheduler({
+  rules: RATE_RULES,
+  load: async () => (await chrome.storage.session.get([PAUSE_KEY]))[PAUSE_KEY],
+  save: (v) => chrome.storage.session.set({ [PAUSE_KEY]: v })
+});
 
 // The user's Steam cookies go only to Steam's own hosts, decided by the
 // parsed hostname over https — not a substring of the URL, which another
@@ -121,27 +109,13 @@ function sendsSteamCookies(url) {
     STEAM_COOKIE_HOSTS.some((h) => u.hostname === h || u.hostname.endsWith(`.${h}`));
 }
 
-// Identical cacheable requests already on their way share one fetch (e.g. two
-// tabs, or a list page that shows the same game twice).
-const inflight = new Map();
-
-function doFetchJson(req) {
-  // A fresh request never shares an answer that was already on its way.
-  if (!req.cacheKey || req.fresh) return fetchJsonUncached(req);
-  if (inflight.has(req.cacheKey)) return inflight.get(req.cacheKey);
-  const p = fetchJsonUncached(req).finally(() => inflight.delete(req.cacheKey));
-  inflight.set(req.cacheKey, p);
-  return p;
-}
-
-// A response can be cut down before it is cached (`reduce` in the request):
-// the order book is hundreds of rows and only a few numbers are used.
 const REDUCERS = {
   orderbook: (d) => SE.marketMath.orderBookSummary(d),
   ownedgames: (d) => SE.steamData.ownedAppIds(d)
 };
 
-async function fetchJsonUncached({ url, method = 'GET', headers, body, cacheKey, ttl, reduce, fresh }) {
+// `fresh` skips the cache and never shares an answer that was already on its way. `group` is the page that asked.
+async function doFetchJson({ url, method = 'GET', headers, body, cacheKey, ttl, reduce, fresh, priority }, group = null) {
   if (cacheKey && !fresh) {
     const cached = await cacheGet(cacheKey);
     if (cached !== null) return { ok: true, data: cached, cached: true };
@@ -151,28 +125,37 @@ async function fetchJsonUncached({ url, method = 'GET', headers, body, cacheKey,
     if (!keyedUrl) return { ok: false, needsItadKey: true, error: 'No IsThereAnyDeal API key configured (Options → Prices & keys)' };
     url = keyedUrl;
   }
-  return paced(url, async () => {
-    try {
-      const resp = await fetch(url, {
-        method, headers, body,
-        credentials: sendsSteamCookies(url) ? 'include' : 'omit'
-      });
-      const ct = resp.headers.get('content-type') || '';
-      let data = ct.includes('application/json') ? await resp.json() : await resp.text();
-      if (resp.ok && REDUCERS[reduce]) data = REDUCERS[reduce](data);
-      if (resp.ok && cacheKey && data != null) await cachePut(cacheKey, data, ttl);
-      return { ok: resp.ok, status: resp.status, data, rateLimited: resp.status === 429 };
-    } catch (e) {
-      return { ok: false, error: String(e) };
+  return scheduler.submit({
+    url, group, key: cacheKey && !fresh ? cacheKey : null, priority,
+    run: async () => {
+      try {
+        const resp = await fetch(url, {
+          method, headers, body,
+          credentials: sendsSteamCookies(url) ? 'include' : 'omit'
+        });
+        const ct = resp.headers.get('content-type') || '';
+        let data = ct.includes('application/json') ? await resp.json() : await resp.text();
+        if (resp.ok && REDUCERS[reduce]) data = REDUCERS[reduce](data);
+        if (resp.ok && cacheKey && data != null) await cachePut(cacheKey, data, ttl);
+        return { ok: resp.ok, status: resp.status, data, rateLimited: resp.status === 429, retryAfter: resp.headers.get('retry-after') };
+      } catch (e) {
+        return { ok: false, error: String(e) };
+      }
     }
   });
 }
+
+// One id per open page. Firefox has no documentId, so there it is the tab and frame.
+const pageOf = (sender) => sender?.documentId || (sender?.tab ? `${sender.tab.id}/${sender.frameId}` : null);
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   (async () => {
     try {
       if (msg?.type === 'fetchJson') {
-        sendResponse(await doFetchJson(msg));
+        sendResponse(await doFetchJson(msg, pageOf(sender)));
+      } else if (msg?.type === 'pageGone') {
+        scheduler.cancel(pageOf(sender));
+        sendResponse({ ok: true });
       } else if (msg?.type === 'clearCache') {
         await cacheClear();
         sendResponse({ ok: true });
@@ -338,6 +321,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 async function bestDealsFor(appids, country, { nondeals, withLows = false }) {
   const lookups = await Promise.all(appids.map(async (appid) => {
     const r = await doFetchJson({
+      priority: 'background',
       url: `https://api.isthereanydeal.com/games/lookup/v1?appid=${encodeURIComponent(appid)}`,
       cacheKey: `itadlookup:${appid}`, ttl: 60 * 24
     });
@@ -352,6 +336,7 @@ async function bestDealsFor(appids, country, { nondeals, withLows = false }) {
   for (let i = 0; i < resolved.length; i += 200) {
     const chunk = resolved.slice(i, i + 200);
     const prices = await doFetchJson({
+      priority: 'background',
       url: `https://api.isthereanydeal.com/games/prices/v3?country=${encodeURIComponent(country)}&capacity=4&nondeals=${nondeals}`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -363,6 +348,7 @@ async function bestDealsFor(appids, country, { nondeals, withLows = false }) {
     if (!prices?.ok) continue;
     // Steam's historical low, for the near-low alert (one more batched call).
     const lows = withLows ? await doFetchJson({
+      priority: 'background',
       url: `https://api.isthereanydeal.com/games/storelow/v2?country=${encodeURIComponent(country)}&shops=61`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -454,6 +440,7 @@ async function handleFreePromoPoll() {
   try {
     const country = await getCountry(settings);
     const r = await doFetchJson({
+      priority: 'background',
       url: `https://store.steampowered.com/api/featuredcategories?cc=${country}&l=english`,
       cacheKey: `featured:${country}`, ttl: 60
     });

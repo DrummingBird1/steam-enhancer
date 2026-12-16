@@ -1379,9 +1379,6 @@
   "deskFailed": {
     "message": "Steam lieferte keinen Preis. Versuche es erneut oder gib einen eigenen ein."
   },
-  "deskRateLimited": {
-    "message": "Steam bremst die Anfragen, daher gestoppt. Versuche es in ein paar Minuten erneut."
-  },
   "deskNoPrice": {
     "message": "Kein Preis, daher keine Berechnung. Gib einen Preis ein, z. B. 1.25."
   },

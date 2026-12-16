@@ -93,7 +93,8 @@
       if (desk !== mine) return;
       if (o?.rateLimited || b?.rateLimited) {
         for (const r of mine.rows) if (r.state === 'waiting') { r.state = 'failed'; update(r); }
-        mine.status.textContent = SE.t('deskRateLimited');
+        const at = new Date(o?.retryAt || b?.retryAt || Date.now() + 60_000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        mine.status.textContent = SE.t('steamBusy', at);
         return;
       }
       mine.status.textContent = '';

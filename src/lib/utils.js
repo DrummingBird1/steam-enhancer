@@ -132,6 +132,9 @@
     }
   };
 
+  // Requests still waiting when a page closes are dropped (see scheduler.js).
+  global.addEventListener?.('pagehide', () => { try { chrome.runtime.sendMessage({ type: 'pageGone' }, () => void chrome.runtime.lastError); } catch {} });
+
   SE.bg = (msg) => new Promise((resolve) => {
     try {
       chrome.runtime.sendMessage(msg, (resp) => {

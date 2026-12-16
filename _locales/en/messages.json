@@ -1379,9 +1379,6 @@
   "deskFailed": {
     "message": "Steam gave no price. Nothing is assumed; try again or type your own."
   },
-  "deskRateLimited": {
-    "message": "Steam asked us to slow down, so pricing stopped. Try again in a few minutes."
-  },
   "deskNoPrice": {
     "message": "No price, so nothing is calculated. Type a price such as 1.25."
   },
