@@ -69,7 +69,7 @@ const data = JSON.parse(fs.readFileSync(fs.existsSync(fixture) ? fixture : path.
     p.on('pageerror', (e) => errors.push(e.message));
     await p.goto('https://store.steampowered.com/app/900010/');
     await p.waitForSelector('#se-changelog-modal', { timeout: 15000 });
-    assert.match(await p.locator('#se-changelog-modal').innerText(), new RegExp(one.v.replace(/\./g, '\\.')));
+    assert.ok((await p.locator('#se-changelog-modal').innerText()).includes(one.v));
     await p.keyboard.press('Escape');
     assert.strictEqual(await p.locator('#se-changelog-modal').count(), 0);
     await p.waitForSelector('#se-panel');

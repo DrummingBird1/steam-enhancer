@@ -47,7 +47,7 @@ async function start() {
       };
       const json = (o, status = 200) => send(status, 'application/json; charset=utf-8', JSON.stringify(o));
       try { await pages.handle({ entry, state, json, send, html: (h) => send(200, 'text/html; charset=utf-8', h) }); }
-      catch (e) { send(500, 'text/plain', String(e.stack)); }
+      catch (e) { console.error(e); send(500, 'text/plain', 'the stand-in failed; see the console'); }
     });
   };
   const secure = https.createServer(certificate(), handler);

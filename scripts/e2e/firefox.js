@@ -54,17 +54,19 @@ async function firefox(port) {
   let passed = 0, failed = 0;
   await wait(3000);
   const { context } = (await f.cmd('browsingContext.getTree')).contexts[0];
-  const js = async (expression) => {
-    const r = await f.cmd('script.evaluate', { expression: `(async () => JSON.stringify(await (${expression})))()`, target: { context }, awaitPromise: true, userActivation: true });
+  const answer = (r) => {
     if (r.type === 'exception') throw new Error(r.exceptionDetails.text);
     return r.result.value === undefined ? undefined : JSON.parse(r.result.value);
   };
+  const js = async (expression) => answer(await f.cmd('script.evaluate', { expression: `(async () => JSON.stringify(await (${expression})))()`, target: { context }, awaitPromise: true, userActivation: true }));
+  // Runs a function written here; values go along as data, never as part of the code.
+  const call = async (functionDeclaration, value) => answer(await f.cmd('script.callFunction', { functionDeclaration, arguments: [{ type: 'string', value: JSON.stringify(value) }], target: { context }, awaitPromise: true, userActivation: true }));
   const go = (url) => f.cmd('browsingContext.navigate', { context, url, wait: 'complete' });
   const until = async (what, expression, ms = 20000) => {
     for (const end = Date.now() + ms; Date.now() < end;) { if (await js(`!!(${expression})`)) return; await wait(100); }
     throw new Error(`waited ${ms} ms for: ${what}`);
   };
-  const text = (q) => js(`document.querySelector(${JSON.stringify(q)})?.innerText ?? ''`);
+  const text = (q) => call("(q) => JSON.stringify(document.querySelector(JSON.parse(q))?.innerText ?? '')", q);
   const key = (value, down, up) => f.cmd('input.performActions', { context, actions: [{ type: 'key', id: 'k', actions: [...(down ? [{ type: 'keyDown', value }] : []), ...(up ? [{ type: 'keyUp', value }] : [])] }] });
   // Storage is reachable only from the extension's own pages.
   const inExt = async (expression, page = 'options/options.html') => {
@@ -85,7 +87,8 @@ async function firefox(port) {
     const data = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'storage-1.6.1.json'), 'utf8'));
     await install(oldExt);
     await wait(1500);
-    await inExt(`browser.storage.sync.set(${JSON.stringify(data.sync)}).then(() => browser.storage.local.set(${JSON.stringify(data.local)})).then(() => 1)`);
+    await inExt('1');
+    await call('async (d) => { const { sync, local } = JSON.parse(d); await browser.storage.sync.set(sync); await browser.storage.local.set(local); return "1"; }', { sync: data.sync, local: data.local });
     await go('about:blank');
     await install(ext);
     await wait(3000);
