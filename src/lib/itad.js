@@ -15,6 +15,7 @@
   const byId = (list, id) => (Array.isArray(list) ? list : []).find((e) => e && e.id === id) || null;
 
   SE.itad = {
+    SITE: 'https://isthereanydeal.com/',
     // `body` is the ITAD JSON itself, i.e. the `.data` of an SE.bg fetchJson reply.
     gameFromLookup(body) {
       if (!body || body.found === false || !body.game?.id) return null;

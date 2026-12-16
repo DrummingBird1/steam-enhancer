@@ -56,7 +56,7 @@
       try {
         const sums = await SE.priceSummaryBatch(appids, SE.ctx.country);
         if (sums === 'needsItadKey') showKeyNotice();
-        else if (sums instanceof Map) { state.itad = sums; rebuild(); }
+        else if (sums instanceof Map) { state.itad = sums; rebuild(); if (sums.size) showCredit(); }
       } catch (e) {
         SE.warn('wishlist: historical lows failed', e); // the table is still useful without them
       }
@@ -204,6 +204,10 @@
     return tr;
   }
 
+  function showCredit() {
+    if (!els || els.panel.querySelector('.se-wl-credit')) return;
+    els.more.after(SE.el('div', { class: 'se-row se-muted se-wl-credit' }, SE.itadCredit()));
+  }
   function showKeyNotice() {
     if (!els || els.panel.querySelector('#se-itad-key-notice')) return;
     els.status.after(SE.el('div', { id: 'se-itad-key-notice', class: 'se-row' },

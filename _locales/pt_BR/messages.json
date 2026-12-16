@@ -1492,5 +1492,11 @@
   },
   "removeNoPrice": {
     "message": "Não foi possível ler o nome ou o preço deste anúncio, então ele não é removido daqui. Use o botão da Steam."
+  },
+  "libPlayed": {
+    "message": "{0} horas jogadas · {1} nunca jogados"
+  },
+  "itadCredit": {
+    "message": "Histórico e menores preços: IsThereAnyDeal"
   }
 }

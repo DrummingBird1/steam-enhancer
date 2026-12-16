@@ -245,6 +245,14 @@
         cacheKey: `vanity:${vanity}`, ttl: 60 * 24 * 7
       });
     },
+    // A whole library with playtime, for the library page. Same call as ownedGames, kept in another form.
+    async library(steamid64, key) {
+      return SE.bg({
+        type: 'fetchJson',
+        url: `https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/?key=${encodeURIComponent(key)}&steamid=${encodeURIComponent(steamid64)}&include_played_free_games=true`,
+        cacheKey: `library:${steamid64}`, ttl: 60, reduce: 'library'
+      });
+    },
     async ownedGames(steamid64, key) {
       return SE.bg({
         type: 'fetchJson',

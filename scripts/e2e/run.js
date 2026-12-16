@@ -27,7 +27,7 @@ const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)'
     assert.strictEqual(s.posts('/market/sellitem').length, 0, 'the extension tried to list an item');
     await p.close();
   }
-  const open = async (p, url, sel) => { await p.goto(url); await p.waitForSelector(sel, { timeout: 15000 }); };
+  const open = async (p, url, sel, timeout = 15000) => { await p.goto(url); await p.waitForSelector(sel, { timeout }); };
   const market = () => s.log.filter((e) => /priceoverview|orderbook/.test(e.path));
   // Ticks the given copies and opens the desk.
   async function desk(p, ids) {
@@ -281,10 +281,81 @@ const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)'
     await p.waitForFunction(() => /\$1\.00 · 1 without a price/.test(document.querySelector('#se-mylistings').innerText), null, { timeout: 5000 });
   });
 
+  console.log('Store page, wishlist, library');
+  const APP = 'https://store.steampowered.com/app/900010/Lantern_Keep/', WISH = 'https://store.steampowered.com/wishlist/profiles/76561190000000001/';
+  const keys = (o) => b.worker.evaluate((v) => chrome.storage.local.set({ se_settings_local_v1: v }), o);
+  await t('without a key: prices by region work, and the rest says what is missing', async (p) => {
+    await open(p, APP, '.se-region-table', 60000);
+    assert.match(await p.locator('#se-panel').innerText(), /IsThereAnyDeal/);
+    assert.strictEqual(await p.locator('#se-panel .se-chart, #se-panel svg').count(), 0);
+  });
+  await t('with a key: chart, historical low and a visible link to the source', async (p) => {
+    await keys({ itadApiKey: 'e2e' });
+    await open(p, APP, '#se-panel svg');
+    assert.match(await p.locator('#se-panel').innerText(), /\$9\.99 @ Steam/);
+    assert.ok(await p.getByText('Price history and lows: IsThereAnyDeal').count());
+    assert.ok(s.log.filter((e) => e.host === 'api.isthereanydeal.com').every((e) => e.query.get('key') === 'e2e'));
+    assert.ok(s.log.every((e) => e.host === 'api.isthereanydeal.com' || !String([...e.query.values()]).includes('e2e')), 'the key went somewhere else');
+  });
+  await t('a page instead of data is not remembered as an answer, and is in the problem report', async (p) => {
+    s.state.notJson = /protondb/;
+    await open(p, APP, '.se-region-table', 60000);
+    await p.waitForTimeout(1500);
+    const all = await b.worker.evaluate(() => chrome.storage.local.get(null));
+    assert.ok(!Object.keys(all).some((k) => /^c:proton/.test(k)));
+    assert.match(JSON.stringify(all), /page-instead-of-data/);
+    s.state.notJson = null;
+    await p.reload();
+    await p.getByText('PLATINUM').waitFor({ timeout: 15000 });
+  });
+  await t('wishlist: lows, a target in the store currency, and a paused target in another one', async (p) => {
+    await keys({ itadApiKey: 'e2e' });
+    await b.worker.evaluate(() => chrome.storage.local.set({ se_wishlist_targets: { 900020: { amount: 8, currency: 'USD' }, 900030: { amount: 900, currency: 'ILS' } } }));
+    await open(p, WISH, '.se-wl-credit');
+    assert.strictEqual(await p.locator('#se-wl-panel tr.se-wl-hit').count(), 1);
+    assert.match(await p.locator('#se-wl-panel').innerText(), /ILS/);
+  });
+  await t('library with your own key: all games and playtime, not only the rows on the page', async (p) => {
+    await keys({ steamWebApiKey: 'e2e' });
+    await open(p, 'https://steamcommunity.com/id/demo/games', '#se-library-toolbar');
+    assert.match(await p.locator('#se-library-toolbar').innerText(), /3 games[\s\S]*11 hours played · 1 never played/);
+  });
+  await t('library without a key: only the games on the page, and no playtime', async (p) => {
+    await open(p, 'https://steamcommunity.com/id/demo/games', '#se-library-toolbar');
+    const text = await p.locator('#se-library-toolbar').innerText();
+    assert.match(text, /2 games/);
+    assert.doesNotMatch(text, /hours played/);
+  });
+
+  console.log('Extension pages and first run');
+  await t('first run offers a start without a key', async (p) => {
+    await b.worker.evaluate(() => chrome.storage.local.set({ se_show_onboarding: true }));
+    await open(p, APP, '#se-onboard-modal');
+    assert.ok(await p.evaluate(() => document.activeElement.matches('.se-ob-start')));
+    await p.keyboard.press('Enter');
+    assert.strictEqual(await p.locator('#se-onboard-modal').count(), 0);
+  });
+  await t('popup: without access to Steam it says so and offers to allow it', async (p) => {
+    await p.addInitScript(() => { chrome.permissions.contains = async () => !!window.granted; chrome.permissions.request = async () => { window.granted = true; return true; }; });
+    await p.goto(`chrome-extension://${b.id}/src/popup/popup.html`);
+    await p.locator('#access').waitFor({ state: 'visible', timeout: 3000 });
+    await p.click('#grant');
+    await p.locator('#access').waitFor({ state: 'hidden', timeout: 3000 });
+  });
+  await t('popup with access: no such message', async (p) => {
+    await p.goto(`chrome-extension://${b.id}/src/popup/popup.html`);
+    await p.waitForTimeout(400);
+    assert.ok(await p.locator('#access').isHidden());
+  });
+
   console.log('Accessibility');
   if (process.env.SE_AXE) {
     const axe = require('fs').readFileSync(process.env.SE_AXE, 'utf8');
-    for (const [name, go, sel] of [['sell desk', (p) => { s.state.prices[CASE] = { low: 115, median: 300 }; return desk(p, ['103', '104']).then(() => settled(p)); }, '#se-desk'], ['trade summary', (p) => open(p, TRADE, '.se-hold-overlay'), '#se-trade-summary']]) {
+    for (const [name, go, sel] of [['sell desk', (p) => { s.state.prices[CASE] = { low: 115, median: 300 }; return desk(p, ['103', '104']).then(() => settled(p)); }, '#se-desk'], ['trade summary', (p) => open(p, TRADE, '.se-hold-overlay'), '#se-trade-summary'],
+      ['game page panel', async (p) => { await keys({ itadApiKey: 'e2e' }); await open(p, APP, '#se-panel svg'); await p.locator('.se-region-table').waitFor({ timeout: 60000 }); }, '#se-panel'],
+      ['wishlist panel', async (p) => { await keys({ itadApiKey: 'e2e' }); await open(p, WISH, '.se-wl-credit'); }, '#se-wl-panel'],
+      ['options page', async (p) => { await p.goto(`chrome-extension://${b.id}/src/options/options.html`); await p.waitForTimeout(500); }, 'body'],
+      ['popup', async (p) => { await p.goto(`chrome-extension://${b.id}/src/popup/popup.html`); await p.waitForTimeout(500); }, 'body']]) {
       await t(`axe: no serious problem in the ${name}`, async (p) => {
         await go(p);
         await p.evaluate(axe);
@@ -293,6 +364,55 @@ const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)'
       });
     }
   } else console.log('  --  skipped: set SE_AXE to axe.min.js');
+
+  console.log('Speed');
+  const time = async (p, start, done) => p.evaluate(async ([a, d]) => {
+    const t0 = performance.now();
+    (0, eval)(a);
+    while (!(0, eval)(d)) await new Promise((r) => requestAnimationFrame(r));
+    return performance.now() - t0;
+  }, [start, done]);
+  await t('a game page: at most 50 ms of script', async (p) => {
+    await keys({ itadApiKey: 'e2e' });
+    const cdp = await b.ctx.newCDPSession(p);
+    await cdp.send('Performance.enable');
+    const runs = [];
+    for (let i = 0; i < 3; i++) {
+      await open(p, APP, '#se-panel svg');
+      await p.waitForTimeout(1500);
+      runs.push((await cdp.send('Performance.getMetrics')).metrics.find((m) => m.name === 'ScriptDuration').value * 1000);
+    }
+    runs.sort((a, c) => a - c);
+    console.log(`      script ${runs.map((r) => r.toFixed(0)).join(' / ')} ms`);
+    assert.ok(runs[1] <= 50, `${runs[1]} ms`);
+  });
+  const many = (n) => Array.from({ length: n }, (_, i) => ({ ...ITEMS[3], id: String(100000 + i), name: `Demo ${i}`, hash: `Demo ${i}` }));
+  await t('the desk with 100 items opens within 300 ms', async (p) => {
+    s.state.items = many(100);
+    await open(p, INV, '#se-inv-toolbar');
+    await p.click('#se-inv-selmode');
+    await p.waitForTimeout(1800);
+    await p.evaluate(() => document.querySelectorAll('.se-select-checkbox').forEach((c) => c.click()));
+    const ms = await time(p, "document.querySelector('#se-inv-desk').click()", "document.querySelectorAll('.se-desk-row').length === 100");
+    console.log(`      ${ms.toFixed(0)} ms`);
+    assert.ok(ms <= 300, `${ms} ms`);
+  });
+  await t('5,000 items: the filter answers within 150 ms after the typing pause, memory grows by at most 40 MB', async (p) => {
+    s.state.items = many(5000);
+    await open(p, INV, '#se-inv-toolbar');
+    const cdp = await b.ctx.newCDPSession(p);
+    await cdp.send('Performance.enable');
+    const heap = async () => { await cdp.send('HeapProfiler.collectGarbage'); return (await cdp.send('Performance.getMetrics')).metrics.find((m) => m.name === 'JSHeapUsedSize').value / 1048576; };
+    const before = await heap();
+    const type = (v) => `(() => { const i = document.querySelector('#se-inv-filter'); i.value = '${v}'; i.dispatchEvent(new Event('input')); })()`;
+    const shown = (n) => `[...document.querySelectorAll('.itemHolder')].filter((e) => e.style.display !== 'none').length === ${n}`;
+    const first = await time(p, type('demo 4999'), shown(1)) - 150; // 150 ms is the typing pause itself
+    const again = await time(p, type('demo 499'), shown(11)) - 150;
+    const grew = await heap() - before;
+    console.log(`      first ${first.toFixed(0)} ms, again ${again.toFixed(0)} ms, memory +${grew.toFixed(1)} MB`);
+    assert.ok(again <= 150 && first <= 150, `${first} / ${again} ms`);
+    assert.ok(grew <= 40, `${grew} MB`);
+  });
 
   // Last: the extension then really waits before asking Steam again.
   console.log('Rate limit');

@@ -81,7 +81,7 @@
     ];
     const list = Array.isArray(misses) ? misses : [];
     if (list.length) {
-      lines.push('Recent problems (a tool could not find its place on the page):');
+      lines.push('Recent problems (a tool could not find its place on the page, or a service sent a page instead of data):');
       for (const m of list) {
         const day = new Date(m.ts || now || 0).toISOString().slice(0, 10);
         lines.push(`- ${m.feature} on ${m.page}${m.count > 1 ? ` (x${m.count})` : ''}, last ${day}`);

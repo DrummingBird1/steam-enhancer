@@ -58,18 +58,32 @@
     }
     if (n) insertReactBar();
   }
-  function insertReactBar() {
+  // With your own Steam Web API key the whole library is known, with playtime. Without it only the games on the page are.
+  async function fromKey() {
+    const key = SE.ctx?.settings.steamWebApiKey;
+    if (!key) return null;
+    let id = location.pathname.match(/^\/profiles\/(7656\d{13})/)?.[1] || null;
+    const vanity = location.pathname.match(/^\/id\/([^/]+)/)?.[1];
+    if (!id && vanity) id = (await SE.api.resolveVanityUrl(decodeURIComponent(vanity), key))?.data?.response?.steamid || null;
+    if (!/^7656\d{13}$/.test(id || '')) return null;
+    const r = await SE.api.library(id, key);
+    return r?.ok ? r.data : null;
+  }
+  async function insertReactBar() {
     if (SE.ctx?.settings.showFloatingTools === false) return;
-    const ids = reactGameIds();
+    const all = await fromKey();
+    if (SE.$('#se-library-toolbar')) return;
+    const ids = all ? all.appids : reactGameIds();
     const bar = SE.el('div', { id: 'se-library-toolbar', class: 'se-toolbar se-library-float', dir: 'auto', role: 'region', 'aria-label': SE.t('libraryWord') },
       SE.el('span', { class: 'se-label' }, `${SE.t('libraryWord')}: ${ids.length} ${SE.t('gamesWord')}`),
+      all ? SE.el('span', { class: 'se-muted' }, SE.t('libPlayed', Math.round(all.minutes / 60).toLocaleString(), all.unplayed)) : null,
       SE.ctx?.settings.showLibraryValue
-        ? SE.el('button', { class: 'se-btn', id: 'se-library-value', onclick: () => estimateLibraryValue(reactGameIds()) }, SE.t('estimateLibraryValue'))
+        ? SE.el('button', { class: 'se-btn', id: 'se-library-value', onclick: () => estimateLibraryValue(all ? ids : reactGameIds()) }, SE.t('estimateLibraryValue'))
         : null,
       SE.el('span', { id: 'se-library-out', class: 'se-muted', role: 'status', 'aria-live': 'polite' }, '')
     );
     document.body.appendChild(bar);
-    SE.safe('lib:snapshot', () => saveSnapshot({ gameCount: ids.length }));
+    SE.safe('lib:snapshot', () => saveSnapshot({ gameCount: ids.length, ...(all ? { totalMinutes: all.minutes } : {}) }));
   }
 
   const SNAPSHOT_KEY = 'se_library_snapshot_v1';

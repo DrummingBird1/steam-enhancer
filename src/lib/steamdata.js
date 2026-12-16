@@ -13,6 +13,19 @@
       const games = body && body.response && Array.isArray(body.response.games) ? body.response.games : [];
       const kept = games.filter((g) => g && g.appid != null).map((g) => ({ appid: g.appid }));
       return { response: { game_count: kept.length, games: kept } };
+    },
+
+    // Your own library, reduced: the ids (for the value sum) and playtime in minutes. null when Steam gave no list,
+    // which is what a private library looks like.
+    library(body) {
+      const games = body && body.response && body.response.games;
+      if (!Array.isArray(games)) return null;
+      const mine = games.filter((g) => g && g.appid != null);
+      return {
+        appids: mine.map((g) => String(g.appid)),
+        minutes: mine.reduce((a, g) => a + (Number(g.playtime_forever) || 0), 0),
+        unplayed: mine.filter((g) => !(Number(g.playtime_forever) > 0)).length
+      };
     }
   };
 })(globalThis);

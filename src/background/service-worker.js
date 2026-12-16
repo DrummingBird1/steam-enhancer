@@ -6,6 +6,7 @@ import '../lib/market.js';
 import '../lib/steamdata.js';
 import '../lib/targets.js';
 import '../lib/migrate.js';
+import '../lib/health.js';
 import { createScheduler } from './scheduler.js';
 
 const SE = globalThis.SteamEnhancer;
@@ -117,7 +118,8 @@ function sendsSteamCookies(url) {
 
 const REDUCERS = {
   orderbook: (d) => SE.marketMath.orderBookSummary(d),
-  ownedgames: (d) => SE.steamData.ownedAppIds(d)
+  ownedgames: (d) => SE.steamData.ownedAppIds(d),
+  library: (d) => SE.steamData.library(d)
 };
 
 // `fresh` skips the cache and never shares an answer that was already on its way. `group` is the page that asked.
@@ -141,6 +143,12 @@ async function doFetchJson({ url, method = 'GET', headers, body, cacheKey, ttl, 
         });
         const ct = resp.headers.get('content-type') || '';
         let data = ct.includes('application/json') ? await resp.json() : await resp.text();
+        // Everything cached here is JSON. A web page instead (a login or error page) is no answer: caching it
+        // would hide the real one for as long as it lasts.
+        if (resp.ok && cacheKey && typeof data === 'string') {
+          noteNotJson(url);
+          return { ok: false, status: resp.status, notJson: true, error: 'a page instead of data' };
+        }
         if (resp.ok && REDUCERS[reduce]) data = REDUCERS[reduce](data);
         if (resp.ok && cacheKey && data != null) await cachePut(cacheKey, data, ttl);
         return { ok: resp.ok, status: resp.status, data, rateLimited: resp.status === 429, retryAfter: resp.headers.get('retry-after') };
@@ -149,6 +157,12 @@ async function doFetchJson({ url, method = 'GET', headers, body, cacheKey, ttl, 
       }
     }
   });
+}
+
+// For the problem report: which service answered with a page, never the address asked for.
+async function noteNotJson(url) {
+  const list = (await localGet([SE.health.KEY]))[SE.health.KEY];
+  await chrome.storage.local.set({ [SE.health.KEY]: SE.health.addMiss(list, { feature: 'page-instead-of-data', page: new URL(url).hostname, ts: Date.now() }) });
 }
 
 // One id per open page. Firefox has no documentId, so there it is the tab and frame.

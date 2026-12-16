@@ -1492,5 +1492,11 @@
   },
   "removeNoPrice": {
     "message": "The name or price of this listing can't be read, so it isn't removed from here. Use Steam's own button."
+  },
+  "libPlayed": {
+    "message": "{0} hours played · {1} never played"
+  },
+  "itadCredit": {
+    "message": "Price history and lows: IsThereAnyDeal"
   }
 }

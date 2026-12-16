@@ -81,8 +81,10 @@
   // name as alt text; they don't any more, so names can't be matched.)
   function itemForTile(tile, items) {
     const id = assetIdFromTile(tile);
-    return id ? items.find((i) => String(i.id) === id) || null : null;
+    if (indexed.items !== items) indexed = { items, byId: new Map(items.map((i) => [String(i.id), i])) };
+    return id ? indexed.byId.get(id) || null : null;
   }
+  let indexed = { items: null, byId: null };
 
   // The item-detail pane Steam is showing: it alternates between #iteminfo0
   // and #iteminfo1 and hides the other one. The pane's content is now React,

@@ -1,5 +1,6 @@
 // The fake Steam pages and API answers for scripts/e2e. Items, names and ids are invented. Only the parts of Steam's
 // markup and globals the extension reads are here.
+const demo = require('./demo');
 const ITEMS = [
   { id: '101', appid: 730, ctx: 2, name: 'Demo Rifle | Blue Grid', hash: 'Demo Rifle | Blue Grid (Field-Tested)', amount: 1 },
   { id: '102', appid: 730, ctx: 2, name: 'Demo Rifle | Blue Grid', hash: 'Demo Rifle | Blue Grid (Field-Tested)', amount: 1 },
@@ -55,10 +56,18 @@ function marketHome(state) {
 }
 
 function storeApp(state, appid) {
-  return shell('Demo Game on Steam', `<div id="application_config" data-userinfo='{"country_code":"${state.country}"}'></div>
-    <div id="appHubAppName" class="apphub_AppName"><h1>Demo Game</h1></div><section><div class="rightcol"><div class="game_meta_data"></div></div></section>
-    <div class="game_area_purchase"><meta itemprop="priceCurrency" content="${state.storeCurrency}"><div class="game_purchase_price">$19.99</div></div>`,
+  const g = demo.game(appid), v = demo.priceOf(g, state.country);
+  return shell(`${g.name} on Steam`, `<div id="application_config" data-userinfo='{"country_code":"${state.country}"}'></div>
+    <div id="appHubAppName" class="apphub_AppName">${g.name}</div><section><div class="rightcol"><div class="game_meta_data"></div></div></section>
+    <div class="game_area_purchase"><meta itemprop="priceCurrency" content="${v.currency}"><div class="game_purchase_price">${demo.text(v.now, v.currency)}</div></div>`,
   `var g_steamID=${jsonIn(state.viewer)};`);
+}
+
+function wishlist(state) {
+  return shell('Wishlist', `<script id="valve-ssr-data" type="application/json">{"country_code":"${state.country}"}</script><section><div id="StoreTemplate"><p>Steam's own wishlist</p></div></section>`);
+}
+function library() {
+  return shell('Games', `<section id="lib">${demo.GAMES.slice(0, 2).map((g) => `<a href="https://store.steampowered.com/app/${g.id}/">${g.name}</a>`).join('<br>')}</section>`);
 }
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -68,6 +77,7 @@ async function handle({ entry: e, state, json, send, html }) {
   const p = e.path, q = e.query;
   if (e.host === 'steamcommunity.com') {
     if (/\/inventory\/?$/.test(p)) return html(inventory(state));
+    if (/\/games\/?$/.test(p)) return html(library());
     if (p.startsWith('/tradeoffer/')) return html(trade(state));
     if (p === '/market/' || p === '/market') return html(marketHome(state));
     if (p === '/market/priceoverview/') {
@@ -96,9 +106,12 @@ async function handle({ entry: e, state, json, send, html }) {
     if (p.startsWith('/market/listings/')) return html(shell('Item', '<div class="market_listing_largeimage"></div>'));
     return html(shell('Profile', '<div class="profile_header"></div>'));
   }
+  if (state.notJson && state.notJson.test(e.host + p)) return html('<html><body>Sign in</body></html>');
+  const a = demo.answer(e, state);
+  if (a) return json(a, a.__status);
   if (e.host === 'store.steampowered.com') {
     if (p === '/dynamicstore/userdata/') return json({ rgOwnedApps: [], rgOwnedPackages: [], rgWishlist: [10], rgIgnoredApps: {}, rgFollowedApps: [] });
-    if (p === '/api/appdetails/') { const id = q.get('appids'); return json({ [id]: { success: true, data: { price_overview: { currency: state.storeCurrency, final: 1999, initial: 1999, discount_percent: 0, final_formatted: '$19.99' } } } }); }
+    if (p.startsWith('/wishlist/')) return html(wishlist(state));
     if (p.startsWith('/app/')) return html(storeApp(state, p.split('/')[2]));
     return html(shell('Store', ''));
   }

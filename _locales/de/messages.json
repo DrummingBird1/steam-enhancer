@@ -1492,5 +1492,11 @@
   },
   "removeNoPrice": {
     "message": "Name oder Preis dieses Angebots ist nicht lesbar, daher wird es hier nicht entfernt. Nutze Steams eigenen Button."
+  },
+  "libPlayed": {
+    "message": "{0} Stunden gespielt · {1} nie gespielt"
+  },
+  "itadCredit": {
+    "message": "Preisverlauf und Tiefstpreise: IsThereAnyDeal"
   }
 }

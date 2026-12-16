@@ -128,6 +128,7 @@
 
     body.appendChild(SE.el('div', { class: 'se-row se-label' }, SE.t('priceHistoryLabel')));
     body.appendChild(SE.priceChart(points, { currency, note }));
+    if (!note) body.appendChild(SE.el('div', { class: 'se-row se-muted' }, SE.itadCredit(game.slug)));
     if (stats) {
       const day = (t) => new Date(t).toISOString().slice(0, 10);
       const text = stats.dropIsCurrent ? SE.t('priceStatsDropped', day(stats.lastDropAt), stats.lastDropDaysAgo)

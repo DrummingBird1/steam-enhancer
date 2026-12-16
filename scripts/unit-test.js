@@ -615,6 +615,13 @@ t('SE.el never writes HTML: no html prop, no string on* handlers, text stays tex
   assert.strictEqual(n.children[0].textContent, '<b>name</b>');
 });
 
+t('own library: ids, playtime and never played; no list is not an empty library', () => {
+  const L = (b) => { const r = SE.steamData.library(b); return r && plainObj({ ...r, appids: [...r.appids] }); };
+  assert.deepStrictEqual(L({ response: { games: [{ appid: 10, playtime_forever: 90 }, { appid: 20, playtime_forever: 0 }, { appid: 30 }] } }), { appids: ['10', '20', '30'], minutes: 90, unplayed: 2 });
+  assert.strictEqual(L({ response: {} }), null);
+  assert.strictEqual(L('<html>'), null);
+});
+
 console.log('SE.targets');
 t('old and new targets, and junk', () => {
   const r = (v) => plainObj(SE.targets.read(v));
