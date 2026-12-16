@@ -4,6 +4,8 @@ import '../lib/itad.js';
 import '../lib/alerts.js';
 import '../lib/market.js';
 import '../lib/steamdata.js';
+import '../lib/targets.js';
+import '../lib/migrate.js';
 import { createScheduler } from './scheduler.js';
 
 const SE = globalThis.SteamEnhancer;
@@ -52,9 +54,13 @@ async function cachePrune() {
   if (expired.length || overflow.length) await chrome.storage.local.remove([...expired, ...overflow]);
 }
 
+const LOCAL_SETTINGS_KEY = 'se_settings_local_v1';
 async function getSettings() {
-  return new Promise((res) => chrome.storage.sync.get([SETTINGS_KEY], (d) => res(d[SETTINGS_KEY] || {})));
+  const [sync, local] = await Promise.all([chrome.storage.sync.get([SETTINGS_KEY]), localGet([LOCAL_SETTINGS_KEY])]);
+  const { sync: synced, local: own } = SE.migrate.splitSettings(sync[SETTINGS_KEY], local[LOCAL_SETTINGS_KEY]);
+  return { ...synced, ...own };
 }
+const migrate = () => SE.migrate.run({ sync: chrome.storage.sync, local: chrome.storage.local }).catch((e) => console.warn('[SE] migration failed; it runs again next time', e));
 // Same rule as SE.effectiveCountry in currency.js: Options override, else the
 // country Steam last reported to a content script, else 'us'.
 async function getCountry(settings) {
@@ -249,7 +255,7 @@ function ensureAlarms() {
   chrome.alarms.create('se-pricealert-poll', { periodInMinutes: 60 });
   chrome.alarms.create('se-cache-prune', { periodInMinutes: 60 * 6 });
 }
-chrome.runtime.onStartup.addListener(ensureAlarms);
+chrome.runtime.onStartup.addListener(() => { ensureAlarms(); migrate(); });
 
 chrome.runtime.onInstalled.addListener(async (details) => {
   chrome.contextMenus.removeAll(() => {
@@ -270,6 +276,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
     });
   });
   ensureAlarms();
+  await migrate();
   // The pre-1.5.0 single-object cache is dead weight now.
   chrome.storage.local.remove([LEGACY_CACHE_KEY, 'se_cache_v1']);
 
@@ -475,7 +482,7 @@ async function handlePriceAlertPoll() {
   if (!settings.notifyStorePriceAlerts) return;
   try {
     const targets = (await localGet(['se_wishlist_targets'])).se_wishlist_targets || {};
-    const appids = Object.keys(targets).filter((a) => Number(targets[a]) > 0).slice(0, MAX_POLLED_APPS);
+    const appids = Object.keys(targets).filter((a) => SE.targets.read(targets[a])).slice(0, MAX_POLLED_APPS);
     if (!appids.length) return;
 
     const country = await getCountry(settings);
@@ -484,17 +491,22 @@ async function handlePriceAlertPoll() {
     const muted = (await localGet([MUTED_KEY]))[MUTED_KEY] || {};
     const NOTIFIED_KEY = 'se_price_alert_notified';
     const notifiedState = (await localGet([NOTIFIED_KEY]))[NOTIFIED_KEY] || {};
+    const adopt = {}; // targets from before 2.0.0 get the currency they are first compared in
     let sent = 0;
 
     for (const [appid, deal] of deals) {
       if (deal?.price == null || muted[appid]) continue;
-      const target = Number(targets[appid]);
-      if (deal.price <= target) {
+      const target = SE.targets.read(targets[appid]);
+      const state = SE.targets.check(target, deal.price, deal.currency);
+      // Another currency (the store country changed): paused, and the store page and wishlist say so.
+      if (state === 'otherCurrency' || state === 'unknown') continue;
+      if (!target.currency) adopt[appid] = { amount: target.amount, currency: deal.currency };
+      if (state === 'hit') {
         if (!notifiedState[appid]) {
           // Over this run's cap: leave it un-flagged so the next run reports it.
           if (sent >= 3) continue;
           notify(appNotificationId(appid), t('notifPriceAlert'),
-            withGameName(deal.title, t('notifPriceAlertMsg', money(deal.price, deal.currency), deal.shop || 'Steam', target)));
+            withGameName(deal.title, t('notifPriceAlertMsg', money(deal.price, deal.currency), deal.shop || 'Steam', money(target.amount, deal.currency))));
           sent++;
         }
         notifiedState[appid] = true;
@@ -503,6 +515,12 @@ async function handlePriceAlertPoll() {
       }
     }
     chrome.storage.local.set({ [NOTIFIED_KEY]: notifiedState });
+    if (Object.keys(adopt).length) {
+      // Read again: a target may have been changed while the prices were on their way.
+      const now = (await localGet([SE.targets.KEY]))[SE.targets.KEY] || {};
+      for (const [a, t2] of Object.entries(adopt)) { const c = SE.targets.read(now[a]); if (c && !c.currency && c.amount === t2.amount) now[a] = t2; }
+      await chrome.storage.local.set({ [SE.targets.KEY]: now });
+    }
   } catch (e) {
     console.warn('[SE] price-alert poll failed', e);
   }

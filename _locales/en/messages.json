@@ -3,7 +3,7 @@
     "message": "Steam Enhancer"
   },
   "extDesc": {
-    "message": "All-in-one Steam upgrade: price history, lowest prices, wishlist, market & inventory tools."
+    "message": "Clear Steam prices: price history, regional prices, wishlist table, market fees and trade offer changes."
   },
   "panelTitle": {
     "message": "Steam Enhancer"
@@ -428,9 +428,6 @@
   "hoursTotal": {
     "message": "hours total"
   },
-  "atCurrentPrices": {
-    "message": "at current prices"
-  },
   "mediaLabel": {
     "message": "Media:"
   },
@@ -479,17 +476,11 @@
   "gotIt": {
     "message": "Got it"
   },
-  "letsGo": {
-    "message": "Let's go"
-  },
   "welcomeTitle": {
     "message": "Welcome to Steam Enhancer"
   },
   "thanksForUpdating": {
     "message": "Thanks for updating!"
-  },
-  "changelogItadKey": {
-    "message": "Important: price features need a free IsThereAnyDeal API key. Get one at isthereanydeal.com/apps/my/ and paste it in Options → Prices & keys."
   },
   "netWord": {
     "message": "you get"
@@ -544,12 +535,6 @@
   },
   "libTotalHours": {
     "message": "Total: {0} hours"
-  },
-  "libPricing": {
-    "message": "Pricing {0}/{1} games (sampled)…"
-  },
-  "libValueResult": {
-    "message": "Sampled {0}/{1} · avg {2} · estimate ≈ {3} at CURRENT prices across {4} games (not what you paid — Steam doesn't expose purchase history)"
   },
   "libValueFailed": {
     "message": "Could not price any sampled games (all free-to-play or unavailable in {0}?)."
@@ -619,27 +604,6 @@
   },
   "discNoReplyBox": {
     "message": "No reply box found on this page."
-  },
-  "changelog150Selling": {
-    "message": "Selling from your inventory now uses your wallet currency and shows exactly what you receive after fees."
-  },
-  "changelog150Alerts": {
-    "message": "Wishlist-deal and price-alert notifications work again, and the historical low and price chart are back."
-  },
-  "changelog150Country": {
-    "message": "Prices now follow the country Steam shows you; you can override it in Options."
-  },
-  "changelogShortcuts": {
-    "message": "New keyboard shortcuts: Alt+Shift+S shows/hides the panel, Alt+Shift+W opens your wishlist. Change them at chrome://extensions/shortcuts."
-  },
-  "changelog150Wishlist": {
-    "message": "A new wishlist dashboard beside Steam's wishlist: sort and filter by price, discount and historical low, set price alerts per game, export to CSV."
-  },
-  "changelog150Market": {
-    "message": "Market: quick and instant sell from the inventory, a check of your listings (lowest or undercut, remove several at once) and a price-history chart."
-  },
-  "changelog150Options": {
-    "message": "A redesigned settings page with search and presets, and recent alerts in the toolbar popup, with optional quiet hours."
   },
   "obStep1Title": {
     "message": "Browse any game page"
@@ -1077,7 +1041,7 @@
     "message": "Switch to the \"{0}\" preset? This changes which features are on."
   },
   "optBackupHint": {
-    "message": "The backup file holds your settings, notes, alert prices, hidden games and the histories this extension keeps. Importing it on another browser restores all of them."
+    "message": "The backup file holds your settings, notes, alert prices, hidden games and the histories this extension keeps. API keys are left out unless you tick the box. Importing it on another browser restores all of it."
   },
   "optExport": {
     "message": "Export backup"
@@ -1456,5 +1420,59 @@
   },
   "holdKeep": {
     "message": "Keep holding…"
+  },
+  "changelog200Desk": {
+    "message": "The new sell desk shows what the buyer pays and exactly what you receive, with the quantity. It only calculates: quick, instant and mass selling were removed because an item without a price could be listed far too cheaply. Sell in Steam's own window."
+  },
+  "changelog200Trade": {
+    "message": "Trade offers: you are told when an item is added, removed or swapped for another copy, and an item without a price is no longer counted as zero."
+  },
+  "changelog200Keys": {
+    "message": "API keys are now kept only in this browser, not synced. On your other computers you may need to enter them again. Price targets now remember their currency."
+  },
+  "obStartNow": {
+    "message": "Start now"
+  },
+  "obAddKey": {
+    "message": "Add a free price key"
+  },
+  "lowestSeen": {
+    "message": "Lowest you've seen here since {0}: {1}"
+  },
+  "targetPaused": {
+    "message": "Paused: this target is in {0}, and the store now shows another currency. Enter it again to use it."
+  },
+  "libValueKnown": {
+    "message": "Known value {0} at current prices · {1} of {2} games priced"
+  },
+  "optIncludeKeys": {
+    "message": "Include my API keys in the file (anyone with the file can read them)"
+  },
+  "optExportedKeys": {
+    "message": "Exported with your API keys. Keep the file private."
+  },
+  "optCheckKey": {
+    "message": "Check key"
+  },
+  "optKeyChecking": {
+    "message": "Checking…"
+  },
+  "optKeyWorks": {
+    "message": "The key works."
+  },
+  "optKeyRejected": {
+    "message": "IsThereAnyDeal refused this key."
+  },
+  "optKeyNoAnswer": {
+    "message": "No clear answer from IsThereAnyDeal. Try again later."
+  },
+  "optKeyMissing": {
+    "message": "Paste a key first."
+  },
+  "popupNoAccess": {
+    "message": "The browser is not letting this extension work on Steam pages."
+  },
+  "popupGrant": {
+    "message": "Allow access to Steam"
   }
 }

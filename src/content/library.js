@@ -26,7 +26,7 @@
       SE.el('button', { class: 'se-btn', onclick: () => sort('name', 'asc') }, SE.t('sortAZ')),
       SE.el('button', { class: 'se-btn', onclick: filterUnplayed }, SE.t('showUnplayedOnly')),
       SE.el('button', { class: 'se-btn', onclick: clearFilters }, SE.t('resetWord')),
-      showValue ? SE.el('button', { class: 'se-btn', onclick: estimateLibraryValue }, SE.t('estimateLibraryValue')) : null,
+      showValue ? SE.el('button', { class: 'se-btn', id: 'se-library-value', onclick: () => estimateLibraryValue() }, SE.t('estimateLibraryValue')) : null,
       SE.el('span', { id: 'se-library-out', class: 'se-muted', role: 'status', 'aria-live': 'polite' }, '')
     );
     anchor.parentElement?.insertBefore(bar, anchor);
@@ -64,7 +64,7 @@
     const bar = SE.el('div', { id: 'se-library-toolbar', class: 'se-toolbar se-library-float', dir: 'auto', role: 'region', 'aria-label': SE.t('libraryWord') },
       SE.el('span', { class: 'se-label' }, `${SE.t('libraryWord')}: ${ids.length} ${SE.t('gamesWord')}`),
       SE.ctx?.settings.showLibraryValue
-        ? SE.el('button', { class: 'se-btn', onclick: () => estimateLibraryValue(reactGameIds()) }, SE.t('estimateLibraryValue'))
+        ? SE.el('button', { class: 'se-btn', id: 'se-library-value', onclick: () => estimateLibraryValue(reactGameIds()) }, SE.t('estimateLibraryValue'))
         : null,
       SE.el('span', { id: 'se-library-out', class: 'se-muted', role: 'status', 'aria-live': 'polite' }, '')
     );
@@ -81,30 +81,44 @@
     chrome.storage.local.set({ [SNAPSHOT_KEY]: all });
   }
 
-  // Sums each owned game's CURRENT storefront price (not what you actually
-  // paid — Steam doesn't expose purchase history to extensions) across a
-  // sample of the library, then extrapolates. Rate-limit-friendly: first 60
-  // games only, same "sample and extrapolate" pattern used elsewhere in the
-  // extension (inventory value estimate, etc.).
+  // Sums the CURRENT store price of each game, one at a time, and says how far it got. Not what you paid (Steam
+  // doesn't show that), and nothing is extrapolated. The button stops and continues.
+  let run = null; // { prices: Map<appid, number|null>, currency, on }
   async function estimateLibraryValue(appids) {
-    const out = SE.$('#se-library-out');
-    const games = Array.isArray(appids) ? appids.map((appid) => ({ appid })) : readGames();
-    const sample = games.slice(0, 60);
-    out.textContent = SE.t('libPricing', sample.length, games.length);
+    const out = SE.$('#se-library-out'), btn = SE.$('#se-library-value');
+    if (run?.on) { run.on = false; return; }
+    const ids = Array.isArray(appids) ? appids : readGames().map((g) => g.appid);
+    run = run || { prices: new Map(), currency: null };
+    const me = run;
+    me.on = true;
+    btn.textContent = SE.t('stopWord');
     const country = SE.ctx?.country || 'us';
-    let sum = 0, priced = 0, currency = null;
-    for (const g of sample) {
-      const r = await SE.api.appDetails(g.appid, country);
-      const po = r?.data?.[g.appid]?.data?.price_overview;
-      if (po?.final != null) { sum += po.final / 100; priced++; currency = currency || po.currency; }
+    let note = '';
+    for (const id of ids) {
+      if (!me.on) break;
+      if (me.prices.has(id)) continue;
+      const r = await SE.api.appDetails(id, country);
+      if (r?.rateLimited) { note = SE.t('steamBusy', new Date(r.retryAt || Date.now() + 60_000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })); break; }
+      if (!r?.ok) continue;
+      const po = r.data?.[id]?.data?.price_overview;
+      // One currency only: the store doesn't mix them, and a sum must not either.
+      if (po?.currency) me.currency = me.currency || po.currency;
+      me.prices.set(id, po && po.currency === me.currency && Number.isFinite(po.final) ? po.final / 100 : null);
+      report();
     }
-    const avg = priced ? sum / priced : 0;
-    const estimate = avg * games.length;
-    const money = (v) => (currency ? SE.formatMoney(v, currency) : v.toFixed(2));
-    out.textContent = priced
-      ? SE.t('libValueResult', priced, sample.length, money(avg), money(estimate), games.length)
-      : SE.t('libValueFailed', country.toUpperCase());
-    if (priced) SE.safe('lib:valueSnapshot', () => saveSnapshot({ value: estimate, valueSampledGames: priced }));
+    me.on = false;
+    const c = report();
+    btn.textContent = SE.t(me.prices.size < ids.length ? 'continueWord' : 'estimateLibraryValue');
+    if (note) out.append(' ', note);
+    if (c.priced) SE.safe('lib:valueSnapshot', () => saveSnapshot({ known: { ...c, currency: me.currency } }));
+
+    function report() {
+      const got = ids.map((id) => me.prices.get(id)).filter((v) => v != null);
+      const value = got.reduce((a, v) => a + v, 0);
+      out.textContent = got.length ? SE.t('libValueKnown', SE.formatMoney(value, me.currency), got.length, ids.length)
+        : me.prices.size ? SE.t('libValueFailed', country.toUpperCase()) : '';
+      return { value, priced: got.length, total: ids.length };
+    }
   }
 
   function readGames() {

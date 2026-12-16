@@ -67,12 +67,13 @@
   // The text of the report. Whatever is in here, the user reads before copying.
   function diagnostics({ version, userAgent, language, settings, defaults, misses, now }) {
     const ua = String(userAgent || '');
-    const chrome = (ua.match(/Chrome\/([\d.]+)/) || [])[1] || 'unknown';
+    const b = [['Edge', /Edg\/([\d.]+)/], ['Firefox', /Firefox\/([\d.]+)/], ['Chrome', /Chrome\/([\d.]+)/]].find(([, re]) => re.test(ua));
+    const browser = b ? `${b[0]} ${ua.match(b[1])[1]}` : 'Unknown browser';
     const os = (ua.match(/Windows|Macintosh|CrOS|Linux|Android/) || ['unknown'])[0];
     const changed = changedFromDefaults(settings, defaults);
     const lines = [
       `Steam Enhancer ${version}`,
-      `Chrome ${chrome} on ${os}`,
+      `${browser} on ${os}`,
       `UI language: ${language || 'unknown'}`,
       `IsThereAnyDeal key set: ${settings && settings.itadApiKey ? 'yes' : 'no'}`,
       `Steam Web API key set: ${settings && settings.steamWebApiKey ? 'yes' : 'no'}`,

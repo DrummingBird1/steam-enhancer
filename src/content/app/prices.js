@@ -12,7 +12,17 @@
     body.appendChild(row);
     const sum = await SE.priceSummary(appid, SE.ctx.country);
     row.innerHTML = '';
-    if (sum === 'needsItadKey') { row.appendChild(itadKeyNotice()); return; }
+    if (sum === 'needsItadKey') {
+      // Works without a key: the lowest price this browser has seen on its own visits. Not the historical low.
+      const cur = SE.detectSteamCurrency();
+      const series = cur ? (await SE.priceHistory.get(appid, cur))?.series || [] : [];
+      if (series.length) {
+        const low = series.reduce((a, b) => (b[1] < a[1] ? b : a));
+        row.appendChild(SE.el('div', null, SE.t('lowestSeen', new Date(series[0][0]).toISOString().slice(0, 10), SE.formatMoney(low[1], cur))));
+      }
+      row.appendChild(itadKeyNotice());
+      return;
+    }
     if (sum === 'unavailable') { row.appendChild(SE.el('span', { class: 'se-muted' }, SE.t('itadUnavailable'))); return; }
     if (!sum) { row.appendChild(SE.el('span', { class: 'se-muted' }, SE.t('noDealData'))); return; }
     // "Lowest current price" and "Historical low" are separate settings.
@@ -176,16 +186,23 @@
     const body = panelBody(); if (!body) return;
     const targets = await new Promise((r) => chrome.storage.local.get(['se_wishlist_targets'], (d) => r(d.se_wishlist_targets || {})));
     const input = SE.el('input', { type: 'number', step: '0.01', min: '0', class: 'se-input', style: { width: '90px' }, placeholder: 'e.g. 9.99' });
-    input.value = targets[appid] != null ? String(targets[appid]) : '';
+    const cur = SE.detectSteamCurrency() || SE.currency.forCountry(SE.ctx.country);
+    const note = SE.el('span', { class: 'se-desk-warn' });
+    const show = (t) => { note.textContent = t?.currency && t.currency !== cur ? ` ${SE.t('targetPaused', t.currency)}` : ''; };
+    const saved = SE.targets.read(targets[appid]);
+    input.value = saved ? String(saved.amount) : '';
+    show(saved);
     input.addEventListener('change', async () => {
       const v = parseFloat(input.value);
       const all = await new Promise((r) => chrome.storage.local.get(['se_wishlist_targets'], (d) => r(d.se_wishlist_targets || {})));
-      if (isFinite(v) && v > 0) all[appid] = v; else delete all[appid];
+      const next = SE.targets.make(v, cur);
+      if (next) all[appid] = next; else delete all[appid];
+      show(next);
       chrome.storage.local.set({ se_wishlist_targets: all });
     });
     body.appendChild(SE.el('div', { class: 'se-row' },
-      SE.el('span', { class: 'se-label' }, SE.t('alertMeAt')), input,
-      SE.el('span', { class: 'se-muted' }, ` (${SE.t('alertCheckedHourly')})`)
+      SE.el('span', { class: 'se-label' }, SE.t('alertMeAt')), input, ` ${cur}`,
+      SE.el('span', { class: 'se-muted' }, ` (${SE.t('alertCheckedHourly')})`), note
     ));
   }
 

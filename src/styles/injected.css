@@ -301,3 +301,4 @@
 .se-trade-changed { background: #4a3410; border: 1px solid #ffc76b; border-radius: 3px; padding: 8px 10px; margin-bottom: 8px; color: #fff; }
 .se-trade-changed ul { margin: 4px 0 8px; padding-inline-start: 20px; }
 @media (prefers-reduced-motion: reduce) { .se-hold-overlay.se-holding::before { transition: none; } }
+.se-btn-quiet { background: #2a3f5a; }

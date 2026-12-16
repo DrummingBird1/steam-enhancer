@@ -13,7 +13,7 @@ const toggles = (...keys) => keys.map((key) => ({ type: 'toggle', key }));
 const SECTIONS = [
   {
     id: 'prices', title: 'optSecPrices', items: [
-      { type: 'text', key: 'itadApiKey', label: 'optItadKey', hint: 'optItadKeyHint', highlight: true, placeholder: 'optItadKeyPlaceholder', secret: true },
+      { type: 'text', key: 'itadApiKey', label: 'optItadKey', hint: 'optItadKeyHint', highlight: true, placeholder: 'optItadKeyPlaceholder', secret: true, check: checkItadKey },
       { type: 'text', key: 'countryOverride', label: 'optCountry', hint: 'optCountryHint', maxlength: 2, placeholder: 'optAuto', lower: true },
       { type: 'text', key: 'displayCurrency', label: 'optDisplayCurrency', hint: 'optDisplayCurrencyHint', maxlength: 3, upper: true },
       { type: 'text', key: 'regionalCountries', label: 'optRegions', hint: 'optRegionsHint', maxlength: 80, placeholder: 'optAuto', lower: true },
@@ -74,6 +74,7 @@ const SECTIONS = [
   {
     id: 'backup', title: 'optSecBackup', items: [
       { type: 'html', hint: 'optBackupHint' },
+      { type: 'includeKeys' },
       { type: 'actions', buttons: [['optExport', exportAll], ['optImport', () => document.getElementById('import-file').click()],
         ['optClearCache', clearCache], ['optClearBlocklist', clearBlocklist], ['optReset', resetAll, 'danger']] }
     ]
@@ -157,6 +158,8 @@ function renderReport() {
 
 function renderRow(item) {
   if (item.type === 'report') return renderReport();
+  // Not a setting: read once, when exporting.
+  if (item.type === 'includeKeys') return el('div', { class: 'row-static' }, el('label', null, el('input', { type: 'checkbox', id: 'include-keys' }), ' ', t('optIncludeKeys')));
   if (item.type === 'html') return el('div', { class: 'row-static' }, hintNode(item.hint));
   if (item.type === 'actions') {
     return el('div', { class: 'actions' }, ...item.buttons.map(([label, fn, cls]) =>
@@ -202,6 +205,7 @@ function renderRow(item) {
     });
     field.push(show);
   }
+  if (item.check) field.push(el('button', { class: 'ghost', type: 'button', onclick: () => { clearTimeout(timer); item.check(read()); } }, t('optCheckKey')));
   const row = el('div', { class: `row field${item.highlight ? ' highlight' : ''}` },
     el('label', null, el('span', { class: 'field-label' }, label), el('span', { class: 'field-input' }, ...field)),
     item.hint ? hintNode(item.hint) : null);
@@ -280,19 +284,37 @@ async function clearBlocklist() {
 // Everything the user made: settings plus notes, alert prices, blocklist,
 // price/trade/inventory history, alert history. Not the network cache
 // ("c:" keys) or per-browser bookkeeping, which rebuild themselves.
-const NOT_BACKED_UP = /^(c:|se_show_|se_last_seen_version$|se_detected_country$|se_wallet_currency$|se_collections$|se_item_nameids$|se_bg_cache_v1$|se_cache_v1$|fx:)/;
+const NOT_BACKED_UP = /^(c:|se_show_|se_last_seen_version$|se_detected_country$|se_wallet_currency$|se_collections$|se_item_nameids$|se_schema$|se_before_2_0$|se_bg_cache_v1$|se_cache_v1$|fx:)/;
+
+const KEY_FIELDS = ['itadApiKey', 'steamWebApiKey'];
+const LOCAL_SETTINGS = 'se_settings_local_v1', SYNC_SETTINGS = 'se_settings_v1';
+
+// Saves the key and asks IsThereAnyDeal one question with it, so a typo shows up here and not as missing prices.
+async function checkItadKey(key) {
+  await save({ itadApiKey: key });
+  if (!key) { flash(t('optKeyMissing'), true); return; }
+  flash(t('optKeyChecking'));
+  const r = await chrome.runtime.sendMessage({ type: 'fetchJson', url: 'https://api.isthereanydeal.com/games/lookup/v1?appid=620', priority: 'click' });
+  if (r?.ok && r.data?.found) flash(t('optKeyWorks'));
+  else if (r?.status === 401 || r?.status === 403) flash(t('optKeyRejected'), true);
+  else flash(t('optKeyNoAnswer'), true);
+}
 
 async function exportAll() {
+  const withKeys = document.getElementById('include-keys').checked;
   const sync = await chrome.storage.sync.get(null);
   const local = Object.fromEntries(Object.entries(await chrome.storage.local.get(null))
     .filter(([k]) => !NOT_BACKED_UP.test(k)));
+  if (!withKeys) {
+    for (const box of [local[LOCAL_SETTINGS], sync[SYNC_SETTINGS]]) for (const k of KEY_FIELDS) if (box) delete box[k];
+  }
   const payload = { __steam_enhancer: 2, version: chrome.runtime.getManifest().version, exported: new Date().toISOString(), sync, local };
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
   a.download = `steam-enhancer-backup-${payload.exported.slice(0, 10)}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  flash(t('optExported'));
+  flash(t(withKeys ? 'optExportedKeys' : 'optExported'));
 }
 
 document.getElementById('import-file').addEventListener('change', async (e) => {
@@ -304,11 +326,17 @@ document.getElementById('import-file').addEventListener('change', async (e) => {
     if (!obj.__steam_enhancer) throw new Error(t('optNotABackup'));
     if (!window.confirm(t('optImportConfirm'))) return;
     // Works for 1.4.x exports too (same sync/local shape, fewer local keys).
-    if (obj.sync) await chrome.storage.sync.set(obj.sync);
-    if (obj.local) {
+    if (obj.sync && typeof obj.sync === 'object') await chrome.storage.sync.set(obj.sync);
+    if (obj.local && typeof obj.local === 'object') {
       const local = Object.fromEntries(Object.entries(obj.local).filter(([k]) => !NOT_BACKED_UP.test(k)));
+      // A backup made without keys must not erase the ones typed into this browser.
+      const mine = (await chrome.storage.local.get([LOCAL_SETTINGS]))[LOCAL_SETTINGS] || {};
+      const box = { ...(local[LOCAL_SETTINGS] || {}) };
+      for (const k of KEY_FIELDS) if (!box[k] && mine[k] && !obj.sync?.[SYNC_SETTINGS]?.[k]) box[k] = mine[k];
+      local[LOCAL_SETTINGS] = box;
       await chrome.storage.local.set(local);
     }
+    await window.SteamEnhancer.migrate.run({ sync: chrome.storage.sync, local: chrome.storage.local });
     await load();
     flash(t('optImported'));
   } catch (err) {

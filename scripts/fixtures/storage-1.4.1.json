@@ -1,0 +1,31 @@
+{
+  "sync": {
+    "se_settings_v1": {
+      "countryOverride": "de",
+      "itadApiKey": "itad-example",
+      "steamWebApiKey": "steam-example",
+      "enableQuickSell": false,
+      "notifyStorePriceAlerts": true,
+      "wishlistDealThreshold": 40,
+      "customCss": ".x{color:red}"
+    }
+  },
+  "local": {
+    "se_wishlist_targets": {
+      "620": 9.99,
+      "400": 5
+    },
+    "se_notes_v1": {
+      "620": "a note"
+    },
+    "se_blocklist_v1": [
+      "10"
+    ],
+    "se_price_history_v1": {
+      "620": {
+        "price": 9.99,
+        "ts": 1700000000000
+      }
+    }
+  }
+}

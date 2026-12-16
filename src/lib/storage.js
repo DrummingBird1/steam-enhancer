@@ -83,11 +83,11 @@
 
   const STORAGE_KEY = 'se_settings_v1';
 
-  // Settings too big for chrome.storage.sync's 8KB-per-item quota live in
-  // local storage instead (not synced between browsers). Everything else
+  // Settings too big for chrome.storage.sync's 8KB-per-item quota, and the
+  // API keys (since 2.0.0), live in local storage instead (not synced between browsers). Everything else
   // is one synced object under STORAGE_KEY.
   const LOCAL_KEY = 'se_settings_local_v1';
-  const LOCAL_KEYS = ['customCss'];
+  const LOCAL_KEYS = ['customCss', 'itadApiKey', 'steamWebApiKey'];
   const split = (obj) => {
     const synced = { ...obj }, local = {};
     for (const k of LOCAL_KEYS) if (k in synced) { local[k] = synced[k]; delete synced[k]; }
@@ -103,9 +103,10 @@
 
   SE.storage = {
     async getAll() {
-      // 1.4.x kept customCss in sync; a value still there counts until the next save moves it.
+      // Older versions kept these in sync; a value still there counts until migrate.js moves it.
       const [synced, local] = await Promise.all([syncGet(), localGet()]);
-      return { ...DEFAULTS, ...synced, ...local };
+      const kept = Object.fromEntries(Object.entries(local).filter(([k, v]) => v || !synced[k]));
+      return { ...DEFAULTS, ...synced, ...kept };
     },
     async get(key) {
       const all = await SE.storage.getAll();

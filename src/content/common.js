@@ -156,14 +156,9 @@
         SE.el('div', { class: 'se-modal-body' },
           SE.el('p', null, SE.t('thanksForUpdating')),
           SE.el('ul', null,
-            SE.el('li', { style: { fontWeight: 'bold' } }, SE.t('changelogItadKey')),
-            SE.el('li', null, SE.t('changelog150Wishlist')),
-            SE.el('li', null, SE.t('changelog150Market')),
-            SE.el('li', null, SE.t('changelog150Selling')),
-            SE.el('li', null, SE.t('changelog150Alerts')),
-            SE.el('li', null, SE.t('changelog150Options')),
-            SE.el('li', null, SE.t('changelog150Country')),
-            SE.el('li', null, SE.t('changelogShortcuts'))
+            SE.el('li', null, SE.t('changelog200Desk')),
+            SE.el('li', null, SE.t('changelog200Trade')),
+            SE.el('li', null, SE.t('changelog200Keys'))
           )
         ),
         SE.el('div', { class: 'se-modal-foot' },
@@ -201,11 +196,13 @@
           )
         ),
         SE.el('div', { class: 'se-modal-foot' },
-          SE.el('button', { class: 'se-btn', onclick: () => closeModal(modal) }, SE.t('letsGo'))
+          // Two ways in: most tools work at once, full price history needs a free key.
+          SE.el('button', { class: 'se-btn se-btn-quiet', onclick: () => { closeModal(modal); SE.bg({ type: 'openOptions' }); } }, SE.t('obAddKey')), ' ',
+          SE.el('button', { class: 'se-btn se-ob-start', onclick: () => closeModal(modal) }, SE.t('obStartNow'))
         )
       )
     );
-    openModal(modal, modal.querySelector('.se-modal-foot .se-btn'));
+    openModal(modal, modal.querySelector('.se-ob-start'));
   }
 
   ready()

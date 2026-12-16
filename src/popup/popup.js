@@ -81,3 +81,9 @@ document.getElementById('version').textContent = 'v' + chrome.runtime.getManifes
 localize();
 load();
 renderAlerts();
+
+// Firefox (and Chrome's site-access menu) can switch off access to Steam; then nothing works and nothing says why.
+const STEAM = { origins: ['https://*.steampowered.com/*', 'https://*.steamcommunity.com/*'] };
+const showAccess = async () => { document.getElementById('access').hidden = await chrome.permissions.contains(STEAM); };
+document.getElementById('grant').addEventListener('click', () => chrome.permissions.request(STEAM).then(showAccess, showAccess));
+showAccess();

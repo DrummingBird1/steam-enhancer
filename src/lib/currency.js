@@ -2,17 +2,21 @@
   'use strict';
   const SE = global.SteamEnhancer || (global.SteamEnhancer = {});
 
-  // Steam country → currency mapping (subset; falls back to USD).
+  // The currency Steam's store charges in, per country (falls back to USD).
+  // Checked against Steam's public price answers on 2026-12-16: it isn't the
+  // national currency everywhere (Turkey and Argentina pay in USD, Sweden and
+  // Czechia in EUR).
   const CC_TO_CUR = {
     us: 'USD', gb: 'GBP', uk: 'GBP', de: 'EUR', fr: 'EUR', it: 'EUR', es: 'EUR', nl: 'EUR',
     fi: 'EUR', be: 'EUR', at: 'EUR', ie: 'EUR', pt: 'EUR', gr: 'EUR', ee: 'EUR', sk: 'EUR',
     lv: 'EUR', lt: 'EUR', lu: 'EUR', mt: 'EUR', cy: 'EUR', si: 'EUR',
-    pl: 'PLN', cz: 'CZK', hu: 'HUF', ro: 'RON', bg: 'BGN', se: 'SEK', no: 'NOK', dk: 'DKK',
-    ch: 'CHF', ru: 'RUB', ua: 'UAH', tr: 'TRY', il: 'ILS', sa: 'SAR', ae: 'AED', qa: 'QAR',
+    hr: 'EUR', rs: 'EUR', al: 'EUR', ba: 'EUR', mk: 'EUR', me: 'EUR', mc: 'EUR',
+    pl: 'PLN', cz: 'EUR', hu: 'EUR', ro: 'EUR', bg: 'EUR', se: 'EUR', no: 'NOK', dk: 'EUR', li: 'CHF',
+    ch: 'CHF', ru: 'RUB', ua: 'UAH', tr: 'USD', kz: 'KZT', il: 'ILS', sa: 'SAR', ae: 'AED', qa: 'QAR',
     kw: 'KWD', jp: 'JPY', kr: 'KRW', cn: 'CNY', hk: 'HKD', tw: 'TWD', sg: 'SGD', th: 'THB',
-    vn: 'VND', id: 'IDR', my: 'MYR', ph: 'PHP', in: 'INR', pk: 'PKR', au: 'AUD', nz: 'NZD',
-    ca: 'CAD', mx: 'MXN', br: 'BRL', ar: 'ARS', cl: 'CLP', co: 'COP', pe: 'PEN', uy: 'UYU',
-    za: 'ZAR', eg: 'EGP', ma: 'MAD', ng: 'NGN', ke: 'KES'
+    vn: 'VND', id: 'IDR', my: 'MYR', ph: 'PHP', in: 'INR', pk: 'USD', au: 'AUD', nz: 'NZD',
+    ca: 'CAD', mx: 'MXN', br: 'BRL', ar: 'USD', cr: 'CRC', cl: 'CLP', co: 'COP', pe: 'PEN', uy: 'UYU',
+    za: 'ZAR', eg: 'USD', ma: 'USD', ng: 'USD', ke: 'USD'
   };
 
   // Steam's own numeric currency ids (ECurrencyCode), as used by the market
@@ -88,11 +92,6 @@
   SE.effectiveCountry = (settings, detected) =>
     String(settings?.countryOverride || '').trim().toLowerCase() || detected || 'us';
 
-  // The user's Steam wallet currency, which is what the market charges and
-  // pays out in. Read from the page's g_rgWalletInfo when present (community
-  // pages, logged in) and remembered, so pages without it still know.
-  // `known: false` means we fell back to a guess — callers that move money
-  // (selling) must refuse in that case rather than list at a wrong price.
   // The wallet on this very page, with its price rules, for the sell desk. null when the page doesn't say: unlike
   // SE.walletCurrency() below it never uses a currency remembered from another page or account.
   SE.liveWallet = async () => {
@@ -103,6 +102,10 @@
     return STEAM_CURRENCY[id] && rules ? { id, iso: STEAM_CURRENCY[id], rules } : null;
   };
 
+  // The user's Steam wallet currency, for showing prices. Read from the page's
+  // g_rgWalletInfo when present (community pages, logged in) and remembered, so
+  // pages without it still know. `known: false` means it is a guess;
+  // `remembered: true` that it came from an earlier page.
   const WALLET_KEY = 'se_wallet_currency';
   let walletPromise = null;
   SE.walletCurrency = () => {
@@ -118,7 +121,7 @@
         return { id, iso: STEAM_CURRENCY[id], known: true };
       }
       const stored = await new Promise((res) => chrome.storage.local.get([WALLET_KEY], (d) => res(d[WALLET_KEY] || null)));
-      if (stored && STEAM_CURRENCY[stored]) return { id: stored, iso: STEAM_CURRENCY[stored], known: true };
+      if (stored && STEAM_CURRENCY[stored]) return { id: stored, iso: STEAM_CURRENCY[stored], known: true, remembered: true };
       return { id: 1, iso: 'USD', known: false };
     })();
     return walletPromise;

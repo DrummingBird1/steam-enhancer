@@ -11,13 +11,7 @@ const path = require('path');
 // key: { en, he, ru, de, ptBR }
 const T = {
   extName: { en: 'Steam Enhancer', he: 'Steam Enhancer', ru: 'Steam Enhancer', de: 'Steam Enhancer', ptBR: 'Steam Enhancer' },
-  extDesc: {
-    en: 'All-in-one Steam upgrade: price history, lowest prices, wishlist, market & inventory tools.',
-    he: 'שדרוג כולל ל-Steam: היסטוריית מחירים, מחירים נמוכים, רשימת משאלות, market ומלאי.',
-    ru: 'Всё для Steam в одном месте: история цен, минимальные цены, список желаемого, рынок и инвентарь.',
-    de: 'Das Alles-in-einem-Upgrade für Steam: Preisverlauf, niedrigste Preise, Wunschliste, Markt- und Inventar-Tools.',
-    ptBR: 'O upgrade completo para a Steam: histórico de preços, preços mais baixos, lista de desejos, mercado e inventário.'
-  },
+  extDesc: { en: 'Clear Steam prices: price history, regional prices, wishlist table, market fees and trade offer changes.', he: 'מחירי Steam ברורים: היסטוריית מחירים, מחירים אזוריים, טבלת משאלות, עמלות שוק ושינויים בהצעות טרייד.', ru: 'Понятные цены Steam: история, регионы, список желаемого, комиссии рынка и изменения в обменах.', de: 'Klare Steam-Preise: Verlauf, Regionen, Wunschliste, Marktgebühren und Änderungen in Tauschangeboten.', ptBR: 'Preços claros na Steam: histórico, regiões, lista de desejos, taxas do mercado e mudanças nas trocas.' },
   panelTitle: { en: 'Steam Enhancer', he: 'Steam Enhancer', ru: 'Steam Enhancer', de: 'Steam Enhancer', ptBR: 'Steam Enhancer' },
   lowestNow: { en: 'Lowest now:', he: 'הנמוך ביותר כעת:', ru: 'Сейчас дешевле всего:', de: 'Aktuell günstigster Preis:', ptBR: 'Preço mais baixo agora:' },
   historicalLow: { en: 'Historical low:', he: 'שפל היסטורי:', ru: 'Исторический минимум:', de: 'Historischer Tiefstpreis:', ptBR: 'Menor preço histórico:' },
@@ -171,7 +165,6 @@ const T = {
   libraryLastSeen: { en: 'Library (last seen):', he: 'ספרייה (נראתה לאחרונה):', ru: 'Библиотека (последний раз видели):', de: 'Bibliothek (zuletzt gesehen):', ptBR: 'Biblioteca (visto por último):' },
   gamesWord: { en: 'games', he: 'משחקים', ru: 'игр', de: 'Spiele', ptBR: 'jogos' },
   hoursTotal: { en: 'hours total', he: 'שעות בסך הכל', ru: 'часов всего', de: 'Stunden insgesamt', ptBR: 'horas no total' },
-  atCurrentPrices: { en: 'at current prices', he: 'לפי מחירים נוכחיים', ru: 'по текущим ценам', de: 'zu aktuellen Preisen', ptBR: 'pelos preços atuais' },
   mediaLabel: { en: 'Media:', he: 'מדיה:', ru: 'Медиа:', de: 'Medien:', ptBR: 'Mídia:' },
   badgesLabel: { en: 'Badges:', he: 'Badges:', ru: 'Значки:', de: 'Abzeichen:', ptBR: 'Emblemas:' },
   badgesWord: { en: 'badges', he: 'badges', ru: 'значков', de: 'Abzeichen', ptBR: 'emblemas' },
@@ -190,16 +183,8 @@ const T = {
   // Common.js
   fabTitle: { en: 'Steam Enhancer settings', he: 'הגדרות Steam Enhancer', ru: 'Настройки Steam Enhancer', de: 'Steam Enhancer-Einstellungen', ptBR: 'Configurações do Steam Enhancer' },
   gotIt: { en: 'Got it', he: 'הבנתי', ru: 'Понятно', de: 'Verstanden', ptBR: 'Entendi' },
-  letsGo: { en: "Let's go", he: 'בואו נתחיל', ru: 'Начнём', de: "Los geht's", ptBR: 'Vamos lá' },
   welcomeTitle: { en: 'Welcome to Steam Enhancer', he: 'ברוכים הבאים ל-Steam Enhancer', ru: 'Добро пожаловать в Steam Enhancer', de: 'Willkommen bei Steam Enhancer', ptBR: 'Bem-vindo ao Steam Enhancer' },
   thanksForUpdating: { en: 'Thanks for updating!', he: 'תודה על העדכון!', ru: 'Спасибо за обновление!', de: 'Danke fürs Aktualisieren!', ptBR: 'Obrigado por atualizar!' },
-  changelogItadKey: {
-    en: 'Important: price features need a free IsThereAnyDeal API key. Get one at isthereanydeal.com/apps/my/ and paste it in Options → Prices & keys.',
-    he: 'חשוב: פיצ׳רי המחיר דורשים מפתח API חינמי של IsThereAnyDeal. קבלו אחד ב-isthereanydeal.com/apps/my/ והדביקו באפשרויות ← מחירים ומפתחות.',
-    ru: 'Важно: для функций цен нужен бесплатный API-ключ IsThereAnyDeal. Получите его на isthereanydeal.com/apps/my/ и вставьте в Настройки → Цены и ключи.',
-    de: 'Wichtig: Die Preisfunktionen brauchen einen kostenlosen IsThereAnyDeal-API-Schlüssel. Hol dir einen unter isthereanydeal.com/apps/my/ und füge ihn unter Optionen → Preise & Schlüssel ein.',
-    ptBR: 'Importante: os recursos de preço precisam de uma chave de API gratuita do IsThereAnyDeal. Obtenha uma em isthereanydeal.com/apps/my/ e cole em Opções → Preços e chaves.'
-  },
 
   // v1.5.0
   netWord: { en: 'you get', he: 'תקבל', ru: 'вы получите', de: 'du erhältst', ptBR: 'você recebe' },
@@ -306,20 +291,6 @@ const T = {
     ru: 'Всего: {0} ч',
     de: 'Gesamt: {0} Stunden',
     ptBR: 'Total: {0} horas'
-  },
-  libPricing: {
-    en: 'Pricing {0}/{1} games (sampled)…',
-    he: 'מתמחר {0}/{1} משחקים (מדגם)…',
-    ru: 'Оцениваем игр: {0}/{1} (выборка)…',
-    de: 'Bewerte {0}/{1} Spiele (Stichprobe)…',
-    ptBR: 'Precificando {0}/{1} jogos (amostra)…'
-  },
-  libValueResult: {
-    en: 'Sampled {0}/{1} · avg {2} · estimate ≈ {3} at CURRENT prices across {4} games (not what you paid — Steam doesn\'t expose purchase history)',
-    he: 'נדגמו {0}/{1} · ממוצע {2} · הערכה ≈ {3} לפי המחירים הנוכחיים עבור {4} משחקים (לא מה ששילמת — Steam לא חושף היסטוריית רכישות)',
-    ru: 'Оценено {0}/{1} · в среднем {2} · итого ≈ {3} по ТЕКУЩИМ ценам для {4} игр (не то, что вы заплатили — Steam не раскрывает историю покупок)',
-    de: '{0}/{1} bewertet · Ø {2} · Schätzung ≈ {3} zu AKTUELLEN Preisen für {4} Spiele (nicht, was du bezahlt hast — Steam gibt keine Kaufhistorie heraus)',
-    ptBR: '{0}/{1} avaliados · média {2} · estimativa ≈ {3} a preços ATUAIS para {4} jogos (não o que você pagou — a Steam não expõe o histórico de compras)'
   },
   libValueFailed: {
     en: 'Could not price any sampled games (all free-to-play or unavailable in {0}?).',
@@ -481,55 +452,6 @@ const T = {
     ru: 'На этой странице нет поля для ответа.',
     de: 'Auf dieser Seite wurde kein Antwortfeld gefunden.',
     ptBR: 'Nenhuma caixa de resposta encontrada nesta página.'
-  },
-  changelog150Selling: {
-    en: 'Selling from your inventory now uses your wallet currency and shows exactly what you receive after fees.',
-    he: 'מכירה מהמלאי משתמשת עכשיו במטבע הארנק שלך ומראה בדיוק כמה תקבל אחרי עמלות.',
-    ru: 'Продажа из инвентаря теперь идёт в валюте вашего кошелька и показывает точную сумму после комиссии.',
-    de: 'Verkäufe aus dem Inventar nutzen jetzt deine Geldbörsenwährung und zeigen genau, was du nach Gebühren erhältst.',
-    ptBR: 'Vender do inventário agora usa a moeda da sua carteira e mostra exatamente o que você recebe após as taxas.'
-  },
-  changelog150Alerts: {
-    en: 'Wishlist-deal and price-alert notifications work again, and the historical low and price chart are back.',
-    he: 'התראות על מבצעים ברשימת המשאלות ועל יעדי מחיר עובדות שוב, והשפל ההיסטורי וגרף המחירים חזרו.',
-    ru: 'Уведомления о скидках из списка желаемого и о целевых ценах снова работают, вернулись исторический минимум и график цен.',
-    de: 'Benachrichtigungen zu Wunschlisten-Angeboten und Preisalarmen funktionieren wieder, Tiefstpreis und Preisdiagramm sind zurück.',
-    ptBR: 'As notificações de ofertas da lista de desejos e de alertas de preço voltaram a funcionar, assim como o menor preço histórico e o gráfico de preços.'
-  },
-  changelog150Country: {
-    en: 'Prices now follow the country Steam shows you; you can override it in Options.',
-    he: 'המחירים עוקבים עכשיו אחרי המדינה ש-Steam מציג לך; אפשר לשנות אותה באפשרויות.',
-    ru: 'Цены теперь соответствуют стране, которую показывает Steam; её можно изменить в настройках.',
-    de: 'Preise richten sich jetzt nach dem Land, das Steam dir anzeigt; in den Optionen lässt es sich ändern.',
-    ptBR: 'Os preços agora seguem o país que a Steam mostra para você; dá para alterar nas Opções.'
-  },
-  changelogShortcuts: {
-    en: 'New keyboard shortcuts: Alt+Shift+S shows/hides the panel, Alt+Shift+W opens your wishlist. Change them at chrome://extensions/shortcuts.',
-    he: 'קיצורי מקלדת חדשים: Alt+Shift+S מציג/מסתיר את הפאנל, Alt+Shift+W פותח את רשימת המשאלות. אפשר לשנות אותם ב-chrome://extensions/shortcuts.',
-    ru: 'Новые сочетания клавиш: Alt+Shift+S — показать/скрыть панель, Alt+Shift+W — список желаемого. Изменить их можно на chrome://extensions/shortcuts.',
-    de: 'Neue Tastenkürzel: Alt+Umschalt+S blendet das Panel ein/aus, Alt+Umschalt+W öffnet die Wunschliste. Ändern unter chrome://extensions/shortcuts.',
-    ptBR: 'Novos atalhos: Alt+Shift+S mostra/oculta o painel, Alt+Shift+W abre a lista de desejos. Altere-os em chrome://extensions/shortcuts.'
-  },
-  changelog150Wishlist: {
-    en: 'A new wishlist dashboard beside Steam\'s wishlist: sort and filter by price, discount and historical low, set price alerts per game, export to CSV.',
-    he: 'לוח רשימת משאלות חדש ליד הרשימה של Steam: מיון וסינון לפי מחיר, הנחה ושפל היסטורי, התראת מחיר לכל משחק, וייצוא ל-CSV.',
-    ru: 'Новая панель списка желаемого рядом со списком Steam: сортировка и фильтры по цене, скидке и историческому минимуму, ценовые уведомления, экспорт в CSV.',
-    de: 'Neues Wunschlisten-Dashboard neben Steams Wunschliste: Sortieren und Filtern nach Preis, Rabatt und Tiefstpreis, Preisalarme pro Spiel, CSV-Export.',
-    ptBR: 'Novo painel da lista de desejos ao lado da lista do Steam: ordene e filtre por preço, desconto e menor preço histórico, alertas de preço por jogo, exportação CSV.'
-  },
-  changelog150Market: {
-    en: 'Market: quick and instant sell from the inventory, a check of your listings (lowest or undercut, remove several at once) and a price-history chart.',
-    he: 'Market: מכירה מהירה ומיידית מהמלאי, בדיקה של ההצעות שלך (הזולה ביותר או שעקפו אותך, הסרה של כמה בבת אחת) וגרף היסטוריית מחירים.',
-    ru: 'Торговая площадка: быстрая и мгновенная продажа из инвентаря, проверка ваших лотов (самый дешёвый или перебит, снятие нескольких сразу) и график истории цен.',
-    de: 'Markt: Schnell- und Sofortverkauf aus dem Inventar, Prüfung deiner Angebote (günstigstes oder unterboten, mehrere auf einmal entfernen) und ein Preisverlauf.',
-    ptBR: 'Mercado: venda rápida e instantânea do inventário, verificação dos seus anúncios (mais barato ou superado, remover vários de uma vez) e gráfico de histórico de preços.'
-  },
-  changelog150Options: {
-    en: 'A redesigned settings page with search and presets, and recent alerts in the toolbar popup, with optional quiet hours.',
-    he: 'דף הגדרות מעוצב מחדש עם חיפוש ופריסטים, והתראות אחרונות בחלון של אייקון התוסף, עם שעות שקטות לבחירה.',
-    ru: 'Обновлённая страница настроек с поиском и пресетами, последние уведомления во всплывающем окне значка и тихие часы по желанию.',
-    de: 'Neu gestaltete Einstellungen mit Suche und Voreinstellungen, dazu die letzten Alarme im Toolbar-Popup und optionale Ruhezeiten.',
-    ptBR: 'Página de configurações redesenhada, com busca e predefinições, e alertas recentes no pop-up da barra, com horário silencioso opcional.'
   },
   obStep1Title: {
     en: 'Browse any game page',
@@ -738,7 +660,7 @@ const T = {
   presetTrader: { en: 'Trader', he: 'סוחר', ru: 'Трейдер', de: 'Händler', ptBR: 'Negociante' },
   presetEverything: { en: 'Everything', he: 'הכול', ru: 'Всё', de: 'Alles', ptBR: 'Tudo' },
   optPresetConfirm: { en: 'Switch to the "{0}" preset? This changes which features are on.', he: 'לעבור לפרופיל "{0}"? זה משנה אילו פיצ\'רים פעילים.', ru: 'Переключиться на набор «{0}»? Это изменит, какие функции включены.', de: 'Zur Voreinstellung „{0}“ wechseln? Das ändert, welche Funktionen aktiv sind.', ptBR: 'Mudar para a predefinição "{0}"? Isso altera quais recursos ficam ativos.' },
-  optBackupHint: { en: 'The backup file holds your settings, notes, alert prices, hidden games and the histories this extension keeps. Importing it on another browser restores all of them.', he: 'קובץ הגיבוי כולל את ההגדרות, ההערות, מחירי ההתראות, המשחקים המוסתרים וההיסטוריות שהתוסף שומר. ייבוא שלו בדפדפן אחר משחזר את כולם.', ru: 'Резервная копия содержит настройки, заметки, целевые цены, скрытые игры и истории, которые ведёт расширение. Импорт в другом браузере восстановит всё это.', de: 'Die Sicherung enthält Einstellungen, Notizen, Alarmpreise, ausgeblendete Spiele und die Verläufe der Erweiterung. Der Import in einem anderen Browser stellt alles wieder her.', ptBR: 'O backup inclui configurações, notas, preços de alerta, jogos ocultos e os históricos que a extensão guarda. Importá-lo em outro navegador restaura tudo.' },
+  optBackupHint: { en: 'The backup file holds your settings, notes, alert prices, hidden games and the histories this extension keeps. API keys are left out unless you tick the box. Importing it on another browser restores all of it.', he: 'קובץ הגיבוי כולל את ההגדרות, ההערות, מחירי ההתראות, המשחקים המוסתרים וההיסטוריות שהתוסף שומר. מפתחות API לא נכללים אלא אם מסמנים את התיבה. ייבוא שלו בדפדפן אחר משחזר הכול.', ru: 'Файл содержит настройки, заметки, целевые цены, скрытые игры и истории. API-ключи не включаются, если не отметить пункт. Импорт в другом браузере всё восстановит.', de: 'Die Datei enthält Einstellungen, Notizen, Alarmpreise, ausgeblendete Spiele und die gespeicherten Verläufe. API-Schlüssel nur, wenn du das Kästchen ankreuzt. Ein Import in einem anderen Browser stellt alles wieder her.', ptBR: 'O arquivo guarda configurações, notas, preços de alerta, jogos ocultos e os históricos. As chaves de API ficam de fora, a menos que você marque a caixa. Importar em outro navegador restaura tudo.' },
   optExport: { en: 'Export backup', he: 'ייצוא גיבוי', ru: 'Экспорт копии', de: 'Sicherung exportieren', ptBR: 'Exportar backup' },
   optImport: { en: 'Import backup', he: 'ייבוא גיבוי', ru: 'Импорт копии', de: 'Sicherung importieren', ptBR: 'Importar backup' },
   optClearCache: { en: 'Clear cache', he: 'ניקוי מטמון', ru: 'Очистить кэш', de: 'Cache leeren', ptBR: 'Limpar cache' },
@@ -868,7 +790,25 @@ const T = {
   tradeFlagGiveOnly: { en: 'You give items and get nothing back.', he: 'אתם נותנים פריטים ולא מקבלים דבר.', ru: 'Вы отдаёте предметы и ничего не получаете.', de: 'Du gibst Gegenstände und bekommst nichts.', ptBR: 'Você dá itens e não recebe nada.' },
   tradeFlagSameName: { en: 'Both sides have an item with the same name. They are different copies; compare them.', he: 'בשני הצדדים יש פריט באותו שם. אלה עותקים שונים; כדאי להשוות.', ru: 'С обеих сторон есть предмет с одинаковым названием. Это разные экземпляры, сравните их.', de: 'Auf beiden Seiten liegt ein Gegenstand mit gleichem Namen. Es sind verschiedene Exemplare; vergleiche sie.', ptBR: 'Os dois lados têm um item com o mesmo nome. São cópias diferentes; compare.' },
   tradeFlagOneForMany: { en: 'You give one valuable item for many cheap ones.', he: 'אתם נותנים פריט יקר תמורת הרבה פריטים זולים.', ru: 'Вы отдаёте ценный предмет за много дешёвых.', de: 'Du gibst einen wertvollen Gegenstand für viele billige.', ptBR: 'Você dá um item valioso por muitos baratos.' },
-  holdKeep: { en: 'Keep holding…', he: 'להמשיך להחזיק…', ru: 'Удерживайте…', de: 'Weiter halten…', ptBR: 'Continue segurando…' }
+  holdKeep: { en: 'Keep holding…', he: 'להמשיך להחזיק…', ru: 'Удерживайте…', de: 'Weiter halten…', ptBR: 'Continue segurando…' },
+  changelog200Desk: { en: 'The new sell desk shows what the buyer pays and exactly what you receive, with the quantity. It only calculates: quick, instant and mass selling were removed because an item without a price could be listed far too cheaply. Sell in Steam\'s own window.', he: 'שולחן המכירה החדש מראה כמה הקונה משלם ובדיוק כמה תקבלו, כולל הכמות. הוא רק מחשב: המכירה המהירה, המיידית והמרובה הוסרו, כי פריט בלי מחיר היה עלול להימכר בזול מדי. מוכרים בחלון של Steam.', ru: 'Новый стол продаж показывает, сколько платит покупатель и сколько получите вы, с учётом количества. Он только считает: быстрая, мгновенная и массовая продажа убраны, так как предмет без цены мог быть выставлен слишком дёшево. Продавайте в окне Steam.', de: 'Der neue Verkaufstisch zeigt, was der Käufer zahlt und was du genau erhältst, samt Anzahl. Er rechnet nur: Schnell-, Sofort- und Massenverkauf sind entfernt, weil ein Gegenstand ohne Preis viel zu billig angeboten werden konnte. Verkaufe in Steams eigenem Fenster.', ptBR: 'A nova mesa de venda mostra quanto o comprador paga e exatamente quanto você recebe, com a quantidade. Ela só calcula: a venda rápida, instantânea e em massa foi removida, porque um item sem preço podia ser anunciado barato demais. Venda na janela da Steam.' },
+  changelog200Trade: { en: 'Trade offers: you are told when an item is added, removed or swapped for another copy, and an item without a price is no longer counted as zero.', he: 'הצעות טרייד: תקבלו הודעה כשפריט נוסף, הוסר או הוחלף בעותק אחר, ופריט בלי מחיר כבר לא נספר כאפס.', ru: 'Обмены: вы увидите, если предмет добавлен, убран или заменён другим экземпляром, а предмет без цены больше не считается нулём.', de: 'Tauschangebote: Du siehst, wenn etwas hinzugefügt, entfernt oder durch ein anderes Exemplar ersetzt wird; ohne Preis zählt nicht mehr als null.', ptBR: 'Trocas: você é avisado quando um item é adicionado, removido ou trocado por outra cópia, e um item sem preço não conta mais como zero.' },
+  changelog200Keys: { en: 'API keys are now kept only in this browser, not synced. On your other computers you may need to enter them again. Price targets now remember their currency.', he: 'מפתחות API נשמרים עכשיו רק בדפדפן הזה ולא מסתנכרנים. ייתכן שתצטרכו להזין אותם שוב במחשבים אחרים. מחירי היעד זוכרים עכשיו את המטבע.', ru: 'API-ключи теперь хранятся только в этом браузере и не синхронизируются. На других компьютерах их может понадобиться ввести снова. Целевые цены запоминают валюту.', de: 'API-Schlüssel bleiben jetzt nur in diesem Browser und werden nicht synchronisiert. Auf anderen Computern musst du sie evtl. neu eingeben. Alarmpreise merken sich ihre Währung.', ptBR: 'As chaves de API agora ficam só neste navegador, sem sincronizar. Em outros computadores talvez seja preciso digitá-las de novo. Os preços-alvo agora guardam a moeda.' },
+  obStartNow: { en: 'Start now', he: 'להתחיל עכשיו', ru: 'Начать', de: 'Jetzt loslegen', ptBR: 'Começar agora' },
+  obAddKey: { en: 'Add a free price key', he: 'הוספת מפתח מחירים חינמי', ru: 'Добавить бесплатный ключ цен', de: 'Kostenlosen Preis-Schlüssel hinzufügen', ptBR: 'Adicionar chave gratuita de preços' },
+  lowestSeen: { en: 'Lowest you\'ve seen here since {0}: {1}', he: 'הנמוך ביותר שראיתם כאן מאז {0}: {1}', ru: 'Минимум, который вы видели здесь с {0}: {1}', de: 'Niedrigster hier gesehener Preis seit {0}: {1}', ptBR: 'Menor preço que você viu aqui desde {0}: {1}' },
+  targetPaused: { en: 'Paused: this target is in {0}, and the store now shows another currency. Enter it again to use it.', he: 'מושהה: היעד הזה ב-{0}, והחנות מציגה עכשיו מטבע אחר. הזינו אותו שוב כדי להשתמש בו.', ru: 'Приостановлено: цель в {0}, а магазин показывает другую валюту. Введите её заново.', de: 'Pausiert: Dieses Ziel ist in {0}, der Shop zeigt jetzt eine andere Währung. Gib es neu ein.', ptBR: 'Pausado: este alvo está em {0} e a loja agora mostra outra moeda. Digite de novo para usar.' },
+  libValueKnown: { en: 'Known value {0} at current prices · {1} of {2} games priced', he: 'שווי ידוע {0} במחירים הנוכחיים · תומחרו {1} מתוך {2} משחקים', ru: 'Известная стоимость {0} по текущим ценам · с ценой {1} из {2} игр', de: 'Bekannter Wert {0} zu aktuellen Preisen · {1} von {2} Spielen mit Preis', ptBR: 'Valor conhecido {0} a preços atuais · {1} de {2} jogos com preço' },
+  optIncludeKeys: { en: 'Include my API keys in the file (anyone with the file can read them)', he: 'לכלול את מפתחות ה-API שלי בקובץ (כל מי שיש לו את הקובץ יכול לקרוא אותם)', ru: 'Включить мои API-ключи в файл (их сможет прочитать любой, у кого он есть)', de: 'Meine API-Schlüssel mit in die Datei (wer die Datei hat, kann sie lesen)', ptBR: 'Incluir minhas chaves de API no arquivo (quem tiver o arquivo pode lê-las)' },
+  optExportedKeys: { en: 'Exported with your API keys. Keep the file private.', he: 'יוצא עם מפתחות ה-API. שמרו על הקובץ פרטי.', ru: 'Экспортировано вместе с ключами. Храните файл в тайне.', de: 'Mit API-Schlüsseln exportiert. Halte die Datei privat.', ptBR: 'Exportado com suas chaves de API. Guarde o arquivo em segredo.' },
+  optCheckKey: { en: 'Check key', he: 'בדיקת המפתח', ru: 'Проверить ключ', de: 'Schlüssel prüfen', ptBR: 'Verificar chave' },
+  optKeyChecking: { en: 'Checking…', he: 'בודק…', ru: 'Проверка…', de: 'Wird geprüft…', ptBR: 'Verificando…' },
+  optKeyWorks: { en: 'The key works.', he: 'המפתח עובד.', ru: 'Ключ работает.', de: 'Der Schlüssel funktioniert.', ptBR: 'A chave funciona.' },
+  optKeyRejected: { en: 'IsThereAnyDeal refused this key.', he: 'IsThereAnyDeal דחה את המפתח הזה.', ru: 'IsThereAnyDeal отклонил ключ.', de: 'IsThereAnyDeal hat den Schlüssel abgelehnt.', ptBR: 'O IsThereAnyDeal recusou esta chave.' },
+  optKeyNoAnswer: { en: 'No clear answer from IsThereAnyDeal. Try again later.', he: 'לא התקבלה תשובה ברורה מ-IsThereAnyDeal. נסו שוב מאוחר יותר.', ru: 'Нет ясного ответа от IsThereAnyDeal. Попробуйте позже.', de: 'Keine klare Antwort von IsThereAnyDeal. Versuche es später.', ptBR: 'Sem resposta clara do IsThereAnyDeal. Tente mais tarde.' },
+  optKeyMissing: { en: 'Paste a key first.', he: 'הדביקו קודם מפתח.', ru: 'Сначала вставьте ключ.', de: 'Füge zuerst einen Schlüssel ein.', ptBR: 'Cole uma chave primeiro.' },
+  popupNoAccess: { en: 'The browser is not letting this extension work on Steam pages.', he: 'הדפדפן לא מאפשר לתוסף הזה לפעול בעמודי Steam.', ru: 'Браузер не разрешает расширению работать на страницах Steam.', de: 'Der Browser lässt diese Erweiterung auf Steam-Seiten nicht arbeiten.', ptBR: 'O navegador não está deixando a extensão funcionar nas páginas da Steam.' },
+  popupGrant: { en: 'Allow access to Steam', he: 'אישור גישה ל-Steam', ru: 'Разрешить доступ к Steam', de: 'Zugriff auf Steam erlauben', ptBR: 'Permitir acesso à Steam' }
 };
 
 function build(lang) {

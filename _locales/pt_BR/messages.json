@@ -3,7 +3,7 @@
     "message": "Steam Enhancer"
   },
   "extDesc": {
-    "message": "O upgrade completo para a Steam: histórico de preços, preços mais baixos, lista de desejos, mercado e inventário."
+    "message": "Preços claros na Steam: histórico, regiões, lista de desejos, taxas do mercado e mudanças nas trocas."
   },
   "panelTitle": {
     "message": "Steam Enhancer"
@@ -428,9 +428,6 @@
   "hoursTotal": {
     "message": "horas no total"
   },
-  "atCurrentPrices": {
-    "message": "pelos preços atuais"
-  },
   "mediaLabel": {
     "message": "Mídia:"
   },
@@ -479,17 +476,11 @@
   "gotIt": {
     "message": "Entendi"
   },
-  "letsGo": {
-    "message": "Vamos lá"
-  },
   "welcomeTitle": {
     "message": "Bem-vindo ao Steam Enhancer"
   },
   "thanksForUpdating": {
     "message": "Obrigado por atualizar!"
-  },
-  "changelogItadKey": {
-    "message": "Importante: os recursos de preço precisam de uma chave de API gratuita do IsThereAnyDeal. Obtenha uma em isthereanydeal.com/apps/my/ e cole em Opções → Preços e chaves."
   },
   "netWord": {
     "message": "você recebe"
@@ -544,12 +535,6 @@
   },
   "libTotalHours": {
     "message": "Total: {0} horas"
-  },
-  "libPricing": {
-    "message": "Precificando {0}/{1} jogos (amostra)…"
-  },
-  "libValueResult": {
-    "message": "{0}/{1} avaliados · média {2} · estimativa ≈ {3} a preços ATUAIS para {4} jogos (não o que você pagou — a Steam não expõe o histórico de compras)"
   },
   "libValueFailed": {
     "message": "Não foi possível precificar nenhum jogo da amostra (todos gratuitos ou indisponíveis em {0}?)."
@@ -619,27 +604,6 @@
   },
   "discNoReplyBox": {
     "message": "Nenhuma caixa de resposta encontrada nesta página."
-  },
-  "changelog150Selling": {
-    "message": "Vender do inventário agora usa a moeda da sua carteira e mostra exatamente o que você recebe após as taxas."
-  },
-  "changelog150Alerts": {
-    "message": "As notificações de ofertas da lista de desejos e de alertas de preço voltaram a funcionar, assim como o menor preço histórico e o gráfico de preços."
-  },
-  "changelog150Country": {
-    "message": "Os preços agora seguem o país que a Steam mostra para você; dá para alterar nas Opções."
-  },
-  "changelogShortcuts": {
-    "message": "Novos atalhos: Alt+Shift+S mostra/oculta o painel, Alt+Shift+W abre a lista de desejos. Altere-os em chrome://extensions/shortcuts."
-  },
-  "changelog150Wishlist": {
-    "message": "Novo painel da lista de desejos ao lado da lista do Steam: ordene e filtre por preço, desconto e menor preço histórico, alertas de preço por jogo, exportação CSV."
-  },
-  "changelog150Market": {
-    "message": "Mercado: venda rápida e instantânea do inventário, verificação dos seus anúncios (mais barato ou superado, remover vários de uma vez) e gráfico de histórico de preços."
-  },
-  "changelog150Options": {
-    "message": "Página de configurações redesenhada, com busca e predefinições, e alertas recentes no pop-up da barra, com horário silencioso opcional."
   },
   "obStep1Title": {
     "message": "Abra a página de um jogo"
@@ -1077,7 +1041,7 @@
     "message": "Mudar para a predefinição \"{0}\"? Isso altera quais recursos ficam ativos."
   },
   "optBackupHint": {
-    "message": "O backup inclui configurações, notas, preços de alerta, jogos ocultos e os históricos que a extensão guarda. Importá-lo em outro navegador restaura tudo."
+    "message": "O arquivo guarda configurações, notas, preços de alerta, jogos ocultos e os históricos. As chaves de API ficam de fora, a menos que você marque a caixa. Importar em outro navegador restaura tudo."
   },
   "optExport": {
     "message": "Exportar backup"
@@ -1456,5 +1420,59 @@
   },
   "holdKeep": {
     "message": "Continue segurando…"
+  },
+  "changelog200Desk": {
+    "message": "A nova mesa de venda mostra quanto o comprador paga e exatamente quanto você recebe, com a quantidade. Ela só calcula: a venda rápida, instantânea e em massa foi removida, porque um item sem preço podia ser anunciado barato demais. Venda na janela da Steam."
+  },
+  "changelog200Trade": {
+    "message": "Trocas: você é avisado quando um item é adicionado, removido ou trocado por outra cópia, e um item sem preço não conta mais como zero."
+  },
+  "changelog200Keys": {
+    "message": "As chaves de API agora ficam só neste navegador, sem sincronizar. Em outros computadores talvez seja preciso digitá-las de novo. Os preços-alvo agora guardam a moeda."
+  },
+  "obStartNow": {
+    "message": "Começar agora"
+  },
+  "obAddKey": {
+    "message": "Adicionar chave gratuita de preços"
+  },
+  "lowestSeen": {
+    "message": "Menor preço que você viu aqui desde {0}: {1}"
+  },
+  "targetPaused": {
+    "message": "Pausado: este alvo está em {0} e a loja agora mostra outra moeda. Digite de novo para usar."
+  },
+  "libValueKnown": {
+    "message": "Valor conhecido {0} a preços atuais · {1} de {2} jogos com preço"
+  },
+  "optIncludeKeys": {
+    "message": "Incluir minhas chaves de API no arquivo (quem tiver o arquivo pode lê-las)"
+  },
+  "optExportedKeys": {
+    "message": "Exportado com suas chaves de API. Guarde o arquivo em segredo."
+  },
+  "optCheckKey": {
+    "message": "Verificar chave"
+  },
+  "optKeyChecking": {
+    "message": "Verificando…"
+  },
+  "optKeyWorks": {
+    "message": "A chave funciona."
+  },
+  "optKeyRejected": {
+    "message": "O IsThereAnyDeal recusou esta chave."
+  },
+  "optKeyNoAnswer": {
+    "message": "Sem resposta clara do IsThereAnyDeal. Tente mais tarde."
+  },
+  "optKeyMissing": {
+    "message": "Cole uma chave primeiro."
+  },
+  "popupNoAccess": {
+    "message": "O navegador não está deixando a extensão funcionar nas páginas da Steam."
+  },
+  "popupGrant": {
+    "message": "Permitir acesso à Steam"
   }
 }

@@ -1,0 +1,50 @@
+{
+  "sync": {
+    "se_settings_v1": {
+      "countryOverride": "de",
+      "itadApiKey": "itad-example",
+      "steamWebApiKey": "steam-example",
+      "enableQuickSell": false,
+      "notifyStorePriceAlerts": true,
+      "wishlistDealThreshold": 40,
+      "alertNearLowPct": 10,
+      "quietHoursStart": "23:00"
+    }
+  },
+  "local": {
+    "se_wishlist_targets": {
+      "620": 9.99,
+      "400": 5
+    },
+    "se_notes_v1": {
+      "620": "a note"
+    },
+    "se_blocklist_v1": [
+      "10"
+    ],
+    "se_settings_local_v1": {
+      "customCss": ".x{color:red}"
+    },
+    "se_alert_muted": {
+      "10": true
+    },
+    "se_item_notes": {
+      "730:Demo": "n"
+    },
+    "se_inventory_value_history_v1": {
+      "a": [
+        {
+          "ts": 1760000000000,
+          "v": 12.5
+        }
+      ]
+    },
+    "se_library_snapshot_v1": {
+      "id/demo": {
+        "gameCount": 3,
+        "value": 50,
+        "ts": 1760000000000
+      }
+    }
+  }
+}

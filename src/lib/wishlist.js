@@ -65,15 +65,18 @@
     },
 
     // One row per wishlisted app. `itad` is the Map from SE.priceSummaryBatch
-    // (may be empty), `targets` the appid → price map of price alerts.
-    buildRows(items, store, itad, targets) {
+    // (may be empty), `targets` the appid → price target map. `currency` is the store's: a
+    // low in another currency is left out rather than compared.
+    buildRows(items, store, itad, targets, currency) {
       return (items || []).map((it) => {
         const s = store?.get(it.appid) || {};
         const sum = itad?.get?.(it.appid) || null;
         const price = s.priceCents != null ? s.priceCents / 100 : null;
-        const low = sum?.historicalLow?.price ?? null;
+        const h = sum?.historicalLow;
+        const low = h && (!h.currency || !currency || h.currency === currency) ? h.price ?? null : null;
         const vsLow = price != null && low != null && low > 0 ? Math.round(((price - low) / low) * 100) : null;
-        const target = targets?.[it.appid] != null ? Number(targets[it.appid]) : null;
+        const target = SE.targets.read(targets?.[it.appid]);
+        const reached = SE.targets.check(target, price, currency);
         return {
           appid: it.appid,
           name: s.name || `App ${it.appid}`,
@@ -88,8 +91,10 @@
           vsLow,
           atLow: vsLow != null && vsLow <= 0,
           bestDeal: sum?.currentLow || null,
-          target,
-          atTarget: target != null && price != null && price <= target,
+          target: target ? target.amount : null,
+          targetCurrency: target?.currency || null,
+          targetPaused: reached === 'otherCurrency',
+          atTarget: reached === 'hit',
           reviewPct: s.reviewPct ?? null,
           reviewCount: s.reviewCount || 0,
           deck: s.deck || 0,
@@ -144,10 +149,12 @@
 
     toCsv(rows) {
       const esc = (v) => {
-        const s = v == null ? '' : String(v);
+        let s = v == null ? '' : String(v);
+        // A name starting like a formula would run in a spreadsheet.
+        if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
         return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
       };
-      const cols = ['appid', 'name', 'price', 'regular', 'discount', 'low', 'vsLow', 'target', 'reviewPct', 'priority', 'added'];
+      const cols = ['appid', 'name', 'price', 'regular', 'discount', 'low', 'vsLow', 'target', 'targetCurrency', 'reviewPct', 'priority', 'added'];
       const lines = rows.map((r) => cols.map((c) =>
         esc(c === 'added' ? (r.added ? new Date(r.added * 1000).toISOString().slice(0, 10) : '') : r[c])).join(','));
       return [cols.join(','), ...lines].join('\n');

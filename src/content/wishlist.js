@@ -65,7 +65,7 @@
   }
 
   function rebuild() {
-    state.rows = W.buildRows(state.items, state.store, state.itad, state.targets);
+    state.rows = W.buildRows(state.items, state.store, state.itad, state.targets, currency());
     render();
   }
 
@@ -181,7 +181,7 @@
     target.value = r.target != null ? String(r.target) : '';
     target.addEventListener('change', async () => {
       const v = parseFloat(target.value);
-      state.targets = await setTarget(r.appid, Number.isFinite(v) && v > 0 ? v : null);
+      state.targets = await setTarget(r.appid, SE.targets.make(v, currency()));
       rebuild();
     });
     // Mute: no alerts of any kind (deal, near-low, price target) for this game.
@@ -198,7 +198,7 @@
       SE.el('td', null, r.vsLow == null ? '—' : (r.atLow ? SE.tag(SE.t('wlLowNow'), 'good') : `+${r.vsLow}%`)),
       SE.el('td', null, r.reviewPct == null ? '—' : `${r.reviewPct}%`),
       SE.el('td', null, deck ? SE.tag(SE.t(deck[0]), deck[1]) : ''),
-      SE.el('td', null, target, ' ', muteBtn),
+      SE.el('td', null, target, ' ', muteBtn, r.targetPaused ? SE.el('div', { class: 'se-desk-warn' }, SE.t('targetPaused', r.targetCurrency)) : null),
       SE.el('td', null, r.added ? new Date(r.added * 1000).toISOString().slice(0, 10) : '')
     );
     return tr;

@@ -20,7 +20,7 @@ const vm = require('vm');
 const sandbox = { console };
 sandbox.window = sandbox;
 vm.createContext(sandbox);
-for (const file of ['utils.js', 'currency.js', 'itad.js', 'wishlist.js', 'chart.js', 'market.js', 'alerts.js', 'health.js', 'steamdata.js', 'wallet-rules.js', 'sell-calc.js', 'trade-summary.js']) {
+for (const file of ['targets.js', 'migrate.js', 'utils.js', 'currency.js', 'itad.js', 'wishlist.js', 'chart.js', 'market.js', 'alerts.js', 'health.js', 'steamdata.js', 'wallet-rules.js', 'sell-calc.js', 'trade-summary.js']) {
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'lib', file), 'utf8');
   vm.runInContext(src, sandbox, { filename: file });
 }
@@ -615,6 +615,30 @@ t('SE.el never writes HTML: no html prop, no string on* handlers, text stays tex
   assert.strictEqual(n.children[0].textContent, '<b>name</b>');
 });
 
+console.log('SE.targets');
+t('old and new targets, and junk', () => {
+  const r = (v) => plainObj(SE.targets.read(v));
+  assert.deepStrictEqual(r(20), { amount: 20, currency: null });
+  assert.deepStrictEqual(r({ amount: 9.99, currency: 'EUR' }), { amount: 9.99, currency: 'EUR' });
+  for (const v of [0, -1, 'x', null, undefined, {}, { amount: 'x' }]) assert.strictEqual(r(v), null);
+});
+t('a target in euros never fires on a dollar price', () => {
+  const c = (tg, p, cur) => SE.targets.check(SE.targets.read(tg), p, cur);
+  assert.strictEqual(c({ amount: 20, currency: 'EUR' }, 5, 'USD'), 'otherCurrency');
+  assert.strictEqual(c({ amount: 20, currency: 'EUR' }, 20, 'EUR'), 'hit');
+  assert.strictEqual(c({ amount: 20, currency: 'EUR' }, 20.01, 'EUR'), 'above');
+  assert.strictEqual(c(20, 5, 'USD'), 'hit');
+  assert.strictEqual(c(20, null, 'USD'), 'unknown');
+});
+t('spreadsheet export: a name that looks like a formula is text', () => {
+  const csv = SE.wishlistModel.toCsv([{ appid: '1', name: '=HYPERLINK("x")', vsLow: -5 }]);
+  assert.ok(csv.includes(`"'=HYPERLINK(""x"")"`), csv);
+  assert.ok(csv.includes(',-5,'), 'a negative number stays a number');
+});
+t('store currency is what Steam charges in, not the national one', () => {
+  for (const [cc, cur] of [['tr', 'USD'], ['ar', 'USD'], ['se', 'EUR'], ['cz', 'EUR'], ['bg', 'EUR'], ['no', 'NOK'], ['il', 'ILS'], ['kz', 'KZT']]) assert.strictEqual(SE.currency.forCountry(cc), cur, cc);
+});
+
 // The scheduler is an ES module (the service worker's only one), and its tests take turns with a fake clock.
 (async () => {
   console.log('scheduler');
@@ -681,6 +705,44 @@ t('SE.el never writes HTML: no html prop, no string on* handlers, text stays tex
     assert.strictEqual(r[2].ok, true);
     assert.strictEqual(k.sent.filter((x) => x[0] === 'c').length, 1);
   });
+
+  console.log('SE.migrate');
+  const area = (data, opt = {}) => ({
+    data, writes: 0,
+    async get(keys) { return JSON.parse(JSON.stringify(Object.fromEntries(keys.filter((k) => k in data).map((k) => [k, data[k]])))); },
+    async set(o) { if (opt.failAt === this.writes++) throw new Error('cut off'); Object.assign(data, JSON.parse(JSON.stringify(o))); }
+  });
+  for (const v of ['1.4.1', '1.5.0', '1.6.1']) {
+    await ta(`upgrade from ${v}: nothing lost, keys leave sync, twice is the same as once`, async () => {
+      const f = fixture(`storage-${v}.json`);
+      const sync = area(f.sync), local = area(f.local);
+      const before = JSON.parse(JSON.stringify(f));
+      await SE.migrate.run({ sync, local });
+      const s = sync.data.se_settings_v1, l = local.data.se_settings_local_v1;
+      for (const k of ['itadApiKey', 'steamWebApiKey', 'customCss']) assert.ok(!(k in s), `${k} still synced`);
+      assert.strictEqual(l.itadApiKey, before.sync.se_settings_v1.itadApiKey);
+      assert.strictEqual(l.customCss, before.sync.se_settings_v1.customCss ?? before.local.se_settings_local_v1?.customCss);
+      for (const [k, x] of Object.entries(before.sync.se_settings_v1)) if (k in s) assert.deepStrictEqual(s[k], x);
+      for (const [a, x] of Object.entries(before.local.se_wishlist_targets)) assert.deepStrictEqual(local.data.se_wishlist_targets[a], { amount: x, currency: null });
+      for (const k of Object.keys(before.local)) if (!['se_wishlist_targets', 'se_settings_local_v1'].includes(k)) assert.deepStrictEqual(local.data[k], before.local[k], k);
+      const once = JSON.stringify([sync.data, local.data]);
+      await SE.migrate.run({ sync, local });
+      assert.strictEqual(JSON.stringify([sync.data, local.data]), once);
+    });
+    await ta(`upgrade from ${v}, cut off at every write and run again`, async () => {
+      const clean = fixture(`storage-${v}.json`);
+      await SE.migrate.run({ sync: area(clean.sync), local: area(clean.local) });
+      for (let at = 0; at < 5; at++) {
+        const f = fixture(`storage-${v}.json`);
+        await SE.migrate.run({ sync: area(f.sync), local: area(f.local, { failAt: at }) }).catch(() => {});
+        const key = f.sync.se_settings_v1.itadApiKey || f.local.se_settings_local_v1?.itadApiKey;
+        assert.ok(key, 'the key was lost');
+        await SE.migrate.run({ sync: area(f.sync), local: area(f.local) });
+        delete f.local.se_before_2_0.at; const c = JSON.parse(JSON.stringify(clean)); delete c.local.se_before_2_0.at;
+        assert.deepStrictEqual(f, c);
+      }
+    });
+  }
 
   console.log(`\n${passed}/${passed + failed} tests passed.`);
   process.exit(failed ? 1 : 0);
