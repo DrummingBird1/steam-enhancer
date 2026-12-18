@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The main flows in a real Firefox, driven over WebDriver BiDi (no extra packages), against the same local stand-in
-// for Steam as run.js. Usage: node scripts/e2e/firefox.js <firefox executable> <unpacked Firefox package> [older unpacked package]
+// for Steam as run.js. Usage: node tests/e2e/firefox.js <firefox executable> <unpacked Firefox package> [older unpacked package]
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');

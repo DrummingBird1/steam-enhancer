@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // Browser tests of the loaded extension against the local stand-in for Steam (server.js). Nothing here can reach
-// the real Steam. Usage: SE_PLAYWRIGHT=<folder with playwright-core> node scripts/e2e/run.js [extension folder]
+// the real Steam. Usage: SE_PLAYWRIGHT=<folder with playwright-core> node tests/e2e/run.js [extension folder]
 const assert = require('assert');
 const path = require('path');
 const { start } = require('./server');
 const { ITEMS } = require('./pages');
 const { chromium } = require('./browser');
 
-const ext = path.resolve(process.argv[2] || path.join(__dirname, '..', '..'));
+const ext = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', 'extension'));
 const INV = 'https://steamcommunity.com/my/inventory/', TRADE = 'https://steamcommunity.com/tradeoffer/123/', MARKET = 'https://steamcommunity.com/market/';
 const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)', KNIFE = 'Demo Knife | Rare (Factory New)';
 

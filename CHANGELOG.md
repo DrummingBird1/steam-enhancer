@@ -1,9 +1,14 @@
 # Changelog
 
 All notable changes to Steam Enhancer are documented here. Versions follow the
-`version` field in `manifest.json`.
+`version` field in `extension/manifest.json`.
 
 ## [Unreleased]
+
+### Changed
+- Repository layout: the extension (`manifest.json`, `src/`, `icons/`, `_locales/`) is now in `extension/`, the
+  tests in `tests/`, and the other documents in `docs/` (translated READMEs in `docs/readme/`). The packages
+  are unchanged.
 
 ## [2.0.0] — Clear Deal
 

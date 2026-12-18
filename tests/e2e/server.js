@@ -1,4 +1,4 @@
-// A stand-in for Steam on this computer. Every browser in scripts/e2e is started with this as its proxy, and the
+// A stand-in for Steam on this computer. Every browser in tests/e2e is started with this as its proxy, and the
 // proxy never opens an outside connection: whatever host a page or the extension asks for, the answer comes from
 // the handlers below. So no test can reach Steam, sell an item or touch an account.
 const http = require('http');

@@ -12,7 +12,7 @@ Language-neutral, in this folder:
 |---|---|---|
 | `store-icon-128x128.png` | 128×128 | Chrome store icon (96×96 artwork with 16 px of space) |
 | `edge-logo-300x300.png` | 300×300 | Edge logo |
-| `icon/icon.svg`, `icon/icon-small.svg` | vector | The icon's source. `node scripts/make-icons.js` renders `icons/icon*.png` (16 and 32 px from the simpler drawing) and the store icon; `scripts/store-shots.js` puts it on the tiles and the Edge logo |
+| `icon/icon.svg`, `icon/icon-small.svg` | vector | The icon's source. `node scripts/make-icons.js` renders `extension/icons/icon*.png` (16 and 32 px from the simpler drawing) and the store icon; `scripts/store-shots.js` puts it on the tiles and the Edge logo |
 
 One full set per language in `localized/<lang>/`: English (`en`, the default listing), Hebrew (`he`), German (`de`), Russian (`ru`) and Portuguese (`pt_BR`), with prices in $, ₪, €, $ and R$:
 
@@ -26,7 +26,7 @@ One full set per language in `localized/<lang>/`: English (`en`, the default lis
 | `screenshot-4-trade-offer.png` | 1280×800 | Trade offer with a replaced copy |
 | `screenshot-5-options.png` | 1280×800 | Keys and settings |
 
-Every language in `_locales/` has a full set; the store listing in a language uses that language's pictures. In Chrome's dashboard pick the language first and then upload that folder. The tile and marquee texts in languages other than English are machine translations.
+Every language in `extension/_locales/` has a full set; the store listing in a language uses that language's pictures. In Chrome's dashboard pick the language first and then upload that folder. The tile and marquee texts in languages other than English are machine translations.
 
 Make them again after a change in the interface:
 

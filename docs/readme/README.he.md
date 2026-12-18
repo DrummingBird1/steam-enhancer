@@ -1,11 +1,11 @@
 # Steam Enhancer
 
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-blue)](https://developer.chrome.com/docs/extensions/mv3/intro/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../../LICENSE)
 
-**גרסה זו בעברית. הגרסה הראשית (אנגלית) נמצאת ב-[README.md](README.md).**
+**גרסה זו בעברית. הגרסה הראשית (אנגלית) נמצאת ב-[README.md](../../README.md).**
 
-🗺 **מפת דרכים (באנגלית): [ROADMAP.md](ROADMAP.md).**
+🗺 **מפת דרכים (באנגלית): [ROADMAP.md](../ROADMAP.md).**
 
 **Steam Enhancer** הוא תוסף דפדפן ל־Chrome, ל־Edge ול־Firefox שעושה סדר במחירים של Steam: היסטוריית מחירים, מחירים אזוריים, טבלת משאלות, כמה תקבלו אחרי עמלת השוק ומה השתנה בהצעת טרייד. הוא מציג ומחשב, ואף פעם לא מציע פריט למכירה או מאשר טרייד. קוד מקורי, בלי שלב build ובלי טלמטריה.
 
@@ -13,7 +13,7 @@
 >
 > Steam Enhancer נבנה בעזרת AI ונסקר בידי המפתח.
 
-הגרסה הנוכחית: **2.0.0** — ראו את [`CHANGELOG.md`](CHANGELOG.md) (באנגלית) לרשימה המלאה של השינויים.
+הגרסה הנוכחית: **2.0.0** — ראו את [`CHANGELOG.md`](../../CHANGELOG.md) (באנגלית) לרשימה המלאה של השינויים.
 
 > **פיצ'רי המחיר דורשים מפתח API חינמי של IsThereAnyDeal** (המחיר הנמוך, השפל ההיסטורי, היסטוריית מחירים מלאה, תגיות מחיר בחיפוש וברשימת המשאלות, התראות על מבצעים). IsThereAnyDeal דורשים מפתח מכל אפליקציה שמשתמשת ב-API שלהם. רשמו אפליקציה חינמית ב-[isthereanydeal.com/apps/my/](https://isthereanydeal.com/apps/my/) והדביקו את המפתח ב-**אפשרויות ← מחירים ומפתחות**. בלי מפתח, הפיצ'רים האלה מציגים הודעה קצרה עם קישור לאפשרויות.
 
@@ -95,26 +95,26 @@
 1. שכפלו/הורידו את הריפו.
 2. גשו ל-`chrome://extensions/`.
 3. הפעילו **מצב מפתח**.
-4. לחצו **Load unpacked** ובחרו את תיקיית הריפו.
+4. לחצו **Load unpacked** ובחרו את התיקייה `extension` שבריפו.
 5. פתחו כל דף חנות/קהילה של Steam — יופיע תג **SE** בפינה הימנית-תחתונה.
 
 ## פרטיות
 
-Steam Enhancer **לא אוסף, לא מעביר, ולא מוכר שום מידע אישי**. ההגדרות והנתונים נמצאים באחסון של הדפדפן ולא מגיעים אלינו; מפתחות API, הערות ויעדים נשמרים רק בדפדפן הזה. אין בתוסף בקשה שמציעה פריט למכירה. השינוי היחיד שהוא יכול לעשות בשוק הוא הסרה של הצעה אחת שלכם, אחרי לחיצה ואישור של השם והמחיר. פירוט מלא (באנגלית) ב-[`store-assets/privacy-policy.md`](store-assets/privacy-policy.md).
+Steam Enhancer **לא אוסף, לא מעביר, ולא מוכר שום מידע אישי**. ההגדרות והנתונים נמצאים באחסון של הדפדפן ולא מגיעים אלינו; מפתחות API, הערות ויעדים נשמרים רק בדפדפן הזה. אין בתוסף בקשה שמציעה פריט למכירה. השינוי היחיד שהוא יכול לעשות בשוק הוא הסרה של הצעה אחת שלכם, אחרי לחיצה ואישור של השם והמחיר. פירוט מלא (באנגלית) ב-[`store-assets/privacy-policy.md`](../../store-assets/privacy-policy.md).
 
 ## פיתוח
 
-ראו [`CLAUDE.md`](CLAUDE.md) (באנגלית) לסיור קוד (מתאר את 1.6.1; מה שהשתנה מאז ב־[`docs/PLAN-2.0.0.md`](docs/PLAN-2.0.0.md)), ו-[`CONTRIBUTING.md`](CONTRIBUTING.md) (באנגלית) להנחיות תרומה.
+ראו [`CLAUDE.md`](../../CLAUDE.md) (באנגלית) לסיור קוד (מתאר את 1.6.1; מה שהשתנה מאז ב־[`docs/PLAN-2.0.0.md`](../PLAN-2.0.0.md)), ו-[`CONTRIBUTING.md`](../CONTRIBUTING.md) (באנגלית) להנחיות תרומה.
 
-אין שלב build: עורכים קובץ ולוחצים "reload" ב-`chrome://extensions/`. בדיקות: `node scripts/unit-test.js`, `node scripts/check-manifest.js`, `node scripts/smoke-test.js`.
+אין שלב build: עורכים קובץ ולוחצים "reload" ב-`chrome://extensions/`. בדיקות: `node tests/unit-test.js`, `node scripts/check-manifest.js`, `node tests/smoke-test.js`.
 
 ## תרומה לפרויקט
 
-Issues ו-PRs מתקבלים בברכה. ראו [`CONTRIBUTING.md`](CONTRIBUTING.md) להנחיות מלאות (באנגלית) — כללי הקוד המרכזיים: בלי שלב build, בלי ES modules בסקריפטי תוכן, כל קריאת רשת דרך ה-background service worker, ובלי שימוש בקוד מהתוספים המקוריים.
+Issues ו-PRs מתקבלים בברכה. ראו [`CONTRIBUTING.md`](../CONTRIBUTING.md) להנחיות מלאות (באנגלית) — כללי הקוד המרכזיים: בלי שלב build, בלי ES modules בסקריפטי תוכן, כל קריאת רשת דרך ה-background service worker, ובלי שימוש בקוד מהתוספים המקוריים.
 
 ## רישיון
 
-MIT — ראו [`LICENSE`](LICENSE).
+MIT — ראו [`LICENSE`](../../LICENSE).
 
 ## תודות
 

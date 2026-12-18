@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Updates an installed older version to this one in a real browser profile, with data that version could have written
-// (scripts/fixtures). Usage: SE_PLAYWRIGHT=<folder with playwright-core> node scripts/e2e/upgrade.js [git ref of the old version]
+// (tests/fixtures). Usage: SE_PLAYWRIGHT=<folder with playwright-core> node tests/e2e/upgrade.js [git ref of the old version]
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -11,19 +11,23 @@ const { chromium } = require('./browser');
 
 const root = path.join(__dirname, '..', '..');
 const PATHS = ['manifest.json', 'src', 'icons', '_locales'];
+const current = path.join(root, 'extension');
 const ref = process.argv[2] || 'v1.6.0';
-const version = JSON.parse(execFileSync('git', ['show', `${ref}:manifest.json`], { cwd: root, encoding: 'utf8' })).version;
-const fixture = path.join(root, 'scripts', 'fixtures', `storage-${version}.json`);
-const data = JSON.parse(fs.readFileSync(fs.existsSync(fixture) ? fixture : path.join(root, 'scripts', 'fixtures', 'storage-1.6.1.json'), 'utf8'));
+// Versions up to 2.0.0 kept the extension at the repo root; later ones keep it in extension/.
+const old = (() => { try { execFileSync('git', ['cat-file', '-e', `${ref}:extension/manifest.json`], { cwd: root, stdio: 'ignore' }); return 'extension/'; } catch { return ''; } })();
+const version = JSON.parse(execFileSync('git', ['show', `${ref}:${old}manifest.json`], { cwd: root, encoding: 'utf8' })).version;
+const fixture = path.join(root, 'tests', 'fixtures', `storage-${version}.json`);
+const data = JSON.parse(fs.readFileSync(fs.existsSync(fixture) ? fixture : path.join(root, 'tests', 'fixtures', 'storage-1.6.1.json'), 'utf8'));
 
 (async () => {
   const s = await start();
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'se-e2e-up-'));
   const ext = path.join(tmp, 'ext'), profile = path.join(tmp, 'profile'); // same folder for both versions: same extension id
   fs.mkdirSync(ext);
-  for (const f of execFileSync('git', ['ls-tree', '-r', '--name-only', ref, '--', ...PATHS], { cwd: root, encoding: 'utf8' }).trim().split('\n')) {
-    fs.mkdirSync(path.dirname(path.join(ext, f)), { recursive: true });
-    fs.writeFileSync(path.join(ext, f), execFileSync('git', ['show', `${ref}:${f}`], { cwd: root, maxBuffer: 1 << 26 }));
+  for (const f of execFileSync('git', ['ls-tree', '-r', '--name-only', ref, '--', ...PATHS.map((p) => old + p)], { cwd: root, encoding: 'utf8' }).trim().split('\n')) {
+    const to = path.join(ext, f.slice(old.length));
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.writeFileSync(to, execFileSync('git', ['show', `${ref}:${f}`], { cwd: root, maxBuffer: 1 << 26 }));
   }
   const launch = () => chromium(ext, s.port, { profile, channel: process.env.SE_CHANNEL });
   // Through the options page (the popup marks alerts as read), because a reload replaces the worker.
@@ -43,7 +47,7 @@ const data = JSON.parse(fs.readFileSync(fs.existsSync(fixture) ? fixture : path.
     assert.strictEqual((await read(b)).v, version);
 
     // New files, then a reload from inside: the browser treats it as an update (a restart would keep the old worker).
-    for (const p of PATHS) { fs.renameSync(path.join(ext, p), path.join(tmp, `old-${p}`)); fs.cpSync(path.join(root, p), path.join(ext, p), { recursive: true }); }
+    for (const p of PATHS) { fs.renameSync(path.join(ext, p), path.join(tmp, `old-${p}`)); fs.cpSync(path.join(current, p), path.join(ext, p), { recursive: true }); }
     const x = await b.ctx.newPage();
     await x.goto('chrome://extensions');
     await x.evaluate((id) => {

@@ -28,7 +28,7 @@ const overflow = (sel) => {
   let failed = 0, n = 0;
   if (shots) fs.mkdirSync(shots, { recursive: true });
   for (const [locale, dir] of [['he', 'rtl'], ['de', 'ltr'], ['pt-BR', 'ltr']]) {
-    const s = await start(), b = await chromium(root, s.port, { locale, channel: process.env.SE_CHANNEL });
+    const s = await start(), b = await chromium(path.join(root, 'extension'), s.port, { locale, channel: process.env.SE_CHANNEL });
     await new Promise((r) => setTimeout(r, 1500));
     await b.worker.evaluate(() => Promise.all([chrome.storage.sync.set({ se_settings_v1: { showRegionalPricing: true, regionalCountries: 'us, de' } }), chrome.storage.local.set({ se_show_onboarding: false, se_show_changelog: false, se_settings_local_v1: { itadApiKey: 'e2e', steamWebApiKey: 'e2e' } })]));
     s.state.prices = { [ITEMS[2].hash]: { low: 115, median: 300 } };

@@ -5,9 +5,9 @@
 [![Latest release](https://img.shields.io/github/v/release/DrummingBird1/steam-enhancer?include_prereleases)](https://github.com/DrummingBird1/steam-enhancer/releases)
 [![Issues](https://img.shields.io/github/issues/DrummingBird1/steam-enhancer)](https://github.com/DrummingBird1/steam-enhancer/issues)
 
-**🌐 עברית: [README.he.md](README.he.md)**
+**🌐 עברית: [docs/readme/README.he.md](docs/readme/README.he.md)**
 
-🗺 **Planned work: see [ROADMAP.md](ROADMAP.md).**
+🗺 **Planned work: see [docs/ROADMAP.md](docs/ROADMAP.md).**
 
 **Steam Enhancer** is a browser extension for Chrome, Edge and Firefox that makes prices on Steam clear: price history, regional prices, a wishlist table, what you would receive after the market fee, and what changed in a trade offer. It shows and calculates; it never lists an item for sale or accepts a trade. Original code, no build step, no telemetry.
 
@@ -99,7 +99,7 @@ A panel above Steam's own wishlist, built from Steam's wishlist and store data �
 1. Clone or download this repo.
 2. Visit `chrome://extensions/`.
 3. Enable **Developer mode**.
-4. Click **Load unpacked** and select the repo root.
+4. Click **Load unpacked** and select the `extension` folder in the repo.
 5. Open any Steam store or community page — you'll see the **SE** badge bottom-right.
 
 ## Privacy
@@ -123,31 +123,39 @@ Full privacy policy: [`store-assets/privacy-policy.md`](store-assets/privacy-pol
 See [`CLAUDE.md`](CLAUDE.md) for a code-tour written for both humans and AI assistants. It describes 1.6.1; [`docs/PLAN-2.0.0.md`](docs/PLAN-2.0.0.md) lists what changed in the code since.
 
 ```
-src/
-  background/        MV3 service worker (network proxy + cache + alarms)
-  content/           Per-page content scripts
-  lib/               Shared utilities (DOM, storage, API clients)
-  popup/             Toolbar popup
-  options/           Settings page
-  styles/            Injected CSS (all .se-* prefixed)
+extension/            Everything that ships (load this folder unpacked)
+  manifest.json
+  _locales/           Generated UI text, one folder per language
+  icons/
+  src/
+    background/       MV3 service worker (network proxy + cache + alarms)
+    content/          Per-page content scripts
+    lib/              Shared utilities (DOM, storage, API clients)
+    popup/            Toolbar popup
+    options/          Settings page
+    styles/           Injected CSS (all .se-* prefixed)
 scripts/
+  check-manifest.js   Manifest file references and i18n keys
+  gen-locales.js      Regenerates all extension/_locales/*/messages.json from one source table
+  package.js          Builds the Chrome, Firefox and Edge packages into dist/<browser>/
+  store-shots.js      Makes the store images from the extension itself, with invented games and items
+tests/
+  unit-test.js        Pure-logic tests (prices, fees, API parsers, wishlist, chart…) — no network, instant
   smoke-test.js       Live regression check against real Steam/ITAD endpoints (see CLAUDE.md)
   signed-in-check.js  Signed-in regression run in a real browser: you sign in, it only reads (see the file header)
-  unit-test.js        Pure-logic tests (prices, fees, API parsers, wishlist, chart…) — no network, instant
-  check-manifest.js   Manifest file references and i18n keys
-  gen-locales.js      Regenerates all _locales/*/messages.json from one source table
-  package.js          Builds the Chrome, Firefox and Edge packages into dist/<browser>/
   e2e/                Tests of the loaded extension in real browsers against a local stand-in for Steam
-  store-shots.js      Makes the store images from the extension itself, with invented games and items
+  fixtures/           Recorded API answers and stored data of older versions
+store-assets/         Store pictures, descriptions, listing texts, privacy policy
+docs/                 Contributing, security, roadmap, release plans; translated READMEs in docs/readme/
 ```
 
-No build step — edit a file and click "reload" in `chrome://extensions/`. Run `node scripts/smoke-test.js` to sanity-check the live endpoints/selectors this extension depends on, and `node scripts/unit-test.js` for the pure-logic tests. CI runs the unit tests and checks on every pull request.
+No build step — edit a file and click "reload" in `chrome://extensions/`. Run `node tests/smoke-test.js` to sanity-check the live endpoints/selectors this extension depends on, and `node tests/unit-test.js` for the pure-logic tests. CI runs the unit tests and checks on every pull request.
 
-**Languages:** the extension UI is available in English, Hebrew (RTL), Russian, German, and Portuguese (Brazil) — Chrome picks one automatically based on your browser's language. To add or fix a translation, edit the table in `scripts/gen-locales.js` and re-run it; don't hand-edit the `_locales/*/messages.json` files directly, since they're generated and will be overwritten.
+**Languages:** the extension UI is available in English, Hebrew (RTL), Russian, German, and Portuguese (Brazil) — Chrome picks one automatically based on your browser's language. To add or fix a translation, edit the table in `scripts/gen-locales.js` and re-run it; don't hand-edit the `extension/_locales/*/messages.json` files directly, since they're generated and will be overwritten.
 
 ## Contributing
 
-Issues and PRs welcome — see [`CONTRIBUTING.md`](CONTRIBUTING.md) for the full guide (dev loop, code conventions, how to handle undocumented Steam endpoints). Short version:
+Issues and PRs welcome — see [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) for the full guide (dev loop, code conventions, how to handle undocumented Steam endpoints). Short version:
 - Don't import code from other Steam extensions (license cleanliness matters).
 - Keep all DOM injections under the `se-` class prefix.
 - Route all `fetch` through the background service worker.

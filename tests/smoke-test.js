@@ -13,7 +13,7 @@
 // Run manually before a release, or whenever Steam does one of its periodic
 // redesigns and things "just stop working":
 //
-//   node scripts/smoke-test.js
+//   node tests/smoke-test.js
 //
 // A failing check means the corresponding feature likely needs updating —
 // it does NOT mean this script itself is broken.
