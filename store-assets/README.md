@@ -18,7 +18,7 @@ Made by `scripts/store-shots.js` from the extension itself, running against a lo
 | `screenshot-4-trade-offer.png` | 1280×800 | Trade offer with a replaced copy |
 | `screenshot-5-options.png` | 1280×800 | Keys and settings |
 
-`localized/<lang>/` holds the same five screenshots in Hebrew (`he`), German (`de`), Russian (`ru`) and Portuguese (`pt_BR`), with prices in ₪, €, $ and R$. In Chrome's dashboard pick the language first and then upload that folder.
+`localized/<lang>/` holds the same five screenshots, the small tile and the marquee in Hebrew (`he`), German (`de`), Russian (`ru`) and Portuguese (`pt_BR`), with prices in ₪, €, $ and R$. Every language in `_locales/` has a full set; the store listing in a language uses that language's pictures. In Chrome's dashboard pick the language first and then upload that folder. The tile and marquee texts in other languages are machine translations.
 
 Make them again after a change in the interface:
 
@@ -26,7 +26,7 @@ Make them again after a change in the interface:
 SE_PLAYWRIGHT=<folder with playwright-core> node scripts/store-shots.js
 ```
 
-`archive/1.5.0/` keeps the previous images. Do not upload them: they show features that are gone.
+Pictures of older versions are kept outside git, in `archive/<version>/` in the project root. Do not upload them: they show features that are gone.
 
 ## Texts
 
@@ -49,4 +49,4 @@ node scripts/package.js           # Chrome, Firefox and Edge, from the current c
 node scripts/package.js vX.Y.Z    # from a release tag
 ```
 
-They are written to `../dist/` (not in git) with their SHA-256. Older ones move to `../dist/ARCHIVE/`. Check that the version is higher than the one in the store before uploading.
+They are written to `../dist/` (not in git) with their SHA-256. Older ones move to `../archive/<version>/` in the project root (not in git), so `dist/` holds only the latest. Check that the version is higher than the one in the store before uploading.

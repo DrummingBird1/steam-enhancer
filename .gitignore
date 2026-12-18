@@ -6,6 +6,8 @@ Thumbs.db
 *.log
 *.zip
 dist/
+# Older packages, store pictures and assets, one folder per version (archive/<version>/); never deleted.
+archive/
 build/
 .claude/
 *.local.md

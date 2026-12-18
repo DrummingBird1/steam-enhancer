@@ -11,8 +11,9 @@
 //
 // Every package holds only manifest.json, src/, icons/, _locales/ and LICENSE, taken from git as committed
 // (LF line endings, fixed timestamps), so the same commit always gives the same bytes and SHA-256. Packaging
-// HEAD refuses when those paths have uncommitted changes. Older ZIPs in dist/ move to dist/ARCHIVE/ and are
-// never overwritten there.
+// HEAD refuses when those paths have uncommitted changes. Older ZIPs in dist/ move to archive/<version>/ in the
+// project root (git-ignored; the main checkout's root, also when run from a worktree) and are never overwritten
+// there, so dist/ holds only the latest version.
 //
 // The Firefox manifest differs only here: background.service_worker becomes an event page
 // (background.scripts), browser_specific_settings.gecko gets the add-on id and strict_min_version, and
@@ -142,8 +143,10 @@ if (ref !== 'HEAD' && ref.replace(/^v/, '') !== version) {
 }
 
 const dist = path.join(root, 'dist');
-const archive = path.join(dist, 'ARCHIVE');
-fs.mkdirSync(archive, { recursive: true });
+fs.mkdirSync(dist, { recursive: true });
+// The project root is the main checkout's, also from a worktree: one archive per project.
+const projectRoot = path.dirname(path.resolve(root, git('rev-parse', '--git-common-dir').trim()));
+const archiveOf = (f) => path.join(projectRoot, 'archive', (f.match(/-v(\d+\.\d+\.\d+[^/]*?)\.zip$/) || [, 'unknown'])[1]);
 
 const files = git('ls-tree', '-r', '-z', '--name-only', ref, '--', ...PATHS).split('\0').filter(Boolean);
 const odd = files.filter((f) => !ALLOWED.test(f));
@@ -155,10 +158,12 @@ const wanted = only ? [only] : TARGETS;
 const current = new Set(TARGETS.map((t) => `steam-enhancer-${t}-v${version}.zip`));
 for (const f of fs.readdirSync(dist)) {
   if (!/^steam-enhancer-.*\.zip$/.test(f) || current.has(f)) continue;
+  const archive = archiveOf(f);
+  fs.mkdirSync(archive, { recursive: true });
   let to = path.join(archive, f);
   for (let n = 1; fs.existsSync(to); n++) to = path.join(archive, f.replace(/\.zip$/, `-${n}.zip`));
   fs.renameSync(path.join(dist, f), to);
-  console.log(`moved ${f} to dist/ARCHIVE/`);
+  console.log(`moved ${f} to ${path.relative(projectRoot, archive)}/`);
 }
 for (const target of wanted) {
   const name = `steam-enhancer-${target}-v${version}.zip`;
