@@ -25,6 +25,8 @@ signed-in Steam account yet; `docs/TESTING-2.0.0.md` is the list for that.
 - **Trade offers: what changed since you looked**, including an item replaced by
   another copy with the same name. A change locks Steam's button again.
 - **Firefox and Edge packages** next to the Chrome one, from the same commit.
+- A new icon: an S drawn as a price step line, with a plus. Simpler drawings at
+  16 and 32 px keep it sharp in the toolbar.
 - The library page counts all games and playtime with your own Steam Web API key.
 - The popup says when the browser has taken away access to Steam, and offers to
   allow it again.

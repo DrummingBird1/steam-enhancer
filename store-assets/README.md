@@ -12,6 +12,7 @@ Language-neutral, in this folder:
 |---|---|---|
 | `store-icon-128x128.png` | 128×128 | Chrome store icon (96×96 artwork with 16 px of space) |
 | `edge-logo-300x300.png` | 300×300 | Edge logo |
+| `icon/icon.svg`, `icon/icon-small.svg` | vector | The icon's source. `node scripts/make-icons.js` renders `icons/icon*.png` (16 and 32 px from the simpler drawing) and the store icon; `scripts/store-shots.js` puts it on the tiles and the Edge logo |
 
 One full set per language in `localized/<lang>/`: English (`en`, the default listing), Hebrew (`he`), German (`de`), Russian (`ru`) and Portuguese (`pt_BR`), with prices in $, ₪, €, $ and R$:
 

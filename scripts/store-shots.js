@@ -150,10 +150,12 @@ async function language(key) {
   {
     const tile = async (name, w, h, html, to = dir) => {
       await frame.setViewportSize({ width: w, height: h });
-      await frame.setContent(`<!doctype html><html lang="${l.locale}" dir="${l.dir === 'he' ? 'rtl' : 'ltr'}"><meta charset="utf-8"><style>${CSS}body{width:${w}px;height:${h}px;overflow:hidden}.c{border-radius:50%;background:linear-gradient(135deg,#67c1f5,#417a9b);border:.012em solid #fff;color:#fff;font-weight:700;display:grid;place-items:center;flex:none}</style><body>${html}</body>`);
+      await frame.setContent(`<!doctype html><html lang="${l.locale}" dir="${l.dir === 'he' ? 'rtl' : 'ltr'}"><meta charset="utf-8"><style>${CSS}body{width:${w}px;height:${h}px;overflow:hidden}</style><body>${html}</body>`);
       await frame.screenshot({ path: path.join(to, name), scale: 'css' });
     };
-    const ball = (d) => `<div class="c" dir="ltr" style="width:${d}px;height:${d}px;font-size:${d * 0.48}px;border-width:${Math.max(2, d / 100)}px">S+</div>`;
+    // The extension's own icon (store-assets/icon/icon.svg), drawn at the tile's size.
+    const logo = fs.readFileSync(path.join(out, 'icon', 'icon.svg'), 'utf8');
+    const ball = (d) => logo.replace('<svg ', `<svg width="${d}" height="${d}" style="display:block;flex:none" `);
     const flex = (pad, gap) => `display:flex;align-items:center;height:100%;padding:0 ${pad}px;gap:${gap}px`;
     await tile('promo-small-440x280.png', 440, 280, `<div style="${flex(26, 20)}">${ball(112)}<div><h1 style="font-size:33px">Steam Enhancer</h1><div style="font-size:19px;line-height:1.3;margin-top:10px;color:#67c1f5">${esc(l.tag)}</div></div></div>`);
     await tile('promo-marquee-1400x560.png', 1400, 560, `<div style="${flex(100, 70)}">${ball(340)}<div><h1 style="font-size:88px">Steam Enhancer</h1><div style="font-size:42px;margin-top:16px;color:#67c1f5">${esc(l.tag)}</div><div style="font-size:24px;margin-top:26px;color:#a9b8c6">${esc(l.sub)}</div></div></div>`);
