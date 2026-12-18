@@ -37,17 +37,19 @@ Pictures of older versions are kept outside git, in `archive/<version>/` in the 
 
 ## Texts
 
-| Language | File |
+The long description for each language is a plain-text file in `descriptions/`, named by locale code (`en.txt`, `he.txt`, `de.txt`, `ru.txt`, `pt_BR.txt`). Paste it as it is into Chrome, Edge and AMO: no Markdown, emoji headings, `•` bullets, privacy, what's new and the links (extension page, Solvaris, privacy policy, support, Ko-fi, Buy Me a Coffee, Patreon). `node scripts/check-descriptions.js` fails when a locale in `_locales` has no file, a link is missing, Markdown appears or a text is outside the stores' length limits.
+
+| Language | Short description, what's new, other fields |
 |---|---|
-| English (default), with permissions, data disclosure and reviewer notes | `description.md` |
+| English (default), with permissions, data disclosure, reviewer notes and the store form fields | `description.md` |
 | Hebrew | `listing/he.md` |
 | German | `listing/de.md` |
 | Russian | `listing/ru.md` |
 | Portuguese (Brazil) | `listing/pt_BR.md` |
 
-The German, Russian and Portuguese texts should be read by a native speaker.
+The German, Russian and Portuguese texts are machine translations and should be read by a native speaker.
 
-Privacy policy address: `https://raw.githubusercontent.com/DrummingBird1/steam-enhancer/main/store-assets/privacy-policy.md`
+Privacy policy address: `https://github.com/DrummingBird1/steam-enhancer/blob/main/store-assets/privacy-policy.md`
 
 ## Packages
 
