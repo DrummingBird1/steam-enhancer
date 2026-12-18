@@ -58,7 +58,9 @@ const TILES = {
   ru: ['Понятные цены, комиссии и обмены в Steam', 'Неофициальное расширение · открытый код · без телеметрии'],
   pt_BR: ['Preços, taxas e trocas claros na Steam', 'Extensão não oficial · código aberto · sem telemetria']
 };
-for (const [k, [tag, sub]] of Object.entries(TILES)) Object.assign(L[k], { tag, sub });
+// A Hebrew maqaf joins a prefix to the next word (ב־Steam): a word joiner after it keeps them on one line.
+const keep = (t) => t.replace(/\u05BE/g, '\u05BE\u2060');
+for (const [k, [tag, sub]] of Object.entries(TILES)) Object.assign(L[k], { tag: keep(tag), sub: keep(sub) });
 
 function card(l, [head, hi, points], img, wide) {
   const rtl = l.dir === 'he';
@@ -150,7 +152,7 @@ async function language(key) {
   {
     const tile = async (name, w, h, html, to = dir) => {
       await frame.setViewportSize({ width: w, height: h });
-      await frame.setContent(`<!doctype html><html lang="${l.locale}" dir="${l.dir === 'he' ? 'rtl' : 'ltr'}"><meta charset="utf-8"><style>${CSS}body{width:${w}px;height:${h}px;overflow:hidden}</style><body>${html}</body>`);
+      await frame.setContent(`<!doctype html><html lang="${l.locale}" dir="${l.dir === 'he' ? 'rtl' : 'ltr'}"><meta charset="utf-8"><style>${CSS}body{width:${w}px;height:${h}px;overflow:hidden}h1+div{text-wrap:balance}</style><body>${html}</body>`);
       await frame.screenshot({ path: path.join(to, name), scale: 'css' });
     };
     // The extension's own icon (store-assets/icon/icon.svg), drawn at the tile's size.
