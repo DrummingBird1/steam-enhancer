@@ -633,6 +633,21 @@ t('prices in different currencies are never compared', () => {
   assert.strictEqual(SE.itad.bestDeal(deals(p(15, 'USD', 35), p(12, 'USD', 6)), 'g').price, 12);
   assert.strictEqual(SE.itad.storeLow(deals(p(5, 'USD', 35), p(20, 'PLN', 61)), 'g').price, 20);
 });
+t('market item page: the item comes from the page data, not the short code in the address', () => {
+  const real = JSON.stringify(fixture('market-ssr.json'));
+  assert.deepStrictEqual(plainObj(SE.marketMath.itemFromPageData(real)), { appid: '730', name: 'Chroma 2 Case' });
+  const odd = JSON.stringify({ loaderData: [JSON.stringify({ appid: 730, initialSelectedBucketID: '★ Karambit | "Doppler" (Factory New)' })] });
+  assert.strictEqual(SE.marketMath.itemFromPageData(odd).name, '★ Karambit | "Doppler" (Factory New)');
+  for (const bad of ['', 'not json', '{}', JSON.stringify({ loaderData: ['{bad', 'true', JSON.stringify({ appid: 'x', initialSelectedBucketID: 'A' })] })]) {
+    assert.strictEqual(SE.marketMath.itemFromPageData(bad), null, bad);
+  }
+});
+t('a deal address that is not https is never a link', () => {
+  const d = (url) => [{ id: 'g', deals: [{ price: { amount: 5, currency: 'USD' }, shop: { id: 1, name: 'S' }, cut: 0, url }] }];
+  assert.strictEqual(SE.itad.bestDeal(d('javascript:alert(1)'), 'g').url, null);
+  assert.strictEqual(SE.itad.bestDeal(d('data:text/html,x'), 'g').url, null);
+  assert.strictEqual(SE.itad.bestDeal(d('https://itad.link/abc'), 'g').url, 'https://itad.link/abc');
+});
 t('bundle: a sum only when every game has a price in the page currency', () => {
   const eur = (price) => ({ price, currency: 'EUR' });
   assert.strictEqual(SE.prices.sumSeparately([eur(10), eur(5)], 2, 'EUR'), 15);
@@ -646,7 +661,8 @@ t('a key you deleted does not come back from an old synced copy', () => {
   assert.strictEqual(r.local.itadApiKey, '');
   assert.strictEqual(r.local.steamWebApiKey, 'x');
   assert.strictEqual(r.local.customCss, 'a{}');
-  assert.ok(!('itadApiKey' in r.sync));
+  assert.strictEqual(r.sync.itadApiKey, 'old', 'the copy a 1.x computer still reads stays in sync through 2.0.x');
+  assert.ok(!('customCss' in r.sync));
 });
 t('own library: ids, playtime and never played; no list is not an empty library', () => {
   const L = (b) => { const r = SE.steamData.library(b); return r && plainObj({ ...r, appids: [...r.appids], games: r.games.map((g) => [...g]) }); };
@@ -976,13 +992,14 @@ t('store currency is what Steam charges in, not the national one', () => {
     async set(o) { if (opt.failAt === this.writes++) throw new Error('cut off'); Object.assign(data, JSON.parse(JSON.stringify(o))); }
   });
   for (const v of ['1.4.1', '1.5.0', '1.6.1']) {
-    await ta(`upgrade from ${v}: nothing lost, keys leave sync, twice is the same as once`, async () => {
+    await ta(`upgrade from ${v}: nothing lost, the 1.x keys stay in sync for computers not yet updated, twice is the same as once`, async () => {
       const f = fixture(`storage-${v}.json`);
       const sync = area(f.sync), local = area(f.local);
       const before = JSON.parse(JSON.stringify(f));
       await SE.migrate.run({ sync, local });
       const s = sync.data.se_settings_v1, l = local.data.se_settings_local_v1;
-      for (const k of ['itadApiKey', 'steamWebApiKey', 'customCss']) assert.ok(!(k in s), `${k} still synced`);
+      assert.ok(!('customCss' in s), 'custom CSS still synced');
+      for (const k of ['itadApiKey', 'steamWebApiKey']) assert.strictEqual(s[k], before.sync.se_settings_v1[k], `${k} left sync`);
       assert.strictEqual(l.itadApiKey, before.sync.se_settings_v1.itadApiKey);
       assert.strictEqual(l.customCss, before.sync.se_settings_v1.customCss ?? before.local.se_settings_local_v1?.customCss);
       for (const [k, x] of Object.entries(before.sync.se_settings_v1)) if (k in s) assert.deepStrictEqual(s[k], x);
@@ -991,6 +1008,14 @@ t('store currency is what Steam charges in, not the national one', () => {
       const once = JSON.stringify([sync.data, local.data]);
       await SE.migrate.run({ sync, local });
       assert.strictEqual(JSON.stringify([sync.data, local.data]), once);
+    });
+    await ta(`upgrade from ${v} on two synced computers: the one that updates second keeps its keys`, async () => {
+      const f = fixture(`storage-${v}.json`);
+      const shared = area(f.sync);
+      await SE.migrate.run({ sync: shared, local: area(JSON.parse(JSON.stringify(f.local))) });
+      const second = area(JSON.parse(JSON.stringify(f.local)));
+      await SE.migrate.run({ sync: shared, local: second });
+      if (f.sync.se_settings_v1.itadApiKey) assert.strictEqual(second.data.se_settings_local_v1.itadApiKey, fixture(`storage-${v}.json`).sync.se_settings_v1.itadApiKey);
     });
     await ta(`upgrade from ${v}, cut off at every write and run again`, async () => {
       const clean = fixture(`storage-${v}.json`);

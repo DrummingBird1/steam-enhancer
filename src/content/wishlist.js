@@ -169,9 +169,10 @@
       }
       box.hidden = false;
     }
-    all[state.steamid] = W.snapshot(state.rows, cur, Date.now(), prev);
-    const keep = Object.entries(all).sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0)).slice(0, 5);
-    await chrome.storage.local.set({ [SEEN_KEY]: Object.fromEntries(keep) });
+    await SE.updateLocal(SEEN_KEY, (stored) => {
+      const now = { ...(stored || {}), [state.steamid]: W.snapshot(state.rows, cur, Date.now(), prev) };
+      return Object.fromEntries(Object.entries(now).sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0)).slice(0, 5));
+    });
   }
 
   const currency = () => SE.currency.forCountry(SE.ctx.country);

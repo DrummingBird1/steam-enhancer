@@ -31,10 +31,21 @@ async function cacheGet(key) {
   if (!e || (e.expires && e.expires < Date.now())) return null;
   return e.value;
 }
+// The cache shares local storage's 10 MB with your notes, targets and histories. When a write finds it full, the
+// cache gives way: expired answers go, then the older half, and the write is tried once more. Your own data is
+// never what is removed.
 async function cachePut(key, value, ttlMin) {
-  await chrome.storage.local.set({
-    [CACHE_PREFIX + key]: { value, expires: Date.now() + (ttlMin || 60) * 60_000 }
-  });
+  const entry = { [CACHE_PREFIX + key]: { value, expires: Date.now() + (ttlMin || 60) * 60_000 } };
+  try {
+    // Leave room for your own data: past 8 MB in use (where the browser can say), the cache makes room first.
+    const used = chrome.storage.local.getBytesInUse ? await chrome.storage.local.getBytesInUse(null).catch(() => 0) : 0;
+    if (used > 8 * 1024 * 1024) await cachePrune({ keep: 0.5 });
+    await chrome.storage.local.set(entry);
+  } catch (e) {
+    if (!/quota/i.test(String(e?.message || e))) throw e;
+    await cachePrune({ keep: 0.5 });
+    await chrome.storage.local.set(entry);
+  }
 }
 async function cacheClear() {
   const all = await localGet(null);
@@ -43,16 +54,17 @@ async function cacheClear() {
 }
 // Run from an alarm, not on every write: drop expired entries, then the
 // soonest-expiring ones if we're still over the cap.
-async function cachePrune() {
+async function cachePrune({ keep = 1 } = {}) {
   const all = await localGet(null);
   const now = Date.now();
   const entries = Object.entries(all).filter(([k]) => k.startsWith(CACHE_PREFIX));
   const expired = entries.filter(([, e]) => !e?.expires || e.expires < now).map(([k]) => k);
   let live = entries.filter(([k]) => !expired.includes(k));
   const overflow = [];
-  if (live.length > CACHE_MAX_ENTRIES) {
+  const max = Math.min(CACHE_MAX_ENTRIES, Math.floor(live.length * keep));
+  if (live.length > max) {
     live.sort((a, b) => a[1].expires - b[1].expires);
-    overflow.push(...live.slice(0, live.length - CACHE_MAX_ENTRIES).map(([k]) => k));
+    overflow.push(...live.slice(0, live.length - max).map(([k]) => k));
   }
   if (expired.length || overflow.length) await chrome.storage.local.remove([...expired, ...overflow]);
 }
@@ -270,15 +282,31 @@ chrome.notifications.onClicked.addListener((id) => {
 });
 
 // Alarms survive restarts in practice, but Chrome doesn't promise it — so
-// (re)create them on every startup as well as on install. create() with an
-// existing name just replaces it.
-function ensureAlarms() {
-  chrome.alarms.create('se-wishlist-poll', { periodInMinutes: 60 });
-  chrome.alarms.create('se-freepromo-poll', { periodInMinutes: 120 });
-  chrome.alarms.create('se-pricealert-poll', { periodInMinutes: 60 });
-  chrome.alarms.create('se-cache-prune', { periodInMinutes: 60 * 6 });
+// check them on every startup as well as on install, and create only the
+// missing ones. Creating one that exists restarts its clock: done on every
+// start, a browser used for less than an hour at a time never polled.
+const ALARMS = { 'se-wishlist-poll': 60, 'se-freepromo-poll': 120, 'se-pricealert-poll': 60, 'se-cache-prune': 60 * 6 };
+// "2.0.10" > "2.0.9"; a downgrade (going back to an older version) is not an update to tell about.
+function newerVersion(a, b) {
+  const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+  return false;
 }
-chrome.runtime.onStartup.addListener(() => { ensureAlarms(); migrate(); });
+function ensureAlarms() {
+  for (const [name, periodInMinutes] of Object.entries(ALARMS)) {
+    chrome.alarms.get(name, (a) => { if (!a) chrome.alarms.create(name, { periodInMinutes, delayInMinutes: 1 }); });
+  }
+}
+chrome.runtime.onStartup.addListener(() => { ensureAlarms(); migrate(); openPendingWhatsNew(); });
+async function openPendingWhatsNew() {
+  const q = (await localGet(['se_whatsnew_pending'])).se_whatsnew_pending;
+  if (typeof q !== 'string') return;
+  try {
+    await chrome.tabs.create({ url: chrome.runtime.getURL(`src/whatsnew/whatsnew.html${q}`) });
+    await chrome.storage.local.remove('se_whatsnew_pending');
+  } catch { /* still no window: the next one */ }
+}
+chrome.windows?.onCreated.addListener(() => { openPendingWhatsNew(); });
 
 chrome.runtime.onInstalled.addListener(async (details) => {
   chrome.contextMenus.removeAll(() => {
@@ -305,7 +333,10 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   chrome.storage.local.remove([LEGACY_CACHE_KEY, 'se_cache_v1']);
 
   const v = chrome.runtime.getManifest().version;
-  const page = (q) => chrome.tabs.create({ url: chrome.runtime.getURL(`src/whatsnew/whatsnew.html${q}`) }).catch(() => {});
+  // An update applied at browser start can come before there is a window to open a tab in: then the page waits
+  // for the first window instead of being lost.
+  const page = (q) => chrome.tabs.create({ url: chrome.runtime.getURL(`src/whatsnew/whatsnew.html${q}`) })
+    .catch(() => chrome.storage.local.set({ se_whatsnew_pending: q }));
   // Chrome also says "install" when it loads an unpacked copy again at start-up; the data already kept tells a
   // real first install (nothing stored) from that.
   const seen = details.reason === 'install' ? (await chrome.storage.local.get('se_last_seen_version')).se_last_seen_version : null;
@@ -313,7 +344,7 @@ chrome.runtime.onInstalled.addListener(async (details) => {
     // First install: a welcome page, and the short tour on the first Steam page.
     await chrome.storage.local.set({ se_last_seen_version: v, se_show_onboarding: true });
     page('?welcome');
-  } else if (details.reason === 'update' && details.previousVersion && details.previousVersion !== v) {
+  } else if (details.reason === 'update' && details.previousVersion && newerVersion(v, details.previousVersion)) {
     // Every update, a patch too, opens the what's-new page, and the popup shows a short summary until closed.
     // A reload of the same version during development opens nothing.
     await chrome.storage.local.set({ se_last_seen_version: v, se_show_changelog: false, se_update_summary: { version: v, from: details.previousVersion, open: true } });
@@ -494,13 +525,12 @@ async function handleFreePromoPoll() {
     const SEEN_KEY = 'se_seen_free_promos';
     const seen = new Set((await localGet([SEEN_KEY]))[SEEN_KEY] || []);
     let notified = 0;
+    // Three at a time; the rest stay unseen and come on the next run, not marked seen without a word.
     for (const item of freebies) {
-      if (seen.has(item.id)) continue;
+      if (seen.has(item.id) || notified >= 3) continue;
       seen.add(item.id);
-      if (notified < 3) {
-        notify(appNotificationId(item.id), t('notifFreePromo'), item.name);
-        notified++;
-      }
+      notify(appNotificationId(item.id), t('notifFreePromo'), item.name);
+      notified++;
     }
     chrome.storage.local.set({ [SEEN_KEY]: [...seen].slice(-300) });
   } catch (e) {

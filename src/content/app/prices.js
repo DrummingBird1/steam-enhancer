@@ -30,7 +30,7 @@
     if (cur) {
       const dispRow = SE.el('div', null,
         SE.el('span', { class: 'se-label' }, SE.t('lowestNow')),
-        SE.el('a', { href: cur.url, target: '_blank', rel: 'noopener', class: 'se-link' },
+        SE.el(cur.url ? 'a' : 'span', cur.url ? { href: cur.url, target: '_blank', rel: 'noopener', class: 'se-link' } : null,
           `${SE.formatMoney(cur.price, cur.currency || 'USD')} @ ${cur.shop}` + (cur.cut ? ` (-${cur.cut}%)` : ''))
       );
       row.appendChild(dispRow);
@@ -242,8 +242,7 @@
     panelBody()?.appendChild(SE.el('div', { class: 'se-row', id: 'se-per-hour' },
       SE.el('span', { class: 'se-label' }, SE.t('perHour')),
       SE.el('strong', null, cur ? SE.formatMoney(per, cur) : per.toFixed(2)), ' ', SE.el('span', { class: 'se-muted' }, where)));
-    const box = (await chrome.storage.local.get(SE.playtime.KEY))[SE.playtime.KEY];
-    await chrome.storage.local.set({ [SE.playtime.KEY]: SE.playtime.remember(box, appid, entry) });
+    await SE.updateLocal(SE.playtime.KEY, (box) => SE.playtime.remember(box, appid, entry));
   }
 
   async function trackPriceDrop(appid) {

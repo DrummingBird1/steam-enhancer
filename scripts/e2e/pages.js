@@ -36,9 +36,11 @@ function inventory(state) {
 function trade(state) {
   const t = state.trade || { mine: [ITEMS[0]], theirs: [ITEMS[2]] };
   const node = (i) => `<div class="item" id="item${i.appid}_${i.ctx}_${i.id}" data-i='${JSON.stringify(i).replace(/'/g, '&#39;')}'>${i.name}</div>`;
-  return shell('Trade offer', `<div class="trade_partner_headline">Trade with <a href="https://steamcommunity.com/profiles/76561190000000002">Demo Partner</a></div>
-    <section><div id="trade_box"><h3>Your items</h3><div id="your_slots" class="trade_item_box">${t.mine.map(node).join('')}</div>
-    <h3>Their items</h3><div id="their_slots" class="trade_item_box">${t.theirs.map(node).join('')}</div>
+  // Steam's own structure (from saved copies of today's page): the partner header, then #trade_area with both sides.
+  return shell('Trade offer', `<div class="trade_partner_header responsive_trade_offersection top"><div class="trade_partner_headline">This trade:
+      <span class="trade_partner_headline_sub">You are trading with <a href="https://steamcommunity.com/profiles/76561190000000002">Demo Partner</a></span></div></div>
+    <section><div id="trade_area"><div id="trade_yours"><h3>Your items</h3><div class="trade_item_box"><div id="your_slots">${t.mine.map(node).join('')}</div></div></div>
+    <div id="trade_theirs"><h3>Their items</h3><div class="trade_item_box"><div id="their_slots">${t.theirs.map(node).join('')}</div></div></div>
     <div><button id="trade_confirmbtn" onclick="window.confirmed=(window.confirmed||0)+1">Make Offer</button></div></div></section>`, `
     var g_steamID=${jsonIn(state.viewer)}, g_sessionID='e2e-session', g_rgWalletInfo=${jsonIn(state.wallet)};
     ${state.hold ? `var g_daysMyEscrow=${Number(state.hold.mine)}, g_daysTheirEscrow=${Number(state.hold.theirs)};` : ''}
@@ -52,12 +54,18 @@ function marketHome(state) {
     <a class="market_listing_item_name_link" href="https://steamcommunity.com/market/listings/730/${encodeURIComponent(l.hash)}">${l.hash}</a>
     <span class="market_listing_price">
       <span><span title="buyer pays">$${l.buyer}</span><br><span title="you receive">(${l.receive ? `$${l.receive}` : '?'})</span></span></span></div>`).join('');
-  // Steam's "My market history" rows: + bought, - sold, empty for a listing made or cancelled.
+  // Steam's "My market history" rows: + bought, - sold, empty for a listing made or cancelled. The cells are in
+  // Steam's own order (taken from a saved copy of the real tab): two date cells, "acted on" first and "listed on"
+  // second, then who it was with; the combined date line is what narrow screens show instead.
   const hist = (state.history || []).map((h, i) => `<div class="market_listing_row market_recent_listing_row" id="history_row_${i}_event_1">
     <div class="market_listing_left_cell market_listing_gainorloss">${h.sign}</div>
-    <div class="market_listing_right_cell market_listing_their_price"><span class="market_table_value"><span class="market_listing_price">${h.price}</span></span></div>
-    <div class="market_listing_right_cell market_listing_listed_date can_combine">${h.date}</div>
-    <div class="market_listing_item_name_block"><span class="market_listing_item_name">${h.name}</span><br><span class="market_listing_game_name">Demo Game</span></div></div>`).join('');
+    <img id="history_row_${i}_event_1_image" class="market_listing_item_img" alt="">
+    <div class="market_listing_right_cell market_listing_their_price"><span class="market_table_value"><span class="market_listing_price"> ${h.price} </span></span></div>
+    <div class="market_listing_right_cell market_listing_listed_date can_combine"> ${h.date} </div>
+    <div class="market_listing_right_cell market_listing_listed_date can_combine"> ${h.listed || h.date} </div>
+    <div class="market_listing_right_cell market_listing_whoactedwith"><div class="market_listing_whoactedwith_name_block"></div></div>
+    <div class="market_listing_item_name_block"><span id="history_row_${i}_event_1_name" class="market_listing_item_name">${h.name}</span><br><span class="market_listing_game_name">Demo Game</span>
+      <div class="market_listing_listed_date_combined">Listed: ${h.listed || h.date}</div></div></div>`).join('');
   return shell('Market', `<section><div id="tabContentsMyListings">${rows}</div></section>
     ${state.history ? `<div id="tabContentsMyMarketHistory"><div id="tabContentsMyMarketHistoryRows">${hist}</div></div>` : ''}<div id="mainContents"></div>`,
     `var g_steamID=${jsonIn(state.viewer)}, g_sessionID='e2e-session', g_rgWalletInfo=${jsonIn(state.wallet)};`);
@@ -116,6 +124,13 @@ async function handle({ entry: e, state, json, send, html }) {
     if (p.startsWith('/market/removelisting/')) return json([]);
     if (p === '/market/mylistings' || p === '/market/mylistings/') {
       return json({ success: true, total_count: state.listings.length, listings: state.listings.map((l) => ({ listingid: l.id, price: l.price, time_created: Math.floor(Date.now() / 1000), asset: { appid: 730, contextid: '2', id: l.assetid, amount: String(l.amount), market_hash_name: l.hash } })), listings_to_confirm: [] });
+    }
+    // Today's item page: a React app with a short code in its address; the item's name is only in the page data.
+    if (p === '/market/listings/730/G18F91F3004') {
+      const data = { route: '/market/listings/:appid/:name/:bucket?', loaderData: [JSON.stringify({ steamid: '0' }), 'true',
+        JSON.stringify({ success: true, appid: 730, initialSelectedBucketID: 'Demo Supply Case', buckets: [{ bucket_id: 'Demo Supply Case' }], listingQuery: { appid: 730, strItemName: 'G18F91F3004' } })] };
+      return html(shell('Demo Supply Case - Steam Community Market', `<script type="application/json" id="valve-ssr-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>
+        <div id="CommunityTemplate" data-react-nav-root="CommunityTemplate"><h1>Steam Community Market</h1></div>`));
     }
     if (p.startsWith('/market/listings/')) return html(shell('Item', `<div class="market_listing_largeimage"></div>
       <div class="market_listing_row" id="mylisting_1"><span class="market_listing_price">$9.00</span></div>

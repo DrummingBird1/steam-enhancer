@@ -287,10 +287,16 @@
       )));
   }
 
+  // The item's app and market name. Today's item page puts a short code in the address instead of the name, so
+  // the page's own data comes first; the address is for the classic page.
+  let pageItem;
   function listingNameFromUrl() {
+    if (pageItem === undefined) pageItem = SE.marketMath.itemFromPageData(document.getElementById('valve-ssr-data')?.textContent || '');
+    if (pageItem) return pageItem;
     const parts = location.pathname.split('/').filter(Boolean);
     const appid = parts[parts.indexOf('listings') + 1];
-    const name = decodeURIComponent(parts[parts.indexOf('listings') + 2] || '');
+    let name = '';
+    try { name = decodeURIComponent(parts[parts.indexOf('listings') + 2] || ''); } catch { /* a stray % */ }
     return { appid, name };
   }
 
@@ -345,20 +351,19 @@
     }
   }
   function copyHash() {
-    const name = decodeURIComponent(location.pathname.split('/').pop());
+    const { name } = listingNameFromUrl();
+    if (!name) return;
     navigator.clipboard.writeText(name).then(() => { SE.$('#se-mkt-out').textContent = SE.t('mktCopied', name); });
   }
   function openSCMHistory() {
-    const parts = location.pathname.split('/').filter(Boolean);
-    const appid = parts[parts.indexOf('listings') + 1];
-    const name = parts[parts.indexOf('listings') + 2];
+    const { appid, name } = listingNameFromUrl();
+    if (!appid || !name) return;
     window.open(`https://steamdb.info/app/${appid}/?market=${encodeURIComponent(name)}`, '_blank');
   }
 
   async function salesSummary() {
-    const parts = location.pathname.split('/').filter(Boolean);
-    const appid = parts[parts.indexOf('listings') + 1];
-    const name = decodeURIComponent(parts[parts.indexOf('listings') + 2] || '');
+    const { appid, name } = listingNameFromUrl();
+    if (!appid || !name) return;
     const out = SE.$('#se-mkt-out');
     out.textContent = SE.t('mktFetching');
     const r = await SE.api.marketPriceOverview(appid, name);

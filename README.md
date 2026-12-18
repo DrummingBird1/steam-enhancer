@@ -104,7 +104,7 @@ A panel above Steam's own wishlist, built from Steam's wishlist and store data �
 
 ## Privacy
 
-Steam Enhancer **does not collect, transmit, or sell any personal data**. Settings live in the browser's own storage and never go to us: switches in `storage.sync` (synced through your browser profile), and API keys, custom CSS, notes, targets and histories in `storage.local`, in this browser only. Network requests are made directly from your browser to:
+Steam Enhancer **does not collect, transmit, or sell any personal data**. Settings live in the browser's own storage and never go to us: switches in `storage.sync` (synced through your browser profile), and API keys, custom CSS, notes, targets and histories in `storage.local`, in this browser only (a key that a 1.x version had synced keeps its synced copy until you clear it or a later version removes it). Network requests are made directly from your browser to:
 
 - Steam (storefront, community, market, and the public wishlist / store-item Web APIs) — only when you're on a Steam page, or for the background checks you turn on
 - IsThereAnyDeal — only to look up prices for the games you're viewing (or have alerts on), using **your own free API key** (Options → Prices & keys); never baked into the extension

@@ -195,6 +195,7 @@ const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)'
   });
   await t('an offer that fills in slowly is not a change, a later one is', async (p) => {
     await open(p, TRADE, '#se-trade-summary');
+    assert.ok(await p.locator('#se-trade-summary + #trade_area').count(), 'the summary sits right above both sides of the trade');
     await p.waitForTimeout(1200);
     await addItem(p, '#their_slots', ITEMS[1]);
     await p.waitForTimeout(5000);
@@ -294,9 +295,9 @@ const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)'
     assert.match(await p.locator('#se-ledger').innerText(), /2 rows/);
     s.state.history = null;
   });
-  await t('market ledger: the year comes from the order of the rows, months in German, Russian, Portuguese and Hebrew', async (p) => {
+  await t('market ledger: the year comes from the order of the rows, months in German, Russian, Portuguese and Hebrew, from the acted-on date', async (p) => {
     const y = new Date().getFullYear();
-    s.state.history = [{ sign: '+', price: '$1.00', date: '1 Jan', name: 'A' }, { sign: '-', price: '$2.00', date: '31 Dez', name: 'B' },
+    s.state.history = [{ sign: '+', price: '$1.00', date: '1 Jan', listed: '28 Nov', name: 'A' }, { sign: '-', price: '$2.00', date: '31 Dez', listed: '2 Okt', name: 'B' },
       { sign: '+', price: '$1.00', date: '3 дек.', name: 'C' }, { sign: '+', price: '$1.00', date: '2 de nov.', name: 'D' },
       { sign: '+', price: '$1.00', date: '20 בינו׳', name: 'E' }];
     await open(p, MARKET, '#se-ledger');
@@ -429,6 +430,15 @@ const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)'
     await p.locator('#se-mkt-tools button').first().click();
     await p.waitForFunction(() => /\d/.test(document.querySelector('#se-mkt-out').textContent), null, { timeout: 15000 });
     assert.match(await p.locator('#se-mkt-out').innerText(), /1\.15/);
+  });
+  await t('today\'s market item page: the tools ask about the item, not the short code in the address', async (p) => {
+    s.state.prices = { [CASE]: { low: 110, median: 115 } };
+    await open(p, 'https://steamcommunity.com/market/listings/730/G18F91F3004', '#se-mkt-tools.se-market-float');
+    await p.locator('#se-mkt-tools button', { hasText: /sales/i }).first().click();
+    await p.waitForFunction(() => /\d/.test(document.querySelector('#se-mkt-out').textContent), null, { timeout: 15000 });
+    const asked = s.log.filter((e) => e.path === '/market/priceoverview/').map((e) => e.query.get('market_hash_name'));
+    assert.deepStrictEqual([...new Set(asked)], [CASE]);
+    assert.strictEqual(await p.locator('#CommunityTemplate [class^="se-"]').count(), 0, 'something went inside the React tree');
   });
   await t('library with your own key: all games and playtime, not only the rows on the page', async (p) => {
     await keys({ steamWebApiKey: 'e2e' });

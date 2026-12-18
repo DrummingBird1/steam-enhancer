@@ -59,16 +59,18 @@
     // Returns the previous entry, or null if there's none in this currency.
     async record(appid, price, currency) {
       if (!appid || price == null) return null;
-      return new Promise((r) => chrome.storage.local.get([PRICEHIST_KEY], (d) => {
-        const all = d[PRICEHIST_KEY] || {};
-        const prev = sameCurrency(all[appid], currency) ? all[appid] : null;
+      let prev = null;
+      await SE.updateLocal(PRICEHIST_KEY, (stored) => {
+        const all = stored || {};
+        prev = sameCurrency(all[appid], currency) ? all[appid] : null;
         const now = Date.now();
-        const series = prev?.series || (prev ? [[prev.ts, prev.price]] : []);
+        const series = prev?.series ? [...prev.series] : (prev ? [[prev.ts, prev.price]] : []);
         // Only changes are interesting; a step chart holds the price in between.
         if (!series.length || series[series.length - 1][1] !== price) series.push([now, price]);
         all[appid] = { price, currency: currency || prev?.currency || null, ts: now, series: series.slice(-SERIES_MAX) };
-        chrome.storage.local.set({ [PRICEHIST_KEY]: all }, () => r(prev || null));
-      }));
+        return all;
+      });
+      return prev || null;
     },
     async get(appid, currency) {
       return new Promise((r) => chrome.storage.local.get([PRICEHIST_KEY], (d) => {

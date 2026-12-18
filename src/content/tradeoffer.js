@@ -48,7 +48,8 @@
 
   function insertSummaryBox() {
     if (SE.$('#se-trade-summary')) return;
-    const anchor = SE.$('#trade_box') || SE.$('.trade_partner_headline') || document.body.firstElementChild;
+    // Today's trade offer page has #trade_area (both sides and the buttons); #trade_box is the older layout.
+    const anchor = SE.$('#trade_area') || SE.$('#trade_box') || SE.$('.trade_partner_header') || SE.$('.trade_partner_headline') || document.body.firstElementChild;
     anchor?.parentElement?.insertBefore(SE.el('section', { id: 'se-trade-summary', class: 'se-panel', dir: SE.uiDir(), 'aria-label': SE.t('tradeSummary') },
       SE.el('div', { class: 'se-panel-h' }, SE.t('tradeSummary'), ' ', SE.tag('Beta', 'info')),
       SE.el('div', { id: 'se-trade-changes', role: 'alert' }),

@@ -41,7 +41,8 @@
       if (!best) return null;
       return {
         price: best.price.amount, regular: best.regular?.amount, cut: best.cut,
-        shop: best.shop?.name, url: best.url, currency: best.price.currency
+        // Only a web address becomes a link: anything else (javascript:, data:) from a bad answer is dropped.
+        shop: best.shop?.name, url: /^https:\/\//i.test(String(best.url || '')) ? best.url : null, currency: best.price.currency
       };
     },
 

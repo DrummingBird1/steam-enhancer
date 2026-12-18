@@ -62,8 +62,11 @@ signed-in Steam account yet; `docs/TESTING-2.0.0.md` is the list for that.
   Portuguese and Hebrew.
 
 ### Changed
-- **API keys stay in this browser.** They are moved out of synced storage on
-  update, and a backup leaves them out unless you tick the box for it.
+- **API keys stay in this browser.** They are copied to local storage on
+  update, and a backup leaves them out unless you tick the box for it. A key
+  that 1.x had already put in synced storage stays there for now, so another
+  computer that has not updated yet keeps its keys; clearing the key removes
+  that copy, and a later version removes it for good.
 - **Price targets remember their currency.** A target in another currency than
   the store's is paused and says so, instead of being compared as a bare number.
 - Market prices, game prices, IsThereAnyDeal and friends' libraries each have a
@@ -81,6 +84,23 @@ signed-in Steam account yet; `docs/TESTING-2.0.0.md` is the list for that.
   the other four languages; the icon and the Edge logo stay in `store-assets/`.
 
 ### Fixed
+- Market item pages: the tools ask about the right item again. Steam now puts a
+  short code in the address of an item page instead of its name; the name is
+  now read from the page itself.
+- The trade summary sits above both sides of the trade again, as it did on
+  Steam's older trade page.
+- Wishlist, price-target and free-game checks and cache clean-up run on time.
+  Every browser start used to restart their clocks, so a browser used for less
+  than an hour at a time never checked.
+- When local storage gets full, old cached answers make room. Your notes,
+  targets and histories are no longer the ones that fail to save.
+- Several store tabs opened at once no longer overwrite each other's price
+  history or hours played.
+- Going back to an older version no longer opens the what's-new page, and a
+  what's-new page due at browser start waits for the first window instead of
+  being lost. Restoring a backup no longer brings back a closed update summary.
+- More than three free games at once: the rest are announced on the next check
+  instead of being skipped.
 - The review filter and the most helpful review work again. Steam now draws its
   review section with React, and the old review cards are gone. Both now use a
   sample of 100 reviews (the same data that section loads) and show their

@@ -1,0 +1,9 @@
+{
+ "route": "/market/listings/:appid/:name/:bucket?",
+ "loaderData": [
+  "{\"steamid\": \"0\"}",
+  "{\"steamid\": \"0\"}",
+  "true",
+  "{\"success\": true, \"appid\": 730, \"initialSelectedBucketID\": \"Chroma 2 Case\", \"initialFallbackBucketID\": \"Chroma 2 Case\", \"buckets\": [{\"bucket_id\": \"Chroma 2 Case\", \"localized_name\": \"Waffenkiste „Chroma 2“\", \"min_price\": \"1225\"}], \"listingQuery\": {\"appid\": 730, \"strItemName\": \"G18F91F3004\"}}"
+ ]
+}

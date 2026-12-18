@@ -55,7 +55,9 @@ const data = JSON.parse(fs.readFileSync(fs.existsSync(fixture) ? fixture : path.
     const one = await read(b);
     const keys = data.sync.se_settings_v1;
     assert.notStrictEqual(one.v, version);
-    for (const k of ['itadApiKey', 'steamWebApiKey', 'customCss']) assert.ok(!(k in one.sync.se_settings_v1), `${k} is still synced`);
+    assert.ok(!('customCss' in one.sync.se_settings_v1), 'customCss is still synced');
+    // A key 1.x synced keeps its synced copy, so a second computer that has not updated yet keeps working.
+    for (const k of ['itadApiKey', 'steamWebApiKey']) assert.strictEqual(one.sync.se_settings_v1[k], keys[k], `${k} left sync`);
     for (const k of ['itadApiKey', 'steamWebApiKey']) if (keys[k]) assert.strictEqual(one.local.se_settings_local_v1[k], keys[k]);
     for (const [k, v] of Object.entries(keys)) if (!/ApiKey|customCss/.test(k)) assert.deepStrictEqual(one.sync.se_settings_v1[k], v, k);
     for (const [k, v] of Object.entries(data.local)) if (!/targets|settings_local|se_collections/.test(k)) assert.deepStrictEqual(one.local[k], v, k);

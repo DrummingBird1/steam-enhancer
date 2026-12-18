@@ -307,7 +307,7 @@ async function clearBlocklist() {
 // Everything the user made: settings plus notes, alert prices, blocklist,
 // price/trade/inventory history, alert history. Not the network cache
 // ("c:" keys) or per-browser bookkeeping, which rebuild themselves.
-const NOT_BACKED_UP = /^(c:|se_show_|se_last_seen_version$|se_detected_country$|se_wallet_currency$|se_collections$|se_item_nameids$|se_schema$|se_before_2_0$|se_bg_cache_v1$|se_cache_v1$|fx:)/;
+const NOT_BACKED_UP = /^(c:|se_show_|se_last_seen_version$|se_detected_country$|se_wallet_currency$|se_collections$|se_item_nameids$|se_schema$|se_before_2_0$|se_bg_cache_v1$|se_cache_v1$|se_update_summary$|se_whatsnew_pending$|fx:)/;
 
 const KEY_FIELDS = ['itadApiKey', 'steamWebApiKey'];
 const LOCAL_SETTINGS = 'se_settings_local_v1', SYNC_SETTINGS = 'se_settings_v1';

@@ -52,6 +52,19 @@
 
   SE.sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
+  // Read one key of chrome.storage.local, change it, write it back, with no other tab of this site in between
+  // (ten store tabs opened at once each added their game to the same map, and the last one wrote over the rest).
+  // `change` gets the stored value and returns the new one. Where Web Locks are missing, it just runs.
+  SE.updateLocal = (key, change) => {
+    const run = async () => {
+      const cur = (await chrome.storage.local.get([key]))[key];
+      const next = await change(cur);
+      await chrome.storage.local.set({ [key]: next });
+      return next;
+    };
+    return globalThis.navigator?.locks ? navigator.locks.request(`se-store-${key}`, run) : run();
+  };
+
   // Extract Steam app/sub/bundle id from URL or element href.
   SE.extractAppId = (url) => {
     const m = String(url || location.href).match(/\/app\/(\d+)/);

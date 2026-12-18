@@ -94,7 +94,8 @@ async function firefox(port) {
     await wait(3000);
     await t('update from the older version: settings, keys and targets', async () => {
       const o = await inExt('Promise.all([browser.storage.sync.get(null), browser.storage.local.get(null), browser.runtime.getManifest().version])');
-      assert.ok(!('itadApiKey' in o[0].se_settings_v1));
+      // The synced copy stays for computers that have not updated yet (see src/lib/migrate.js).
+      assert.strictEqual(o[0].se_settings_v1.itadApiKey, data.sync.se_settings_v1.itadApiKey);
       assert.strictEqual(o[1].se_settings_local_v1.itadApiKey, data.sync.se_settings_v1.itadApiKey);
       assert.strictEqual(o[1].se_wishlist_targets['620'].amount, 9.99);
       assert.deepStrictEqual(o[1].se_notes_v1, data.local.se_notes_v1);
