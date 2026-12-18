@@ -75,6 +75,8 @@ signed-in Steam account yet; `docs/TESTING-2.0.0.md` is the list for that.
   price.
 - The hold button works with mouse, touch, Space and Enter, and opens Steam's
   button only when you let go.
+- Store pictures: the English set moved to `store-assets/localized/en/`, next to
+  the other four languages; the icon and the Edge logo stay in `store-assets/`.
 
 ### Fixed
 - The review filter and the most helpful review work again. Steam now draws its

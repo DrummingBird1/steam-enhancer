@@ -73,7 +73,7 @@ function card(l, [head, hi, points], img, wide) {
 async function language(key) {
   const l = L[key], s = await start();
   const b = await chromium(root, s.port, { locale: l.locale, scale: 2 });
-  const dir = key === 'en' ? out : path.join(out, 'localized', l.dir);
+  const dir = path.join(out, 'localized', l.dir);
   fs.mkdirSync(dir, { recursive: true });
   const money = (cents) => new Intl.NumberFormat(l.locale === 'he' ? 'en' : l.locale, { style: 'currency', currency: l.cur }).format(cents / 100);
   const at = (usd) => Math.round(usd * l.rate);
@@ -148,16 +148,16 @@ async function language(key) {
 
   // Every language gets its own tile and banner (store pictures per language); the logo has no text.
   {
-    const tile = async (name, w, h, html) => {
+    const tile = async (name, w, h, html, to = dir) => {
       await frame.setViewportSize({ width: w, height: h });
       await frame.setContent(`<!doctype html><html lang="${l.locale}" dir="${l.dir === 'he' ? 'rtl' : 'ltr'}"><meta charset="utf-8"><style>${CSS}body{width:${w}px;height:${h}px;overflow:hidden}.c{border-radius:50%;background:linear-gradient(135deg,#67c1f5,#417a9b);border:.012em solid #fff;color:#fff;font-weight:700;display:grid;place-items:center;flex:none}</style><body>${html}</body>`);
-      await frame.screenshot({ path: path.join(dir, name), scale: 'css' });
+      await frame.screenshot({ path: path.join(to, name), scale: 'css' });
     };
     const ball = (d) => `<div class="c" dir="ltr" style="width:${d}px;height:${d}px;font-size:${d * 0.48}px;border-width:${Math.max(2, d / 100)}px">S+</div>`;
     const flex = (pad, gap) => `display:flex;align-items:center;height:100%;padding:0 ${pad}px;gap:${gap}px`;
     await tile('promo-small-440x280.png', 440, 280, `<div style="${flex(26, 20)}">${ball(112)}<div><h1 style="font-size:33px">Steam Enhancer</h1><div style="font-size:19px;line-height:1.3;margin-top:10px;color:#67c1f5">${esc(l.tag)}</div></div></div>`);
     await tile('promo-marquee-1400x560.png', 1400, 560, `<div style="${flex(100, 70)}">${ball(340)}<div><h1 style="font-size:88px">Steam Enhancer</h1><div style="font-size:42px;margin-top:16px;color:#67c1f5">${esc(l.tag)}</div><div style="font-size:24px;margin-top:26px;color:#a9b8c6">${esc(l.sub)}</div></div></div>`);
-    if (key === 'en') await tile('edge-logo-300x300.png', 300, 300, `<div style="display:grid;place-items:center;height:100%">${ball(248)}</div>`);
+    if (key === 'en') await tile('edge-logo-300x300.png', 300, 300, `<div style="display:grid;place-items:center;height:100%">${ball(248)}</div>`, out);
   }
   await b.close();
   s.stop();

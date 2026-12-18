@@ -6,10 +6,17 @@ Texts and images for the Chrome Web Store, Firefox Add-ons (AMO) and Microsoft E
 
 Made by `scripts/store-shots.js` from the extension itself, running against a local stand-in for Steam. The games, items, prices and trade partner are invented, and every screenshot says so. No account, name or balance is in them.
 
+Language-neutral, in this folder:
+
 | File | Size | For |
 |---|---|---|
 | `store-icon-128x128.png` | 128×128 | Chrome store icon (96×96 artwork with 16 px of space) |
 | `edge-logo-300x300.png` | 300×300 | Edge logo |
+
+One full set per language in `localized/<lang>/`: English (`en`, the default listing), Hebrew (`he`), German (`de`), Russian (`ru`) and Portuguese (`pt_BR`), with prices in $, ₪, €, $ and R$:
+
+| File | Size | For |
+|---|---|---|
 | `promo-small-440x280.png` | 440×280 | Small promo tile (Chrome, Edge) |
 | `promo-marquee-1400x560.png` | 1400×560 | Large promo tile (Chrome, Edge), optional |
 | `screenshot-1-store-page.png` | 1280×800 | Price chart and regional prices |
@@ -18,7 +25,7 @@ Made by `scripts/store-shots.js` from the extension itself, running against a lo
 | `screenshot-4-trade-offer.png` | 1280×800 | Trade offer with a replaced copy |
 | `screenshot-5-options.png` | 1280×800 | Keys and settings |
 
-`localized/<lang>/` holds the same five screenshots, the small tile and the marquee in Hebrew (`he`), German (`de`), Russian (`ru`) and Portuguese (`pt_BR`), with prices in ₪, €, $ and R$. Every language in `_locales/` has a full set; the store listing in a language uses that language's pictures. In Chrome's dashboard pick the language first and then upload that folder. The tile and marquee texts in other languages are machine translations.
+Every language in `_locales/` has a full set; the store listing in a language uses that language's pictures. In Chrome's dashboard pick the language first and then upload that folder. The tile and marquee texts in languages other than English are machine translations.
 
 Make them again after a change in the interface:
 
