@@ -3,7 +3,7 @@
 // through the pages the anonymous smoke test can't reach, and reports
 // PASS / FAIL / SKIP per tool. Developer tooling: not shipped, not run by CI.
 //
-//   node scripts/signed-in-check.js [--no-wait] [--trade-url <tradeoffer url>]
+//   node tests/signed-in-check.js [--no-wait] [--trade-url <tradeoffer url>]
 //
 // How it works: it launches a fresh Chromium/Chrome profile in a temp folder
 // with this repo loaded as an unpacked extension and opens Steam's sign-in
@@ -22,7 +22,7 @@
 //
 //   PLAYWRIGHT_CORE=/path/to/node_modules/playwright-core \
 //   CHROME_PATH="C:/Program Files/Google/Chrome/Application/chrome.exe" \
-//   node scripts/signed-in-check.js
+//   node tests/signed-in-check.js
 //
 // Notes learned the hard way: a command-line-loaded extension is DISABLED if
 // you reload it from chrome://extensions or chrome.runtime.reload(), so to
@@ -37,7 +37,7 @@ const os = require('os');
 const path = require('path');
 const readline = require('readline');
 
-const ROOT = path.resolve(__dirname, '..');
+const ROOT = path.resolve(__dirname, '..', 'extension');
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };

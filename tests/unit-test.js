@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Standalone unit tests for the pure (non-DOM) logic in src/lib/utils.js —
 // NOT loaded by the extension. No dependencies (plain Node assert), no
-// network. Run with: node scripts/unit-test.js
+// network. Run with: node tests/unit-test.js
 //
-// Complements scripts/smoke-test.js, which checks live endpoints/markup but
+// Complements tests/smoke-test.js, which checks live endpoints/markup but
 // can't catch a regression in pure parsing/formatting logic. This can, and
 // runs instantly with no network calls.
 
@@ -21,7 +21,7 @@ const sandbox = { console };
 sandbox.window = sandbox;
 vm.createContext(sandbox);
 for (const file of ['targets.js', 'migrate.js', 'utils.js', 'currency.js', 'itad.js', 'prices.js', 'wishlist.js', 'chart.js', 'market.js', 'alerts.js', 'health.js', 'steamdata.js', 'wallet-rules.js', 'sell-calc.js', 'trade-summary.js', 'ledger.js', 'library-stats.js', 'playtime.js', 'review-sample.js']) {
-  const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'lib', file), 'utf8');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'extension', 'src', 'lib', file), 'utf8');
   vm.runInContext(src, sandbox, { filename: file });
 }
 const SE = sandbox.window.SteamEnhancer;
@@ -33,7 +33,7 @@ function t(name, fn) {
   catch (e) { failed++; console.log(`FAIL  ${name}`); console.log(`      ${e.message}`); }
 }
 
-// Real or doc-shaped API responses, see scripts/fixtures/.
+// Real or doc-shaped API responses, see tests/fixtures/.
 const fixture = (name) => JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', name), 'utf8'));
 
 console.log('SE.parsePrice');
@@ -924,7 +924,7 @@ t('store currency is what Steam charges in, not the national one', () => {
 // The scheduler is an ES module (the service worker's only one), and its tests take turns with a fake clock.
 (async () => {
   console.log('scheduler');
-  const { createScheduler } = await import('../src/background/scheduler.js');
+  const { createScheduler } = await import('../extension/src/background/scheduler.js');
   const ta = async (name, fn) => {
     try { await fn(); passed++; console.log(`  OK  ${name}`); }
     catch (e) { failed++; console.log(`FAIL  ${name}`); console.log(`      ${e.message}`); }

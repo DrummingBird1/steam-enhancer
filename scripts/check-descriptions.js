@@ -8,7 +8,7 @@ const path = require('path');
 
 const root = path.join(__dirname, '..');
 const dir = path.join(root, 'store-assets', 'descriptions');
-const version = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8')).version;
+const version = JSON.parse(fs.readFileSync(path.join(root, 'extension', 'manifest.json'), 'utf8')).version;
 
 const LINKS = [
   'https://solvaris-website.pages.dev/projects/steam-enhancer/',
@@ -38,7 +38,7 @@ const MIN = 250, MAX = 10000;
 const SECTIONS = ['🔒', '🆕', '🔗'];
 
 const problems = [];
-const locales = fs.readdirSync(path.join(root, '_locales')).filter((d) => fs.statSync(path.join(root, '_locales', d)).isDirectory());
+const locales = fs.readdirSync(path.join(root, 'extension', '_locales')).filter((d) => fs.statSync(path.join(root, 'extension', '_locales', d)).isDirectory());
 for (const loc of locales) {
   const file = path.join(dir, `${loc}.txt`);
   if (!fs.existsSync(file)) { problems.push(`${loc}: no store-assets/descriptions/${loc}.txt`); continue; }

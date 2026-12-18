@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // Makes the store images in store-assets/ from the extension itself: it runs in a real browser against the local
-// stand-in for Steam (scripts/e2e), with invented games and items, and the captures are placed on captioned pages.
+// stand-in for Steam (tests/e2e), with invented games and items, and the captures are placed on captioned pages.
 // Usage: SE_PLAYWRIGHT=<folder with playwright-core> node scripts/store-shots.js [language ...]
 const fs = require('fs');
 const path = require('path');
-const { start } = require('./e2e/server');
-const { chromium } = require('./e2e/browser');
-const { ITEMS } = require('./e2e/pages');
+const { start } = require('../tests/e2e/server');
+const { chromium } = require('../tests/e2e/browser');
+const { ITEMS } = require('../tests/e2e/pages');
 
 const root = path.join(__dirname, '..');
 const out = path.join(root, 'store-assets');
@@ -83,7 +83,7 @@ function card(l, [head, hi, points], img, wide) {
 
 async function language(key) {
   const l = L[key], s = await start();
-  const b = await chromium(root, s.port, { locale: l.locale, scale: 2 });
+  const b = await chromium(path.join(root, 'extension'), s.port, { locale: l.locale, scale: 2 });
   const dir = path.join(out, 'localized', l.dir);
   fs.mkdirSync(dir, { recursive: true });
   const money = (cents) => new Intl.NumberFormat(l.locale === 'he' ? 'en' : l.locale, { style: 'currency', currency: l.cur }).format(cents / 100);

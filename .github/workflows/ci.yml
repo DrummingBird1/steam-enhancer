@@ -18,7 +18,7 @@ jobs:
           node-version: 20
 
       - name: Unit tests
-        run: node scripts/unit-test.js
+        run: node tests/unit-test.js
 
       - name: Manifest and i18n consistency
         run: node scripts/check-manifest.js
@@ -29,4 +29,4 @@ jobs:
       - name: Locale files match scripts/gen-locales.js
         run: |
           node scripts/gen-locales.js
-          git diff --exit-code -- _locales/ || (echo "::error::_locales is out of date — run node scripts/gen-locales.js and commit" && exit 1)
+          git diff --exit-code -- extension/_locales/ || (echo "::error::extension/_locales is out of date — run node scripts/gen-locales.js and commit" && exit 1)

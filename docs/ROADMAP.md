@@ -1,8 +1,8 @@
 # Roadmap
 
-**🌐 עברית: ראו את [README.he.md](README.he.md) לסקירת הפרויקט. מפת הדרכים כתובה באנגלית.**
+**🌐 עברית: ראו את [README.he.md](readme/README.he.md) לסקירת הפרויקט. מפת הדרכים כתובה באנגלית.**
 
-This is an informal, best-effort list of what Steam Enhancer may work on next. It is not a commitment and has no dates. Priorities follow what breaks, what users ask for, and the maintainer's free time. Current version: **2.0.0** (see [CHANGELOG.md](CHANGELOG.md); what was checked in it: [docs/PLAN-2.0.0.md](docs/PLAN-2.0.0.md); earlier plans: [1.5.0](docs/PLAN-1.5.0.md), [1.6.0](docs/PLAN-1.6.0.md)).
+This is an informal, best-effort list of what Steam Enhancer may work on next. It is not a commitment and has no dates. Priorities follow what breaks, what users ask for, and the maintainer's free time. Current version: **2.0.0** (see [CHANGELOG.md](../CHANGELOG.md); what was checked in it: [docs/PLAN-2.0.0.md](PLAN-2.0.0.md); earlier plans: [1.5.0](PLAN-1.5.0.md), [1.6.0](PLAN-1.6.0.md)).
 
 > Unofficial. Not affiliated with Valve, Augmented Steam, or Steam Inventory Helper.
 
@@ -28,7 +28,7 @@ This is an informal, best-effort list of what Steam Enhancer may work on next. I
 
 Nothing here is promised.
 
-- **Signed-in check of 2.0.0** ([docs/TESTING-2.0.0.md](docs/TESTING-2.0.0.md)): the sell desk's numbers against Steam's own window, real trade offers, real API keys, a wallet with a different price step.
+- **Signed-in check of 2.0.0** ([docs/TESTING-2.0.0.md](TESTING-2.0.0.md)): the sell desk's numbers against Steam's own window, real trade offers, real API keys, a wallet with a different price step.
 - **More of Trade Guard.** 2.0.0 shows changes in an offer. Warnings about new or private accounts, trade holds and look-alike names are still open. *Needs real trade offers to tune before it ships.*
 
 ## Ideas

@@ -1,4 +1,4 @@
-// The fake Steam pages and API answers for scripts/e2e. Items, names and ids are invented. Only the parts of Steam's
+// The fake Steam pages and API answers for tests/e2e. Items, names and ids are invented. Only the parts of Steam's
 // markup and globals the extension reads are here.
 const demo = require('./demo');
 const ITEMS = [

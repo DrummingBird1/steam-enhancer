@@ -8,17 +8,17 @@ The full code tour (layout, conventions, external-API table, pitfalls) is in **[
 No build step, no dependencies for the checks (Node 18+).
 
 ```bash
-node scripts/unit-test.js          # pure logic in src/lib, instant, no network
-node scripts/check-manifest.js     # manifest file refs + every i18n key used in src/ exists
+node tests/unit-test.js            # pure logic in extension/src/lib, instant, no network
+node scripts/check-manifest.js     # manifest file refs + every i18n key used in extension/src/ exists
 node scripts/check-descriptions.js # store-assets/descriptions: one per locale, all links, no Markdown
-node scripts/gen-locales.js        # regenerate _locales/*/messages.json (then `git diff _locales/` must be what you intended)
-node scripts/smoke-test.js         # live, read-only requests to public Steam endpoints (network)
+node scripts/gen-locales.js        # regenerate extension/_locales/*/messages.json (then `git diff extension/_locales/` must be what you intended)
+node tests/smoke-test.js           # live, read-only requests to public Steam endpoints (network)
 node scripts/package.js            # builds dist/{chrome,edge,firefox}/steam-enhancer-<browser>-vX.Y.Z.zip + dist/SHA256SUMS (git-ignored)
 ```
 
 CI (`.github/workflows/ci.yml`) runs the first four on every PR. All must pass before merge.
-Load the extension: `chrome://extensions` → Developer mode → Load unpacked → repo root.
-Signed-in checks (`scripts/signed-in-check.js`) need playwright-core and a human who signs in; agents never handle Steam credentials.
+Load the extension: `chrome://extensions` → Developer mode → Load unpacked → the `extension/` folder.
+Signed-in checks (`tests/signed-in-check.js`) need playwright-core and a human who signs in; agents never handle Steam credentials.
 
 ## Rules that are easy to break
 
@@ -30,7 +30,7 @@ Signed-in checks (`scripts/signed-in-check.js`) need playwright-core and a human
 - **Money:** wallet currency via `SE.walletCurrency()`; refuse to list when unknown; `sellitem` takes the after-fee amount (`SE.marketFees`).
 - **Big API answers are reduced in the service worker before caching** (`chrome.storage.local` is 10 MB).
 - **Don't widen `host_permissions`**, don't ship API keys, don't copy code or assets from Augmented Steam / Steam Inventory Helper, keep the "unofficial" disclaimer in docs.
-- If you add a pure helper to `src/lib/`, add a case to `scripts/unit-test.js`. If you add an endpoint, add a row to the table in `CLAUDE.md` and a check to `scripts/smoke-test.js` when it can be verified anonymously.
+- If you add a pure helper to `src/lib/`, add a case to `tests/unit-test.js`. If you add an endpoint, add a row to the table in `CLAUDE.md` and a check to `tests/smoke-test.js` when it can be verified anonymously.
 
 ## This repo is public
 
@@ -41,13 +41,14 @@ Everything tracked is world-readable. Never commit local paths (`C:\Users\…`),
 - Work on a branch (`feat/…`, `fix/…`, `docs/…`, `release/X.Y.Z`); `main` changes only through a PR.
 - Don't push, merge, tag, publish a GitHub release or delete branches unless the maintainer asked for exactly that.
 - Commit messages: short imperative subject, body says *why*. One concern per PR; update `CHANGELOG.md` under `[Unreleased]`.
-- Release (maintainer-driven): bump `version` in `manifest.json` only → CHANGELOG section → `node scripts/package.js` → merge PR → tag `vX.Y.Z` → GitHub release with the ZIP → Chrome Web Store upload (human step). Store texts live in `store-assets/` (EN + `listing/{he,de,ru,pt_BR}.md`).
-- Layout: every store asset (screenshots and promo images per language, logos, icon sources, descriptions, listing texts, privacy policy) lives in `store-assets/`; `icons/` stays where it is because the extension loads it. `dist/` holds only the packages that get uploaded, one folder per browser (`dist/chrome/`, `dist/edge/`, `dist/firefox/`) plus `dist/SHA256SUMS`, nothing else. Older packages and replaced assets move to `archive/<version>/` in the project root (git-ignored): never deleted, never overwritten.
+- Release (maintainer-driven): bump `version` in `extension/manifest.json` only → CHANGELOG section → `node scripts/package.js` → merge PR → tag `vX.Y.Z` → GitHub release with the ZIP → Chrome Web Store upload (human step). Store texts live in `store-assets/` (EN + `listing/{he,de,ru,pt_BR}.md`).
+- Root: only `README.md`, `LICENSE`, `CHANGELOG.md` and the agent files. The extension is in `extension/`, build and check scripts in `scripts/`, tests in `tests/` (unit, smoke, signed-in, e2e, fixtures), every other document in `docs/` (translated READMEs in `docs/readme/`). Local working files go in `.artifacts/` (git-ignored).
+- Layout: every store asset (screenshots and promo images per language, logos, icon sources, descriptions, listing texts, privacy policy) lives in `store-assets/`; `extension/icons/` is part of the extension, not a store asset. `dist/` holds only the packages that get uploaded, one folder per browser (`dist/chrome/`, `dist/edge/`, `dist/firefox/`) plus `dist/SHA256SUMS`, nothing else. Older packages and replaced assets move to `archive/<version>/` in the project root (git-ignored): never deleted, never overwritten.
 
 ## Where things stand
 
-- [`ROADMAP.md`](ROADMAP.md): shipped / next / ideas / deliberately set aside (read "set aside" before proposing a feature).
-- [`docs/`](docs): per-release plans and test checklists (`PLAN-*.md`, `TESTING-*.md`).
+- [`docs/ROADMAP.md`](docs/ROADMAP.md): shipped / next / ideas / deliberately set aside (read "set aside" before proposing a feature).
+- [`docs/`](docs): every other document (CONTRIBUTING, SECURITY, ROADMAP, per-release `PLAN-*.md` and `TESTING-*.md`); translated READMEs in `docs/readme/`.
 - [`CHANGELOG.md`](CHANGELOG.md): what each version contains.
 - Known limits and what has *not* been verified signed in are listed in the release PR description and in the plan's status table.
 

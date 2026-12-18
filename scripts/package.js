@@ -11,8 +11,9 @@
 //   node scripts/package.js --target firefox      one of them (--firefox is short for this)
 //   node scripts/package.js v1.5.0                package a tag (what was actually released)
 //
-// Every package holds only manifest.json, src/, icons/, _locales/ and LICENSE, taken from git as committed
-// (LF line endings, fixed timestamps), so the same commit always gives the same bytes and SHA-256. Packaging
+// Every package holds only manifest.json, src/, icons/, _locales/ (from extension/) and LICENSE, taken from git as
+// committed (LF line endings, fixed timestamps), so the same commit always gives the same bytes and SHA-256. Tags
+// from before extension/ existed (2.0.0 and older) are read from the repo root; the ZIP's layout is the same. Packaging
 // HEAD refuses when those paths have uncommitted changes. Older ZIPs in dist/ (and a same-named ZIP whose bytes
 // differ) move to archive/<version>/ in the project root (git-ignored; the main checkout's root, also when run
 // from a worktree) and are never overwritten there, so dist/ holds only the latest version.
@@ -30,7 +31,7 @@ const crypto = require('crypto');
 
 const root = path.join(__dirname, '..');
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
-const PATHS = ['manifest.json', 'src', 'icons', '_locales', 'LICENSE'];
+const EXT = ['manifest.json', 'src', 'icons', '_locales']; // under extension/ (at the root in tags before it)
 
 const ALLOWED = /^(manifest\.json|LICENSE|src\/[\w./-]+\.(js|css|html)|icons\/[\w.-]+\.png|_locales\/\w+\/messages\.json)$/;
 const TARGETS = ['chrome', 'firefox', 'edge'];
@@ -129,6 +130,9 @@ function makeZip(entries) {
 }
 
 const ref = args.find((a, i) => !a.startsWith('--') && i !== (ti >= 0 ? ti + 1 : -1)) || 'HEAD';
+const has = (r, f) => { try { git('cat-file', '-e', `${r}:${f}`); return true; } catch { return false; } };
+const prefix = has(ref, 'extension/manifest.json') ? 'extension/' : '';
+const PATHS = [...EXT.map((p) => prefix + p), 'LICENSE'];
 if (ref === 'HEAD') {
   const dirty = git('status', '--porcelain', '--', ...PATHS);
   if (dirty) {
@@ -137,7 +141,7 @@ if (ref === 'HEAD') {
   }
 }
 
-const manifest = JSON.parse(git('show', `${ref}:manifest.json`));
+const manifest = JSON.parse(git('show', `${ref}:${prefix}manifest.json`));
 const version = manifest.version;
 if (ref !== 'HEAD' && ref.replace(/^v/, '') !== version) {
   console.error(`Tag ${ref} has manifest version ${version} — they should match.`);
@@ -150,10 +154,12 @@ fs.mkdirSync(dist, { recursive: true });
 const projectRoot = path.dirname(path.resolve(root, git('rev-parse', '--git-common-dir').trim()));
 const archiveOf = (f) => path.join(projectRoot, 'archive', (f.match(/-v(\d+\.\d+\.\d+[^/]*?)\.zip$/) || [, 'unknown'])[1]);
 
-const files = git('ls-tree', '-r', '-z', '--name-only', ref, '--', ...PATHS).split('\0').filter(Boolean);
+const tracked = git('ls-tree', '-r', '-z', '--name-only', ref, '--', ...PATHS).split('\0').filter(Boolean);
+const inZip = (f) => (prefix && f.startsWith(prefix) ? f.slice(prefix.length) : f); // extension/src/x.js -> src/x.js
+const files = tracked.map(inZip);
 const odd = files.filter((f) => !ALLOWED.test(f));
 if (odd.length) { console.error('Files that do not belong in a package:\n' + odd.join('\n')); process.exit(1); }
-const blobs = new Map(files.map((f) => [f, execFileSync('git', ['show', `${ref}:${f}`], { cwd: root, maxBuffer: 64 * 1024 * 1024 })]));
+const blobs = new Map(tracked.map((f) => [inZip(f), execFileSync('git', ['show', `${ref}:${f}`], { cwd: root, maxBuffer: 64 * 1024 * 1024 })]));
 const from = ref === 'HEAD' ? git('rev-parse', '--short', 'HEAD') : ref;
 
 const wanted = only ? [only] : TARGETS;

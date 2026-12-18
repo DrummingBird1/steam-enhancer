@@ -928,7 +928,7 @@ function build(lang) {
 }
 
 const langs = { en: 'en', he: 'he', ru: 'ru', de: 'de', ptBR: 'pt_BR' };
-const root = path.join(__dirname, '..', '_locales');
+const root = path.join(__dirname, '..', 'extension', '_locales');
 for (const [key, dir] of Object.entries(langs)) {
   const outDir = path.join(root, dir);
   fs.mkdirSync(outDir, { recursive: true });
