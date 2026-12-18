@@ -25,8 +25,13 @@ const priceOf = (g, cc) => {
 const money = (amount, currency) => ({ amount, amountInt: cents(amount), currency });
 
 // A price log like IsThereAnyDeal's: it holds changes only, newest first.
-function history(g, cc, now = Date.now()) {
+function history(g, cc, now = Date.now(), shape) {
   const p = priceOf(g, cc), low = local(g.low, cc), day = 86400000;
+  // A given shape: [days ago, place between the historical low (0) and full price (1)] (store pictures).
+  if (shape) return shape.map(([ago, f]) => {
+    const amount = Math.round((low + (p.full - low) * f) * 100) / 100;
+    return { timestamp: new Date(now - ago * day).toISOString(), shop: { id: 61, name: 'Steam' }, deal: { price: money(amount, p.currency), regular: money(p.full, p.currency), cut: Math.round((1 - amount / p.full) * 100) } };
+  }).reverse();
   const steps = [[1080, 0], [940, 20], [926, 0], [760, 33], [746, 0], [560, 40], [546, 0], [400, 'low'], [386, 0], [210, 25], [196, 0], [6, g.cut]];
   return steps.map(([ago, cut]) => {
     const amount = cut === 'low' ? low : Math.round(p.full * (100 - cut)) / 100;
@@ -51,7 +56,7 @@ function answer({ host, path: p, query: q, body }, state) {
     if (!q.get('key')) return { __status: 403, reason: 'Missing api key' };
     const cc = q.get('country');
     if (p === '/games/lookup/v1') { const g = game(q.get('appid')); return { found: true, game: { id: `demo-${g.id}`, slug: 'demo', title: g.name } }; }
-    if (p === '/games/history/v2') return history(game(q.get('id').slice(5)), cc);
+    if (p === '/games/history/v2') return history(game(q.get('id').slice(5)), cc, Date.now(), state.priceShape);
     const ids = JSON.parse(body || '[]').map((i) => [i, game(i.slice(5))]);
     if (p === '/games/prices/v3') return ids.map(([id, g]) => { const v = priceOf(g, cc); return { id, deals: [{ shop: { id: 61, name: 'Steam' }, price: money(v.now, v.currency), regular: money(v.full, v.currency), cut: v.cut, url: 'https://isthereanydeal.com/' }] }; });
     if (p === '/games/storelow/v2') return ids.map(([id, g]) => ({ id, lows: [{ shop: { id: 61, name: 'Steam' }, price: money(Math.min(local(g.low, cc), priceOf(g, cc).now), cur(cc)), cut: 50, timestamp: new Date(Date.now() - 400 * 86400000).toISOString() }] }));

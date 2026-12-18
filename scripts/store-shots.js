@@ -131,6 +131,17 @@ async function language(key) {
   await p.waitForSelector('.se-wl-credit');
   await save(2, 'wishlist', l.wishlist, await p.locator('.se-wl-panel').screenshot(), true);
 
+  // For the banner only: the same panel with a believable year of prices (a slow decline with two sales).
+  s.state.priceShape = [[1080, 1], [420, 1], [365, 1], [330, .62], [316, 1], [250, .86], [190, .86], [160, .48], [146, .8], [100, .7], [60, .62], [36, .3], [24, .55], [6, .08]];
+  await p.setViewportSize({ width: 1180, height: 1400 });
+  await p.goto(`${STORE}/app/900020/`);
+  await p.waitForSelector('#se-panel svg');
+  await p.evaluate(() => { document.querySelector('.rightcol').style.width = '420px'; });
+  await p.waitForTimeout(500);
+  const bannerChart = await p.evaluate(() => { const c = document.querySelector('#se-panel .se-chart').getBoundingClientRect(), a = document.querySelector('#se-panel').getBoundingClientRect(); return { x: a.left + scrollX, y: c.top - 8 + scrollY, width: a.width, height: c.height + 14 }; });
+  const shotChartBanner = await p.screenshot({ clip: bannerChart, fullPage: true });
+  delete s.state.priceShape;
+
   await p.setViewportSize({ width: 1180, height: 1400 });
   await p.goto(`${COMMUNITY}/id/demo/inventory/`);
   await p.waitForSelector('#se-inv-toolbar');
@@ -193,9 +204,9 @@ async function language(key) {
         <div style="display:flex;align-items:center;gap:16px">${ball(84)}<h1 style="font-size:35px">Steam<br>Enhancer</h1></div>
         <div class="tag" style="font-size:20px;line-height:1.3">${esc(l.tag)}</div></div>`);
 
-    await tile('promo-marquee-1400x560.png', 1400, 560, `${steps(1400, 560, 300, .28)}
+    await tile('promo-marquee-1400x560.png', 1400, 560, `${steps(1400, 560, 380, .24)}
       ${card(shotTrade, `width:450px;height:240px;top:40px;${side}:36px;transform:rotate(${rtl ? -3 : 3}deg)`)}
-      ${card(shotChart, `width:560px;top:215px;${side}:120px;transform:rotate(${rtl ? 1.5 : -1.5}deg);z-index:2`)}
+      ${card(shotChartBanner, `width:560px;top:215px;${side}:120px;transform:rotate(${rtl ? 1.5 : -1.5}deg);z-index:2`)}
       <div style="position:absolute;top:0;bottom:0;${start}:80px;width:610px;z-index:3;display:flex;flex-direction:column;justify-content:center;gap:22px">
         <div style="display:flex;align-items:center;gap:24px">${ball(116)}<h1 style="font-size:66px">Steam<br>Enhancer</h1></div>
         <div class="tag" style="font-size:31px;line-height:1.25">${esc(l.tag)}</div>
