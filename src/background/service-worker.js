@@ -36,10 +36,15 @@ async function cacheGet(key) {
 // never what is removed.
 async function cachePut(key, value, ttlMin) {
   const entry = { [CACHE_PREFIX + key]: { value, expires: Date.now() + (ttlMin || 60) * 60_000 } };
-  try {
-    // Leave room for your own data: past 8 MB in use (where the browser can say), the cache makes room first.
-    const used = chrome.storage.local.getBytesInUse ? await chrome.storage.local.getBytesInUse(null).catch(() => 0) : 0;
+  // Leave room for your own data: past 8 MB in use (where the browser can say), the cache makes room first. At
+  // most once in ten minutes, so a store that is full of your own data doesn't empty the cache on every answer.
+  if (Date.now() - lastRoomCheck > 10 * 60_000) {
+    lastRoomCheck = Date.now();
+    let used = 0;
+    try { used = await chrome.storage.local.getBytesInUse(null); } catch { /* not in this browser */ }
     if (used > 8 * 1024 * 1024) await cachePrune({ keep: 0.5 });
+  }
+  try {
     await chrome.storage.local.set(entry);
   } catch (e) {
     if (!/quota/i.test(String(e?.message || e))) throw e;
@@ -47,6 +52,7 @@ async function cachePut(key, value, ttlMin) {
     await chrome.storage.local.set(entry);
   }
 }
+let lastRoomCheck = 0;
 async function cacheClear() {
   const all = await localGet(null);
   const keys = Object.keys(all).filter((k) => k.startsWith(CACHE_PREFIX));
@@ -294,17 +300,24 @@ function newerVersion(a, b) {
 }
 function ensureAlarms() {
   for (const [name, periodInMinutes] of Object.entries(ALARMS)) {
-    chrome.alarms.get(name, (a) => { if (!a) chrome.alarms.create(name, { periodInMinutes, delayInMinutes: 1 }); });
+    chrome.alarms.get(name, (a) => { if (!a || a.periodInMinutes !== periodInMinutes) chrome.alarms.create(name, { periodInMinutes, delayInMinutes: 1 }); });
   }
 }
 chrome.runtime.onStartup.addListener(() => { ensureAlarms(); migrate(); openPendingWhatsNew(); });
-async function openPendingWhatsNew() {
+let openingWhatsNew = null;
+function openPendingWhatsNew() {
+  // One at a time: browser start and the first window come together.
+  openingWhatsNew = (openingWhatsNew || Promise.resolve()).then(openPendingOnce, openPendingOnce);
+  return openingWhatsNew;
+}
+async function openPendingOnce() {
   const q = (await localGet(['se_whatsnew_pending'])).se_whatsnew_pending;
   if (typeof q !== 'string') return;
+  // Taken off first, so browser start and the first window can't both open it; put back if there is no window yet.
+  await chrome.storage.local.remove('se_whatsnew_pending');
   try {
     await chrome.tabs.create({ url: chrome.runtime.getURL(`src/whatsnew/whatsnew.html${q}`) });
-    await chrome.storage.local.remove('se_whatsnew_pending');
-  } catch { /* still no window: the next one */ }
+  } catch { await chrome.storage.local.set({ se_whatsnew_pending: q }); }
 }
 chrome.windows?.onCreated.addListener(() => { openPendingWhatsNew(); });
 

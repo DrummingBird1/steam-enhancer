@@ -96,7 +96,7 @@
 
     // The item of a market page, from the data Steam puts in the page (<script id="valve-ssr-data">). Today's item
     // pages swap the address for a short code (/market/listings/730/G18F91F3004), so the name in the address is no
-    // longer the item's market name. → { appid, name } or null when the data doesn't say.
+    // longer the item's market name. → { appid, name, code } (code: the short one in the address) or null.
     itemFromPageData(text) {
       let data;
       try { data = JSON.parse(text); } catch { return null; }
@@ -105,7 +105,8 @@
         if (typeof part === 'string') { try { o = JSON.parse(part); } catch { continue; } }
         const name = o?.initialSelectedBucketID;
         const appid = o?.appid ?? o?.listingQuery?.appid;
-        if (typeof name === 'string' && name && appid != null && /^\d+$/.test(String(appid))) return { appid: String(appid), name };
+        const code = typeof o?.listingQuery?.strItemName === 'string' ? o.listingQuery.strItemName : null;
+        if (typeof name === 'string' && name && appid != null && /^\d+$/.test(String(appid))) return { appid: String(appid), name, code };
       }
       return null;
     }

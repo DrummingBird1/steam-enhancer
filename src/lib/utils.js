@@ -62,7 +62,11 @@
       await chrome.storage.local.set({ [key]: next });
       return next;
     };
-    return globalThis.navigator?.locks ? navigator.locks.request(`se-store-${key}`, run) : run();
+    if (!globalThis.navigator?.locks) return run();
+    // A browser that refuses the lock itself (not an error inside `change`) still gets the write.
+    let ran = false;
+    return navigator.locks.request(`se-store-${key}`, () => { ran = true; return run(); })
+      .catch((e) => { if (ran) throw e; return run(); });
   };
 
   // Extract Steam app/sub/bundle id from URL or element href.

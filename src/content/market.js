@@ -288,15 +288,19 @@
   }
 
   // The item's app and market name. Today's item page puts a short code in the address instead of the name, so
-  // the page's own data comes first; the address is for the classic page.
+  // the page's own data says which item a code stands for. The data describes the item the page was loaded with:
+  // after the app moves to another code without a reload, the name is unknown (no tool answers for the wrong item).
   let pageItem;
   function listingNameFromUrl() {
     if (pageItem === undefined) pageItem = SE.marketMath.itemFromPageData(document.getElementById('valve-ssr-data')?.textContent || '');
-    if (pageItem) return pageItem;
     const parts = location.pathname.split('/').filter(Boolean);
     const appid = parts[parts.indexOf('listings') + 1];
     let name = '';
     try { name = decodeURIComponent(parts[parts.indexOf('listings') + 2] || ''); } catch { /* a stray % */ }
+    if (pageItem && appid === pageItem.appid && name === pageItem.code) return { appid, name: pageItem.name };
+    // Skins with several wears keep their name in the address (and the page data names no one item); only
+    // single-item pages get a code (G18F91F3004). A code the page data doesn't explain names no known item.
+    if (/^G[0-9A-F]{6,}$/.test(name)) return { appid, name: '' };
     return { appid, name };
   }
 

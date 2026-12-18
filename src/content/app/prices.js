@@ -242,7 +242,7 @@
     panelBody()?.appendChild(SE.el('div', { class: 'se-row', id: 'se-per-hour' },
       SE.el('span', { class: 'se-label' }, SE.t('perHour')),
       SE.el('strong', null, cur ? SE.formatMoney(per, cur) : per.toFixed(2)), ' ', SE.el('span', { class: 'se-muted' }, where)));
-    await SE.updateLocal(SE.playtime.KEY, (box) => SE.playtime.remember(box, appid, entry));
+    await SE.updateLocal(SE.playtime.KEY, (box) => SE.playtime.remember(box, appid, entry)).catch((e) => SE.warn('hours not saved', e));
   }
 
   async function trackPriceDrop(appid) {

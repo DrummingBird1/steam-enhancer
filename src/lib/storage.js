@@ -125,13 +125,17 @@
       const raw = await syncGet();
       const next = { ...(await SE.storage.getAll()), ...patch };
       const { synced, local } = split(next);
-      // A key a 1.x version synced stays there through 2.0.x (see migrate.js), unless you cleared it just now.
-      for (const k of SE.migrate.LEGACY_SYNCED) if (raw[k] && !(k in patch && !patch[k])) synced[k] = raw[k];
+      // A key a 1.x version synced stays there through 2.0.x (see migrate.js), unless you cleared or changed it
+      // just now: a replaced key may be a revoked one, and must not reach a new computer from sync.
+      for (const k of SE.migrate.LEGACY_SYNCED) if (raw[k] && (!(k in patch) || patch[k] === raw[k])) synced[k] = raw[k];
       await write(synced, local);
       return next;
     },
     async reset() {
+      const raw = await syncGet();
       const { synced, local } = split(DEFAULTS);
+      // Reset keeps your keys, so it keeps their synced 1.x copy too (another computer may still read it).
+      for (const k of SE.migrate.LEGACY_SYNCED) if (raw[k]) synced[k] = raw[k];
       await write(synced, local);
       return { ...DEFAULTS };
     },

@@ -351,7 +351,17 @@ document.getElementById('import-file').addEventListener('change', async (e) => {
     // Read before anything is overwritten, wherever the keys are now.
     const mine = await store.getAll();
     // Works for 1.4.x exports too (same sync/local shape, fewer local keys).
-    if (obj.sync && typeof obj.sync === 'object') await chrome.storage.sync.set(obj.sync);
+    if (obj.sync && typeof obj.sync === 'object') {
+      // A backup without keys keeps the synced 1.x copy of them: another computer may still read it.
+      const raw = (await chrome.storage.sync.get(SYNC_SETTINGS))[SYNC_SETTINGS] || {};
+      const sync = { ...obj.sync };
+      if (sync[SYNC_SETTINGS] && typeof sync[SYNC_SETTINGS] === 'object') {
+        const s = { ...sync[SYNC_SETTINGS] };
+        for (const k of window.SteamEnhancer.migrate.LEGACY_SYNCED) if (!s[k] && raw[k]) s[k] = raw[k];
+        sync[SYNC_SETTINGS] = s;
+      }
+      await chrome.storage.sync.set(sync);
+    }
     if (obj.local && typeof obj.local === 'object') {
       const local = Object.fromEntries(Object.entries(obj.local).filter(([k]) => !NOT_BACKED_UP.test(k)));
       // A backup made without keys must not erase the ones typed into this browser.

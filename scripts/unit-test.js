@@ -635,9 +635,12 @@ t('prices in different currencies are never compared', () => {
 });
 t('market item page: the item comes from the page data, not the short code in the address', () => {
   const real = JSON.stringify(fixture('market-ssr.json'));
-  assert.deepStrictEqual(plainObj(SE.marketMath.itemFromPageData(real)), { appid: '730', name: 'Chroma 2 Case' });
+  assert.deepStrictEqual(plainObj(SE.marketMath.itemFromPageData(real)), { appid: '730', name: 'Chroma 2 Case', code: 'G18F91F3004' });
   const odd = JSON.stringify({ loaderData: [JSON.stringify({ appid: 730, initialSelectedBucketID: '★ Karambit | "Doppler" (Factory New)' })] });
   assert.strictEqual(SE.marketMath.itemFromPageData(odd).name, '★ Karambit | "Doppler" (Factory New)');
+  // A skin with several wears: the page names no one item (Steam keeps the name in the address instead).
+  const wears = JSON.stringify({ loaderData: [JSON.stringify({ appid: 730, initialSelectedBucketID: null, initialFallbackBucketID: 'AK-47 | Redline (Minimal Wear)', listingQuery: { appid: 730, strItemName: 'G1807209A023004' } })] });
+  assert.strictEqual(SE.marketMath.itemFromPageData(wears), null);
   for (const bad of ['', 'not json', '{}', JSON.stringify({ loaderData: ['{bad', 'true', JSON.stringify({ appid: 'x', initialSelectedBucketID: 'A' })] })]) {
     assert.strictEqual(SE.marketMath.itemFromPageData(bad), null, bad);
   }

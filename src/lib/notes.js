@@ -60,6 +60,7 @@
     async record(appid, price, currency) {
       if (!appid || price == null) return null;
       let prev = null;
+      // A failed save (a full store) still answers with what was there, as before.
       await SE.updateLocal(PRICEHIST_KEY, (stored) => {
         const all = stored || {};
         prev = sameCurrency(all[appid], currency) ? all[appid] : null;
@@ -69,7 +70,7 @@
         if (!series.length || series[series.length - 1][1] !== price) series.push([now, price]);
         all[appid] = { price, currency: currency || prev?.currency || null, ts: now, series: series.slice(-SERIES_MAX) };
         return all;
-      });
+      }).catch((e) => console.warn('[SteamEnhancer] price history not saved', e));
       return prev || null;
     },
     async get(appid, currency) {
