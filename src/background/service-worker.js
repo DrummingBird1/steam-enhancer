@@ -4,6 +4,7 @@ import '../lib/itad.js';
 import '../lib/alerts.js';
 import '../lib/market.js';
 import '../lib/steamdata.js';
+import '../lib/playtime.js';
 import '../lib/targets.js';
 import '../lib/migrate.js';
 import '../lib/health.js';
@@ -122,7 +123,8 @@ const FETCH_TIMEOUT_MS = 20_000;
 const REDUCERS = {
   orderbook: (d) => SE.marketMath.orderBookSummary(d),
   ownedgames: (d) => SE.steamData.ownedAppIds(d),
-  library: (d) => SE.steamData.library(d)
+  library: (d) => SE.steamData.library(d),
+  reviewPlaytime: (d) => SE.playtime.fromReviews(d)
 };
 
 // `fresh` skips the cache and never shares an answer that was already on its way. `group` is the page that asked.

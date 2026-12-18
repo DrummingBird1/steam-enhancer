@@ -46,7 +46,7 @@ signed-in Steam account yet; `docs/TESTING-2.0.0.md` is the list for that.
 - Compact mode (Settings, Advanced).
 - **Price per hour** on store pages: from your own hours when you own the game
   (your Steam Web API key), otherwise from the median playtime of the
-  reviews Steam shows on the page (nothing is requested). It says which. The wishlist can
+  reviewers in one page of Steam's reviews. It says which. The wishlist can
   sort by it for games whose page you opened, and by the lowest price seen.
 - **Recent and all-time reviews side by side** on store pages, with the
   difference when it is 5 points or more.

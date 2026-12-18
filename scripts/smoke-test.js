@@ -115,6 +115,12 @@ check('Storefront API: appreviewhistogram (review-bomb detector)', async () => {
   assertTruthy(Array.isArray(j?.results?.recent), 'results.recent is not an array');
 });
 
+check('Storefront API: ajaxappreviews playtime (price per hour)', async () => {
+  const j = await (await fetch('https://store.steampowered.com/ajaxappreviews/620?filter=all&cursor=*&language=all&purchase_type=all&review_type=all&num_per_page=100')).json();
+  assertTruthy(j?.success === 1 && Array.isArray(j.reviews), 'no reviews array');
+  assertTruthy(j.reviews.some((r) => Number(r?.author?.playtime_forever) > 0), 'no author.playtime_forever');
+});
+
 check('IsThereAnyDeal API: key requirement (v1.4.0 finding)', async () => {
   // Discovered in v1.4.0: every ITAD v2 endpoint this codebase calls now
   // requires a free, per-application API key (see service-worker.js's

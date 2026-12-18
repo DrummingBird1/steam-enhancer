@@ -346,9 +346,8 @@ const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)'
   await t('price per hour from the reviewers\' median when you don\'t own it, and says so', async (p) => {
     await open(p, APP, '#se-per-hour');
     const text = await p.locator('#se-per-hour').innerText();
-    // Lantern Keep at $11.99; eight reviews on the page (one shown twice), median 17.5 h
-    assert.match(text, /Price per hour[\s\S]*\$0\.69[\s\S]*median 17\.5 h of 8 reviews on this page/);
-    assert.strictEqual(s.log.filter((e) => /appreviews/.test(e.path)).length, 0, 'asked Steam for reviews');
+    // Lantern Keep at $11.99, reviewers' median 20 h
+    assert.match(text, /Price per hour[\s\S]*0\.60[\s\S]*median 20 h of 7 reviewers/);
     const kept = await b.worker.evaluate(() => chrome.storage.local.get('se_hours_v1'));
     assert.strictEqual(kept.se_hours_v1['900010'].src, 'reviews');
   });
@@ -357,7 +356,8 @@ const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)'
     s.state.owned = [900010];
     await open(p, APP, '#se-per-hour');
     // your own 600 minutes
-    assert.match(await p.locator('#se-per-hour').innerText(), /\$1\.20[\s\S]*your own 10 h/);
+    assert.match(await p.locator('#se-per-hour').innerText(), /1\.20[\s\S]*your own 10 h/);
+    assert.strictEqual(s.log.filter((e) => e.path.startsWith('/ajaxappreviews/')).length, 0, 'asked for reviews although your own hours were known');
   });
   await t('recent and all-time reviews side by side, with the difference', async (p) => {
     await open(p, APP, '#se-review-compare');

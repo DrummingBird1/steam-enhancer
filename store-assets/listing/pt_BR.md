@@ -27,7 +27,7 @@ Preços de outras lojas, menores preços históricos, o gráfico completo, há q
 
 ### Páginas da loja
 • Compatibilidade com o Steam Deck e nota do ProtonDB
-• Preço por hora: pelas suas horas quando o jogo é seu, senão pela mediana do tempo de jogo nas análises da página. Diz de onde vem
+• Preço por hora: pelas suas horas quando o jogo é seu, senão pela mediana do tempo de jogo dos avaliadores. Diz de onde vem
 • Análises recentes e de todos os tempos lado a lado
 • Divisão das avaliações, sinal de possível review bombing, filtro de avaliações ao vivo
 • Estatísticas de conquistas, jogadores online, notas privadas por jogo

@@ -36,6 +36,10 @@ function history(g, cc, now = Date.now()) {
 
 // Answers for everything that is not steamcommunity.com. Returns undefined when this is not one of them.
 function answer({ host, path: p, query: q, body }, state) {
+  // One page of reviews: seven reviewers with playtime (median 20 h) and one who never played.
+  if (host === 'store.steampowered.com' && p.startsWith('/ajaxappreviews/')) {
+    return { success: 1, reviews: [300, 600, 900, 1200, 1500, 1800, 2400, 0].map((m, i) => ({ recommendationid: String(i), author: { playtime_forever: m } })) };
+  }
   if (host === 'store.steampowered.com' && p === '/api/appdetails/') {
     const id = q.get('appids'), v = priceOf(game(id), q.get('cc'));
     return { [id]: { success: true, data: { price_overview: { currency: v.currency, initial: cents(v.full), final: cents(v.now), discount_percent: v.cut, final_formatted: text(v.now, v.currency) } } } };

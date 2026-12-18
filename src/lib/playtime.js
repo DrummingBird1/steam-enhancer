@@ -1,7 +1,6 @@
 // Price per hour of play. Pure helpers, no DOM, no chrome.* — covered by scripts/unit-test.js.
 // The hours come from your own playtime when you own the game (your Steam Web API key), else from the median
-// playtime of the reviews already shown on the store page ("12.3 hrs on record"). Nothing is requested for them.
-// The source is always said next to it.
+// playtime of the reviewers in one page of Steam's own review answer. The source is always said next to it.
 (function (global) {
   'use strict';
   const SE = global.SteamEnhancer || (global.SteamEnhancer = {});
@@ -19,12 +18,12 @@
       return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
     },
 
-    // The hours of the reviews on the page → { h, n }: their median, in hours, and how many reviews had hours.
-    // null when too few did.
-    fromHours(hours) {
-      const h = (hours || []).map(Number).filter((x) => Number.isFinite(x) && x > 0);
-      if (h.length < SE.playtime.MIN_REVIEWERS) return null;
-      return { h: Math.round(SE.playtime.median(h) * 10) / 10, n: h.length };
+    // Steam's ajaxappreviews answer → { h, n }: the median of the reviewers' total playtime, in hours, and how many.
+    // null when too few reviewers played at all. Reduced in the service worker, so only this is cached.
+    fromReviews(data) {
+      const mins = (data?.reviews || []).map((r) => Number(r?.author?.playtime_forever)).filter((x) => x > 0);
+      if (mins.length < SE.playtime.MIN_REVIEWERS) return null;
+      return { h: Math.round((SE.playtime.median(mins) / 60) * 10) / 10, n: mins.length };
     },
 
     // Price for one hour, in the price's own currency. null when either part is unknown or under half an hour.

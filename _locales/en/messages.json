@@ -6,13 +6,13 @@
     "message": "from your own {0} h"
   },
   "perHourReviews": {
-    "message": "from the median {0} h of {1} reviews on this page"
+    "message": "from the median {0} h of {1} reviewers"
   },
   "perHourReviewsShort": {
-    "message": "from the reviews' median {0} h"
+    "message": "from reviewers' median {0} h"
   },
   "opt_showPricePerHour": {
-    "message": "Price per hour on store pages (your hours, else the median of the reviews on the page)"
+    "message": "Price per hour on store pages (your hours, else reviewers' median)"
   },
   "opt_showReviewCompare": {
     "message": "Recent and all-time reviews side by side"
