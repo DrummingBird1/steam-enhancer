@@ -29,7 +29,7 @@ Preise anderer Shops, Tiefstpreise, das volle Diagramm, die Dauer eines Preises 
 • Steam-Deck-Status und ProtonDB-Bewertung
 • Preis pro Stunde: aus deinen eigenen Stunden, wenn dir das Spiel gehört, sonst aus dem Median der Spielzeit der Rezensenten. Es steht dabei, woher
 • Neuere und alle Rezensionen nebeneinander
-• Aufteilung der Rezensionen, Hinweis auf mögliches Review-Bombing, Live-Filter für Rezensionen
+• Aufteilung der Rezensionen, Hinweis auf mögliches Review-Bombing, Filter für eine Stichprobe von Rezensionen
 • Erfolgsstatistik, Spieler online, private Notizen pro Spiel
 • Spiele hervorheben, die du besitzt, dir wünschst oder ignorierst, und Unerwünschtes ausblenden
 

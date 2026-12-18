@@ -209,13 +209,14 @@
       });
     },
 
-    // One page (100) of a game's reviews (the same JSON the store page's own review section loads), reduced in the service worker to the reviewers' median playtime
-    // ({ h, n }, see SE.playtime.fromReviews). For price per hour when you don't own the game.
-    async reviewPlaytime(appid) {
+    // One page (100) of a game's reviews, most helpful first, all languages: the same JSON the store page's own
+    // review section loads. Reduced in the service worker to SE.reviewSample.reduce ({ h, n, list }). Used for
+    // price per hour, the review filter and the most helpful review.
+    async reviewSample(appid) {
       return SE.bg({
         type: 'fetchJson',
         url: `https://store.steampowered.com/ajaxappreviews/${encodeURIComponent(appid)}?filter=all&cursor=*&language=all&purchase_type=all&review_type=all&num_per_page=100`,
-        cacheKey: `revplay:${appid}`, ttl: 60 * 24, reduce: 'reviewPlaytime'
+        cacheKey: `revsample:${appid}`, ttl: 60 * 6, reduce: 'reviewSample'
       });
     },
 

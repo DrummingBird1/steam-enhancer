@@ -357,7 +357,29 @@ const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)'
     await open(p, APP, '#se-per-hour');
     // your own 600 minutes
     assert.match(await p.locator('#se-per-hour').innerText(), /1\.20[\s\S]*your own 10 h/);
-    assert.strictEqual(s.log.filter((e) => e.path.startsWith('/ajaxappreviews/')).length, 0, 'asked for reviews although your own hours were known');
+    // The review sample may still be asked for (most helpful review); price per hour must not come from it.
+    const kept = await b.worker.evaluate(() => chrome.storage.local.get('se_hours_v1'));
+    assert.deepStrictEqual([kept.se_hours_v1['900010'].src, kept.se_hours_v1['900010'].h], ['own', 10]);
+  });
+  await t('review filter and most helpful review from one sample, Steam\'s review section untouched', async (p) => {
+    await open(p, APP, '#se-best-review');
+    const best = p.locator('#se-best-review');
+    assert.match(await best.innerText(), /Most helpful review \(40 found it helpful\)[\s\S]*cozy farming loop/);
+    assert.strictEqual(await best.locator('a').getAttribute('href'), 'https://steamcommunity.com/profiles/76561198000000001/recommended/900010/');
+    const box = p.locator('#se-review-filters');
+    await box.locator('input').first().fill('20');
+    await box.locator('select').selectOption('no');
+    await box.getByRole('button', { name: 'Apply' }).click();
+    await p.waitForSelector('#se-review-filters .se-review-item');
+    const out = await box.locator('.se-review-results').innerText();
+    assert.match(out, /2 of 8 reviews in the sample match/);
+    assert.match(out, /Not recommended · 20 h · 13 words[\s\S]*Too grindy[\s\S]*Not recommended · 40 h · 3 words[\s\S]*Not for me/);
+    await box.locator('input').nth(1).fill('100');
+    await box.getByRole('button', { name: 'Apply' }).click();
+    await p.waitForFunction(() => /No review in the sample matches/.test(document.querySelector('#se-review-filters .se-review-results')?.textContent || ''));
+    assert.strictEqual(await p.evaluate(() => document.querySelector('[data-featuretarget="appreviews"]').innerHTML), '', 'wrote into Steam\'s review section');
+    assert.strictEqual(await p.evaluate(() => !!document.querySelector('#app_reviews_hash #se-review-filters')), false);
+    assert.ok(s.log.filter((e) => e.path.startsWith('/ajaxappreviews/')).length <= 1, 'asked for the sample more than once');
   });
   await t('recent and all-time reviews side by side, with the difference', async (p) => {
     await open(p, APP, '#se-review-compare');

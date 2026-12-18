@@ -1,4 +1,31 @@
 {
+  "reviewSampleLabel": {
+    "message": "Filtrar uma amostra de análises:"
+  },
+  "reviewSampleCount": {
+    "message": "{0} de {1} análises da amostra correspondem (as mais úteis, todos os idiomas; o seu primeiro)."
+  },
+  "reviewRecLabel": {
+    "message": "Recomendação"
+  },
+  "reviewSampleNone": {
+    "message": "Nenhuma análise da amostra corresponde."
+  },
+  "reviewSampleUnavailable": {
+    "message": "A Steam não retornou análises para este jogo."
+  },
+  "reviewReadFull": {
+    "message": "Ler a análise completa"
+  },
+  "reviewUp": {
+    "message": "Recomendado"
+  },
+  "reviewDown": {
+    "message": "Não recomendado"
+  },
+  "reviewMeta": {
+    "message": "{0} h · {1} palavras · {2} acharam útil"
+  },
   "perHour": {
     "message": "Preço por hora"
   },
@@ -542,20 +569,11 @@
   "notRecommendedOnly": {
     "message": "Somente não recomendados"
   },
-  "liveFilterLabel": {
-    "message": "Filtro em tempo real das avaliações carregadas:"
-  },
   "applyWord": {
     "message": "Aplicar"
   },
   "resetWord": {
     "message": "Redefinir"
-  },
-  "shownWord": {
-    "message": "exibidas"
-  },
-  "noReviewCardsYet": {
-    "message": "Nenhuma avaliação encontrada nesta página ainda."
   },
   "alreadyOwnedInPackage": {
     "message": "Já possuído no pacote:"
@@ -1431,7 +1449,7 @@
     "message": "Divisão das avaliações (positivas / negativas)"
   },
   "opt_showLiveReviewFilters": {
-    "message": "Filtro de avaliações (horas jogadas, tamanho)"
+    "message": "Filtro de análises (horas jogadas, tamanho) sobre uma amostra de análises"
   },
   "opt_showBestReview": {
     "message": "Trecho da avaliação mais útil"

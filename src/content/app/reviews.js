@@ -50,13 +50,36 @@
     ));
   }
 
-  function addReviewFilters() {
-    const reviewSection = SE.$('#Reviews_summary') || SE.$('#app_reviews_hash');
-    if (!reviewSection) return;
-    if (SE.$('#se-review-filters')) return;
+  // One sample per page view, shared by the filter and "most helpful review" (and cached by the service worker).
+  let samplePromise = null;
+  function reviewSample(appid) {
+    if (!samplePromise) {
+      samplePromise = SE.api.reviewSample(appid).then((r) => (r?.ok && Array.isArray(r.data?.list) ? r.data : null), () => null);
+      samplePromise.then((d) => { if (!d) samplePromise = null; }); // a failed try is not kept for the whole page view
+    }
+    return samplePromise;
+  }
+  function pageLang() {
+    return SE.reviewSample.steamLang(document.documentElement.lang);
+  }
 
-    // Reload-based filters: these hand off to Steam's own server-side filtering,
-    // so they're reliable but only take effect after a page load.
+  function reviewItem(r, appid) {
+    const url = SE.reviewSample.url(r, appid);
+    return SE.el('li', { class: 'se-review-item' },
+      SE.el('div', { class: 'se-muted' },
+        r.up === true ? SE.t('reviewUp') : r.up === false ? SE.t('reviewDown') : '', r.up == null ? '' : ' · ',
+        SE.t('reviewMeta', r.h, r.w, r.v)),
+      SE.el('div', { class: 'se-quote' }, r.t + (r.cut ? '…' : '')),
+      url ? SE.el('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, SE.t('reviewReadFull')) : null);
+  }
+
+  // Review filter. Steam renders the review section with React, so nothing there is read, hidden or changed: the
+  // filter works on a sample of 100 reviews (the JSON that section loads itself) and lists the matches beside it.
+  function addReviewFilters(appid) {
+    const reviewSection = SE.$('#app_reviews_hash') || SE.$('#Reviews_summary');
+    if (!reviewSection || SE.$('#se-review-filters')) return;
+
+    // Reload-based filters: these hand off to Steam's own server-side filtering after a page load.
     const reloadBar = SE.el('div', { class: 'se-toolbar' },
       SE.el('span', { class: 'se-label' }, SE.t('reloadWithFilter')),
       SE.el('a', { class: 'se-btn', href: location.pathname + '?filter=summary&filterLanguage=all' }, SE.t('allLanguages')),
@@ -65,119 +88,51 @@
       SE.el('a', { class: 'se-btn', href: location.pathname + '?filter=summary&review_type=negative' }, SE.t('negativeOnly'))
     );
 
-    // Live filters: apply instantly to whatever review cards are already
-    // rendered, and to any more that load in via infinite scroll — no reload.
-    // Best-effort against Steam's `.review_box` markup; if that markup ever
-    // changes this silently finds zero cards and does nothing (SE.safe-guarded
-    // by the caller).
-    const minHours = SE.el('input', { type: 'number', min: '0', step: '1', placeholder: SE.t('minHrsPlaceholder'), class: 'se-input', style: { width: '70px' } });
-    const minWords = SE.el('input', { type: 'number', min: '0', step: '5', placeholder: SE.t('minWordsPlaceholder'), class: 'se-input', style: { width: '80px' } });
-    const recFilter = SE.el('select', { class: 'se-input' },
+    const minHours = SE.el('input', { type: 'number', min: '0', step: '1', placeholder: SE.t('minHrsPlaceholder'), 'aria-label': SE.t('minHrsPlaceholder'), class: 'se-input', style: { width: '70px' } });
+    const minWords = SE.el('input', { type: 'number', min: '0', step: '5', placeholder: SE.t('minWordsPlaceholder'), 'aria-label': SE.t('minWordsPlaceholder'), class: 'se-input', style: { width: '80px' } });
+    const recFilter = SE.el('select', { class: 'se-input', 'aria-label': SE.t('reviewRecLabel') },
       SE.el('option', { value: '' }, SE.t('anyRecommendation')),
       SE.el('option', { value: 'yes' }, SE.t('recommendedOnly')),
       SE.el('option', { value: 'no' }, SE.t('notRecommendedOnly'))
     );
-    const liveOut = SE.el('span', { class: 'se-muted' }, '');
-    const liveBar = SE.el('div', { class: 'se-toolbar' },
-      SE.el('span', { class: 'se-label' }, SE.t('liveFilterLabel')),
+    // Only the count line is announced; the list itself is not a live region.
+    const count = SE.el('div', { class: 'se-muted', role: 'status', 'aria-live': 'polite' });
+    const list = SE.el('div');
+    const out = SE.el('div', { class: 'se-review-results' }, count, list);
+    const bar = SE.el('div', { class: 'se-toolbar' },
+      SE.el('span', { class: 'se-label' }, SE.t('reviewSampleLabel')),
       minHours, minWords, recFilter,
-      SE.el('button', { class: 'se-btn', onclick: applyLiveFilter }, SE.t('applyWord')),
-      SE.el('button', { class: 'se-btn', onclick: resetLiveFilter }, SE.t('resetWord')),
-      liveOut
+      SE.el('button', { class: 'se-btn', type: 'button', onclick: () => SE.safe('reviewFilterApply', apply) }, SE.t('applyWord')),
+      SE.el('button', { class: 'se-btn', type: 'button', onclick: reset }, SE.t('resetWord'))
     );
+    const box = SE.el('div', { id: 'se-review-filters', class: 'se-review-filters' }, reloadBar, bar, out);
+    reviewSection.parentElement?.insertBefore(box, reviewSection);
 
-    reviewSection.parentElement?.insertBefore(liveBar, reviewSection);
-    reviewSection.parentElement?.insertBefore(reloadBar, liveBar);
-
-    let activeFilter = null;
-
-    function cardMatches(card) {
-      if (!activeFilter) return true;
-      if (activeFilter.minHours > 0) {
-        // "1,234.5 hrs on record", "1.234,5 Std. insgesamt", … — the first number.
-        const h = SE.parsePrice(card.querySelector('.hours')?.textContent);
-        if (!isFinite(h) || h < activeFilter.minHours) return false;
-      }
-      if (activeFilter.minWords > 0) {
-        const words = (card.querySelector('.content')?.textContent || '').trim().split(/\s+/).filter(Boolean).length;
-        if (words < activeFilter.minWords) return false;
-      }
-      if (activeFilter.rec) {
-        const isRec = isRecommended(card);
-        if (isRec == null) return false;
-        if (activeFilter.rec === 'yes' && !isRec) return false;
-        if (activeFilter.rec === 'no' && isRec) return false;
-      }
-      return true;
+    async function apply() {
+      const f = { minHours: parseFloat(minHours.value) || 0, minWords: parseFloat(minWords.value) || 0, rec: recFilter.value };
+      const sample = await reviewSample(appid);
+      list.replaceChildren();
+      if (!sample) { count.textContent = SE.t('reviewSampleUnavailable'); return; }
+      const hits = SE.reviewSample.order(SE.reviewSample.filter(sample.list, f), pageLang());
+      count.textContent = hits.length ? SE.t('reviewSampleCount', hits.length, sample.list.length) : SE.t('reviewSampleNone');
+      if (hits.length) list.append(SE.el('ul', { class: 'se-review-list' }, ...hits.slice(0, 10).map((r) => reviewItem(r, appid))));
     }
-
-    let filterWasActive = false;
-    function applyToAll() {
-      // Nothing to do (and nothing to undo) while no filter has been applied —
-      // this runs on every DOM change via the observer below.
-      if (!activeFilter && !filterWasActive) return;
-      filterWasActive = !!activeFilter;
-      const cards = SE.$$('.review_box');
-      let shown = 0;
-      for (const card of cards) {
-        const match = cardMatches(card);
-        card.style.display = match ? '' : 'none';
-        if (match) shown++;
-      }
-      // Only touch the label when it changes: writing it is itself a DOM
-      // mutation, which would otherwise re-trigger the observer forever.
-      const label = cards.length ? `${shown}/${cards.length} ${SE.t('shownWord')}` : SE.t('noReviewCardsYet');
-      if (liveOut.textContent !== label) liveOut.textContent = label;
-    }
-
-    function applyLiveFilter() {
-      activeFilter = {
-        minHours: parseFloat(minHours.value) || 0,
-        minWords: parseFloat(minWords.value) || 0,
-        rec: recFilter.value
-      };
-      applyToAll();
-    }
-    function resetLiveFilter() {
-      activeFilter = null;
+    function reset() {
       minHours.value = ''; minWords.value = ''; recFilter.value = '';
-      applyToAll();
-    }
-
-    // Re-apply to newly-loaded cards (infinite scroll) without re-scanning the whole page each time.
-    if (SE.once('app:review-observer')) {
-      new MutationObserver(SE.throttle(() => SE.safe('reviewFilterReapply', applyToAll), 300))
-        .observe(document.body, { childList: true, subtree: true });
+      count.textContent = ''; list.replaceChildren();
     }
   }
 
-  // Thumbs icon, not the localized "Recommended" title: true/false, or null if
-  // the card has no thumb icon at all.
-  function isRecommended(card) {
-    const src = card.querySelector('.thumb img')?.getAttribute('src') || '';
-    if (/thumbsUp/i.test(src)) return true;
-    if (/thumbsDown/i.test(src)) return false;
-    return null;
-  }
-
-  // Surfaces the single most-helpful review already on the page as a quoted
-  // snippet, so you don't have to scroll to find it. Reads the first number of
-  // each card's vote line ("N people found this review helpful", in any
-  // language); if Steam changes that markup, this just finds nothing.
-  async function addBestReview() {
-    const first = await SE.waitFor('.review_box', { timeout: 3000 });
-    if (!first) return;
-    let best = null, bestCount = -1;
-    for (const card of SE.$$('.review_box')) {
-      const count = Math.round(SE.parsePrice(card.querySelector('.vote_info')?.textContent) || 0);
-      if (count > bestCount) { bestCount = count; best = card; }
-    }
-    if (!best || bestCount <= 0) return;
-    const snippet = (best.querySelector('.content')?.textContent || '').trim().slice(0, 300);
-    if (!snippet) return;
-    panelBody()?.appendChild(SE.el('div', { class: 'se-row' },
-      SE.el('span', { class: 'se-label' }, `${SE.t('mostHelpfulReview')} (${bestCount.toLocaleString()} ${SE.t('foundHelpfulWord')}): `),
-      SE.el('div', { class: 'se-quote' }, snippet + (snippet.length >= 300 ? '…' : ''))
+  // The single most helpful review in the sample, quoted in the panel with a link to the whole review.
+  async function addBestReview(appid) {
+    const sample = await reviewSample(appid);
+    const best = sample ? SE.reviewSample.best(sample.list, pageLang()) : null;
+    if (!best) return;
+    const url = SE.reviewSample.url(best, appid);
+    panelBody()?.appendChild(SE.el('div', { class: 'se-row', id: 'se-best-review' },
+      SE.el('span', { class: 'se-label' }, `${SE.t('mostHelpfulReview')} (${best.v.toLocaleString()} ${SE.t('foundHelpfulWord')}): `),
+      SE.el('div', { class: 'se-quote' }, best.t + (best.cut ? '…' : '')),
+      url ? SE.el('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, SE.t('reviewReadFull')) : null
     ));
   }
 

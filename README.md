@@ -34,7 +34,7 @@ This repository is the canonical home for the project.
 - 🏆 **Achievement stats** (count, easiest, rarest) and **your own progress** for games you own (with your Steam Web API key)
 - 📜 A **full achievements list** with global unlock percentages
 - 👥 **Players online now**, 👫 **friends who own it** (opt-in, your own Steam Web API key)
-- 📊 Review breakdown, **most-helpful review**, **possible review-bomb flag**, and a **live review filter** (playtime, length, recommended or not) — all of these work whatever language your Steam is in
+- 📊 Review breakdown, **most-helpful review**, **possible review-bomb flag**, and a **review filter** (playtime, length, recommended or not) over a sample of 100 reviews, listed beside Steam's own — all of these work whatever language your Steam is in
 - 🧩 Owned-DLC highlighting, owned items in packages, DRM / Early Access / Coming Soon badges, community tags
 - 🃏 Trading-card links, ⏱ HowLongToBeat, 🔗 SteamDB, SteamCharts, Barter.vg, SteamSpy, SteamGifts, SteamTrades
 - ⏱ **Price per hour**: from your own hours when you own the game (your Steam Web API key), otherwise from the reviewers' median playtime; it says which

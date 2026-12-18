@@ -38,7 +38,10 @@ function history(g, cc, now = Date.now()) {
 function answer({ host, path: p, query: q, body }, state) {
   // One page of reviews: seven reviewers with playtime (median 20 h) and one who never played.
   if (host === 'store.steampowered.com' && p.startsWith('/ajaxappreviews/')) {
-    return { success: 1, reviews: [300, 600, 900, 1200, 1500, 1800, 2400, 0].map((m, i) => ({ recommendationid: String(i), author: { playtime_forever: m } })) };
+    const words = ['Great', 'cozy farming loop with a lot to do every season', 'Short but sweet', 'Too grindy for me after the first year, the late game drags on', 'Lovely', 'A relaxing game I keep coming back to on weekends', 'Not for me', 'Bought it twice'];
+    return { success: 1, reviews: [300, 600, 900, 1200, 1500, 1800, 2400, 0].map((m, i) => ({
+      recommendationid: String(1000 + i), language: 'english', review: words[i], voted_up: i !== 3 && i !== 6, votes_up: [5, 40, 0, 12, 1, 3, 0, 0][i],
+      author: { steamid: String(76561198000000000n + BigInt(i)), playtime_forever: m } })) };
   }
   if (host === 'store.steampowered.com' && p === '/api/appdetails/') {
     const id = q.get('appids'), v = priceOf(game(id), q.get('cc'));

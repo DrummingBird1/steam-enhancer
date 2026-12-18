@@ -115,10 +115,14 @@ check('Storefront API: appreviewhistogram (review-bomb detector)', async () => {
   assertTruthy(Array.isArray(j?.results?.recent), 'results.recent is not an array');
 });
 
-check('Storefront API: ajaxappreviews playtime (price per hour)', async () => {
+check('Storefront API: ajaxappreviews sample (price per hour, review filter, most helpful review)', async () => {
   const j = await (await fetch('https://store.steampowered.com/ajaxappreviews/620?filter=all&cursor=*&language=all&purchase_type=all&review_type=all&num_per_page=100')).json();
   assertTruthy(j?.success === 1 && Array.isArray(j.reviews), 'no reviews array');
   assertTruthy(j.reviews.some((r) => Number(r?.author?.playtime_forever) > 0), 'no author.playtime_forever');
+  // The review filter and "most helpful review" read these from the same sample (SE.reviewSample).
+  assertTruthy(j.reviews.length > 20, 'fewer than 20 reviews in one page');
+  assertTruthy(j.reviews.every((r) => r.recommendationid && typeof r.review === 'string' && typeof r.voted_up === 'boolean'), 'review, voted_up or recommendationid missing');
+  assertTruthy(j.reviews.some((r) => Number(r.votes_up) > 0) && j.reviews.every((r) => /^\d{17}$/.test(String(r.author?.steamid))), 'votes_up or author.steamid missing');
 });
 
 check('IsThereAnyDeal API: key requirement (v1.4.0 finding)', async () => {

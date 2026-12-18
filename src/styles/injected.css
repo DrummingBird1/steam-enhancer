@@ -181,6 +181,10 @@
 .se-trade-name { color: #c7d5e0; }
 .se-trade-value { color: #a4d007; text-align: end; white-space: nowrap; }
 
+.se-review-filters { margin: 8px 0 12px; }
+.se-review-list { list-style: none; margin: 6px 0 0; padding: 0; }
+.se-review-item { padding-block: 6px; border-block-start: 1px solid rgba(255, 255, 255, 0.08); }
+.se-review-item .se-quote { margin-block: 3px; }
 .se-quote {
   border-left: 2px solid #2a475e; margin: 4px 0; padding: 4px 0 4px 10px;
   color: #c7d5e0; font-style: italic; font-size: 12px; line-height: 1.5;

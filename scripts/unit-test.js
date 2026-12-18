@@ -20,7 +20,7 @@ const vm = require('vm');
 const sandbox = { console };
 sandbox.window = sandbox;
 vm.createContext(sandbox);
-for (const file of ['targets.js', 'migrate.js', 'utils.js', 'currency.js', 'itad.js', 'prices.js', 'wishlist.js', 'chart.js', 'market.js', 'alerts.js', 'health.js', 'steamdata.js', 'wallet-rules.js', 'sell-calc.js', 'trade-summary.js', 'ledger.js', 'library-stats.js', 'playtime.js']) {
+for (const file of ['targets.js', 'migrate.js', 'utils.js', 'currency.js', 'itad.js', 'prices.js', 'wishlist.js', 'chart.js', 'market.js', 'alerts.js', 'health.js', 'steamdata.js', 'wallet-rules.js', 'sell-calc.js', 'trade-summary.js', 'ledger.js', 'library-stats.js', 'playtime.js', 'review-sample.js']) {
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'lib', file), 'utf8');
   vm.runInContext(src, sandbox, { filename: file });
 }
@@ -809,6 +809,45 @@ console.log('SE.playtime');
     assert.deepStrictEqual(Object.keys(box).sort(), ['2', '3']);
     assert.strictEqual(box['3'].h, 4);
     assert.deepStrictEqual(plainObj(P.remember(box, 4, null, 5, 2)), plainObj(box));
+  });
+}
+
+console.log('SE.reviewSample');
+{
+  t('review sample: reduce, filter, best and link', () => {
+    const R = sandbox.SteamEnhancer.reviewSample;
+    const data = { success: 1, reviews: [
+      { recommendationid: '1', voted_up: true, votes_up: 3, review: 'Good  game\nreally', language: 'english', author: { steamid: '76561198000000001', playtime_forever: 600 } },
+      { recommendationid: '2', voted_up: false, votes_up: 9, review: 'Too short', author: { steamid: 'x', playtime_forever: 120 } },
+      { recommendationid: '3', voted_up: true, votes_up: 0, review: 'a '.repeat(300), author: { playtime_forever: 0 } },
+      { recommendationid: '4', voted_up: true, review: 'ok', author: { playtime_forever: 1200 } },
+      { recommendationid: '5', review: 'hm', author: { playtime_forever: 300 } },
+      { recommendationid: '6', voted_up: true, review: 'fine', author: { playtime_forever: 900 } },
+      { review: 'no id' }
+    ] };
+    const r = plainObj(R.reduce(data));
+    assert.strictEqual(r.h, 10); assert.strictEqual(r.n, 5); assert.strictEqual(r.list.length, 6);
+    assert.deepStrictEqual(r.list[0], { id: '1', up: true, h: 10, w: 3, v: 3, t: 'Good game really', cut: false, s: '76561198000000001', lang: 'english' });
+    assert.strictEqual(r.list[1].s, null); assert.strictEqual(r.list[4].up, null);
+    assert.strictEqual(r.list[2].t.length, R.TEXT); assert.strictEqual(r.list[2].cut, true); assert.strictEqual(r.list[2].w, 300);
+    assert.strictEqual(R.reduce({ reviews: [{ recommendationid: '9', review: '好玩 很好玩 fun!' }] }).list[0].w, 6);
+    assert.deepStrictEqual(plainObj(R.reduce({ reviews: [] })), { h: null, n: 0, list: [] });
+    assert.deepStrictEqual(plainObj(R.filter(r.list, { minHours: 10 }).map((x) => x.id)), ['1', '4', '6']);
+    assert.deepStrictEqual(plainObj(R.filter(r.list, { rec: 'no' }).map((x) => x.id)), ['2']);
+    assert.deepStrictEqual(plainObj(R.filter(r.list, { rec: 'yes', minWords: 2 }).map((x) => x.id)), ['1', '3']);
+    assert.strictEqual(R.filter(r.list, {}).length, 6);
+    assert.strictEqual(R.best(r.list).id, '2');
+    assert.strictEqual(R.best([{ v: 0, t: 'x' }]), null);
+    const mixed = [{ id: 'a', v: 50, t: 'x', lang: 'schinese' }, { id: 'b', v: 4, t: 'y', lang: 'german' }, { id: 'c', v: 9, t: 'z', lang: 'german' }];
+    assert.strictEqual(R.best(mixed, 'german').id, 'c');
+    assert.strictEqual(R.best(mixed, 'french').id, 'a');
+    assert.deepStrictEqual(plainObj(R.order(mixed, 'german').map((x) => x.id)), ['b', 'c', 'a']);
+    assert.deepStrictEqual(plainObj(R.order(mixed, null).map((x) => x.id)), ['a', 'b', 'c']);
+    assert.strictEqual(R.steamLang('pt-BR'), 'brazilian'); assert.strictEqual(R.steamLang('en-US'), 'english');
+    assert.strictEqual(R.steamLang('he'), null); assert.strictEqual(R.steamLang(''), null);
+    assert.strictEqual(R.url(r.list[0], 413150), 'https://steamcommunity.com/profiles/76561198000000001/recommended/413150/');
+    assert.strictEqual(R.url(r.list[1], 413150), null);
+    assert.strictEqual(R.url(r.list[0], 'x/../'), null);
   });
 }
 

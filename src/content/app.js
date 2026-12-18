@@ -51,7 +51,7 @@
       SE.safe('earlyAccess', () => addEarlyAccessBadge());
       SE.safe('drm', () => addDrmInfo());
       SE.safe('communityTags', () => addCommunityTags(appid));
-      if (settings.showLiveReviewFilters) SE.safe('reviewFilters', () => addReviewFilters());
+      if (settings.showLiveReviewFilters) SE.safe('reviewFilters', () => addReviewFilters(appid));
       SE.safe('cardDrops', () => addCardDropsLink(appid));
       SE.safe('communityLinks', () => addCommunityLinks(appid));
       SE.safe('itadWaitlist', () => addItadWaitlistLink(appid));
@@ -62,7 +62,7 @@
       SE.safe('priceDrop', () => trackPriceDrop(appid));
       if (settings.showBundleSavings) SE.safe('bundleSavings', () => addBundleSavings(appid, settings));
       if (settings.showStorePriceAlerts) SE.safe('priceAlert', () => addStorePriceAlert(appid));
-      if (settings.showBestReview) SE.safe('bestReview', () => addBestReview());
+      if (settings.showBestReview) SE.safe('bestReview', () => addBestReview(appid));
       if (settings.showReviewBombDetector) SE.safe('reviewBomb', () => addReviewBombDetector(appid));
       if (settings.showFriendsOwnership && settings.steamWebApiKey) SE.safe('friendsOwn', () => addFriendsOwnership(appid, settings));
     }

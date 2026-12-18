@@ -232,8 +232,8 @@
       if (g && g[2] >= 30) entry = { h: Math.round((g[2] / 60) * 10) / 10, src: 'own', n: 1 };
     }
     if (!entry) {
-      const r = await SE.api.reviewPlaytime(appid);
-      if (r?.ok && r.data?.h) entry = { ...r.data, src: 'reviews' };
+      const r = await SE.api.reviewSample(appid);
+      if (r?.ok && r.data?.h) entry = { h: r.data.h, n: r.data.n, src: 'reviews' };
     }
     const per = entry ? SE.playtime.perHour(price, entry.h) : null;
     const cur = SE.detectSteamCurrency();

@@ -23,7 +23,8 @@
 | Library insights with your own key | Unit tests; browser test with invented answers |
 | Trade hold days from the page | Browser test |
 | Compact mode | Browser test |
-| Price per hour: your own hours (owned, your key) or the reviewers' median from one page of Steam's reviews, and which | Unit tests; browser tests with invented answers |
+| Price per hour: your own hours (owned, your key) or the reviewers' median from one page of Steam's reviews, and which | Unit tests; browser tests with invented answers; seen live signed out on three public store pages |
+| Review filter and most helpful review rebuilt on the same sample of 100 reviews (Steam's review section is React now; the old card markup is gone) | Unit tests; browser test with invented reviews; seen live signed out on three public store pages |
 | Recent and all-time reviews side by side | Browser test with an invented store page |
 | Wishlist: sort by lowest price seen and by price per hour; one digest notification for several deals | Unit tests (digest text, sorts); browser test (sorts). The notification itself was not shown in a browser test |
 | Backlog board: buckets, sort, marks kept in this browser | Unit tests; browser test |

@@ -1,4 +1,31 @@
 {
+  "reviewSampleLabel": {
+    "message": "סינון מדגם של ביקורות:"
+  },
+  "reviewSampleCount": {
+    "message": "{0} מתוך {1} ביקורות במדגם מתאימות (המועילות ביותר, כל השפות; השפה שלכם קודם)."
+  },
+  "reviewRecLabel": {
+    "message": "המלצה"
+  },
+  "reviewSampleNone": {
+    "message": "אף ביקורת במדגם לא מתאימה."
+  },
+  "reviewSampleUnavailable": {
+    "message": "Steam לא החזיר ביקורות למשחק הזה."
+  },
+  "reviewReadFull": {
+    "message": "לביקורת המלאה"
+  },
+  "reviewUp": {
+    "message": "מומלץ"
+  },
+  "reviewDown": {
+    "message": "לא מומלץ"
+  },
+  "reviewMeta": {
+    "message": "{0} שעות · {1} מילים · {2} מצאו אותה מועילה"
+  },
   "perHour": {
     "message": "מחיר לשעה"
   },
@@ -542,20 +569,11 @@
   "notRecommendedOnly": {
     "message": "לא מומלץ בלבד"
   },
-  "liveFilterLabel": {
-    "message": "סינון חי של ביקורות טעונות:"
-  },
   "applyWord": {
     "message": "החל"
   },
   "resetWord": {
     "message": "איפוס"
-  },
-  "shownWord": {
-    "message": "מוצגות"
-  },
-  "noReviewCardsYet": {
-    "message": "לא נמצאו כרטיסי ביקורת בדף זה עדיין."
   },
   "alreadyOwnedInPackage": {
     "message": "כבר בבעלותך בחבילה:"
@@ -1431,7 +1449,7 @@
     "message": "פירוט ביקורות (חיוביות / שליליות)"
   },
   "opt_showLiveReviewFilters": {
-    "message": "סרגל סינון ביקורות (שעות משחק, אורך)"
+    "message": "סינון ביקורות (שעות משחק, אורך) על מדגם של ביקורות"
   },
   "opt_showBestReview": {
     "message": "קטע מהביקורת המועילה ביותר"

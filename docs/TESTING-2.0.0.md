@@ -32,3 +32,4 @@ Only a person with a Steam account can do these. Nothing has to be sold, bought 
 23. Wishlist with deal alerts on, and two or more games newly on sale: one notification that lists them; a click opens the wishlist.
 24. Library insights → the backlog board: mark a game finished, reload, the mark is still there; the CSV has a "mark" column.
 25. Settings → Keyboard shortcuts: the list matches the browser's shortcuts page, and the button opens it.
+26. A store page of any game, signed in, in your own Steam language: the panel shows "Most helpful review" (one in your language when the sample has one) with a link that opens that review. Above Steam's reviews, filter for 10+ hours and "Not recommended" → a list of matching reviews appears (or the line "No review in the sample matches" for a game few people dislike), reviews in your language come first, Steam's own review list is unchanged, and each "Read the full review" link opens the right review.

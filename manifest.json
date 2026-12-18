@@ -99,6 +99,7 @@
       "matches": ["https://store.steampowered.com/app/*", "https://store.steampowered.com/sub/*", "https://store.steampowered.com/bundle/*"],
       "js": [
         "src/lib/playtime.js",
+        "src/lib/review-sample.js",
         "src/content/app/core.js",
         "src/content/app/prices.js",
         "src/content/app/info.js",

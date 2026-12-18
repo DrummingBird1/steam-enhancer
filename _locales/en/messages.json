@@ -1,4 +1,31 @@
 {
+  "reviewSampleLabel": {
+    "message": "Filter a sample of reviews:"
+  },
+  "reviewSampleCount": {
+    "message": "{0} of {1} reviews in the sample match (the most helpful, all languages; yours first)."
+  },
+  "reviewRecLabel": {
+    "message": "Recommendation"
+  },
+  "reviewSampleNone": {
+    "message": "No review in the sample matches."
+  },
+  "reviewSampleUnavailable": {
+    "message": "Steam did not return reviews for this game."
+  },
+  "reviewReadFull": {
+    "message": "Read the full review"
+  },
+  "reviewUp": {
+    "message": "Recommended"
+  },
+  "reviewDown": {
+    "message": "Not recommended"
+  },
+  "reviewMeta": {
+    "message": "{0} h · {1} words · {2} found it helpful"
+  },
   "perHour": {
     "message": "Price per hour"
   },
@@ -542,20 +569,11 @@
   "notRecommendedOnly": {
     "message": "Not recommended only"
   },
-  "liveFilterLabel": {
-    "message": "Live filter loaded reviews:"
-  },
   "applyWord": {
     "message": "Apply"
   },
   "resetWord": {
     "message": "Reset"
-  },
-  "shownWord": {
-    "message": "shown"
-  },
-  "noReviewCardsYet": {
-    "message": "No review cards found on this page yet."
   },
   "alreadyOwnedInPackage": {
     "message": "Already owned in package:"
@@ -1431,7 +1449,7 @@
     "message": "Review breakdown (positive / negative)"
   },
   "opt_showLiveReviewFilters": {
-    "message": "Review filter bar (hours played, length)"
+    "message": "Review filter (hours played, length) on a sample of reviews"
   },
   "opt_showBestReview": {
     "message": "Most helpful review snippet"

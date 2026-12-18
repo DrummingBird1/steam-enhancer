@@ -34,7 +34,7 @@ Cross-store prices, historical lows, the full chart, how long a price has held, 
 • Steam Deck status and ProtonDB rating
 • Price per hour: from your own hours when you own the game, otherwise from the reviewers' median playtime. It says which
 • Recent and all-time reviews side by side
-• Review breakdown, a sign of possible review bombing, a live review filter
+• Review breakdown, a sign of possible review bombing, a filter over a sample of reviews
 • Achievement statistics, players online, private notes per game
 • Highlight games you own, want or ignore, and hide those you don't want to see
 

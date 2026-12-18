@@ -1,4 +1,31 @@
 {
+  "reviewSampleLabel": {
+    "message": "Фильтр по выборке обзоров:"
+  },
+  "reviewSampleCount": {
+    "message": "Подходят {0} из {1} обзоров выборки (самые полезные, все языки; ваш язык первым)."
+  },
+  "reviewRecLabel": {
+    "message": "Рекомендация"
+  },
+  "reviewSampleNone": {
+    "message": "Ни один обзор выборки не подходит."
+  },
+  "reviewSampleUnavailable": {
+    "message": "Steam не вернул обзоры для этой игры."
+  },
+  "reviewReadFull": {
+    "message": "Читать обзор полностью"
+  },
+  "reviewUp": {
+    "message": "Рекомендует"
+  },
+  "reviewDown": {
+    "message": "Не рекомендует"
+  },
+  "reviewMeta": {
+    "message": "{0} ч · {1} слов · полезно для {2}"
+  },
   "perHour": {
     "message": "Цена за час"
   },
@@ -542,20 +569,11 @@
   "notRecommendedOnly": {
     "message": "Только нерекомендованные"
   },
-  "liveFilterLabel": {
-    "message": "Живой фильтр загруженных обзоров:"
-  },
   "applyWord": {
     "message": "Применить"
   },
   "resetWord": {
     "message": "Сбросить"
-  },
-  "shownWord": {
-    "message": "показано"
-  },
-  "noReviewCardsYet": {
-    "message": "На этой странице пока нет карточек обзоров."
   },
   "alreadyOwnedInPackage": {
     "message": "Уже в наличии из набора:"
@@ -1431,7 +1449,7 @@
     "message": "Разбивка обзоров (положительные / отрицательные)"
   },
   "opt_showLiveReviewFilters": {
-    "message": "Фильтр обзоров (часы в игре, длина)"
+    "message": "Фильтр обзоров (часы в игре, длина) по выборке обзоров"
   },
   "opt_showBestReview": {
     "message": "Фрагмент самого полезного обзора"

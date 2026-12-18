@@ -1,4 +1,31 @@
 {
+  "reviewSampleLabel": {
+    "message": "Eine Stichprobe von Rezensionen filtern:"
+  },
+  "reviewSampleCount": {
+    "message": "{0} von {1} Rezensionen der Stichprobe passen (die hilfreichsten, alle Sprachen; deine zuerst)."
+  },
+  "reviewRecLabel": {
+    "message": "Empfehlung"
+  },
+  "reviewSampleNone": {
+    "message": "Keine Rezension der Stichprobe passt."
+  },
+  "reviewSampleUnavailable": {
+    "message": "Steam hat für dieses Spiel keine Rezensionen geliefert."
+  },
+  "reviewReadFull": {
+    "message": "Ganze Rezension lesen"
+  },
+  "reviewUp": {
+    "message": "Empfohlen"
+  },
+  "reviewDown": {
+    "message": "Nicht empfohlen"
+  },
+  "reviewMeta": {
+    "message": "{0} Std. · {1} Wörter · {2} fanden sie hilfreich"
+  },
   "perHour": {
     "message": "Preis pro Stunde"
   },
@@ -542,20 +569,11 @@
   "notRecommendedOnly": {
     "message": "Nur nicht empfohlen"
   },
-  "liveFilterLabel": {
-    "message": "Live-Filter für geladene Rezensionen:"
-  },
   "applyWord": {
     "message": "Anwenden"
   },
   "resetWord": {
     "message": "Zurücksetzen"
-  },
-  "shownWord": {
-    "message": "angezeigt"
-  },
-  "noReviewCardsYet": {
-    "message": "Auf dieser Seite wurden noch keine Rezensionen gefunden."
   },
   "alreadyOwnedInPackage": {
     "message": "Bereits im Paket enthalten:"
@@ -1431,7 +1449,7 @@
     "message": "Rezensionsaufteilung (positiv / negativ)"
   },
   "opt_showLiveReviewFilters": {
-    "message": "Rezensionsfilter (Spielzeit, Länge)"
+    "message": "Rezensionsfilter (Spielzeit, Länge) für eine Stichprobe von Rezensionen"
   },
   "opt_showBestReview": {
     "message": "Ausschnitt der hilfreichsten Rezension"

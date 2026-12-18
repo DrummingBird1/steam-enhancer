@@ -77,6 +77,11 @@ signed-in Steam account yet; `docs/TESTING-2.0.0.md` is the list for that.
   button only when you let go.
 
 ### Fixed
+- The review filter and the most helpful review work again. Steam now draws its
+  review section with React, and the old review cards are gone. Both now use a
+  sample of 100 reviews (the same data that section loads) and show their
+  results next to it, without changing Steam's own list. Price per hour uses
+  the same sample.
 - The extension's internal page events no longer carry any settings.
 - The undercut tool no longer takes your own listing or buy order for the lowest
   listing.
