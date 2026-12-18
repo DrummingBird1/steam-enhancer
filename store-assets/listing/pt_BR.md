@@ -23,9 +23,12 @@ Preços de outras lojas, menores preços históricos, o gráfico completo, há q
 • Totais: custo agora contra preço cheio, jogos em promoção, no menor preço ou no seu alvo
 • Busca, ordenação, filtros e exportação em CSV ou JSON
 • O que ficou mais barato desde a última vez que você abriu a lista neste navegador
+• Várias ofertas de uma vez chegam em uma notificação com a lista; ordenar pelo menor preço já visto e pelo preço por hora
 
 ### Páginas da loja
 • Compatibilidade com o Steam Deck e nota do ProtonDB
+• Preço por hora: pelas suas horas quando o jogo é seu, senão pela mediana do tempo de jogo dos avaliadores. Diz de onde vem
+• Análises recentes e de todos os tempos lado a lado
 • Divisão das avaliações, sinal de possível review bombing, filtro de avaliações ao vivo
 • Estatísticas de conquistas, jogadores online, notas privadas por jogo
 • Destaque de jogos que você tem, deseja ou ignora, e opção de ocultar o que não quer ver
@@ -41,14 +44,14 @@ Preços de outras lojas, menores preços históricos, o gráfico completo, há q
 ### Ofertas de troca
 • Valores dos dois lados, multiplicados pela quantidade, com itens sem preço contados à parte
 • O que mudou desde que você olhou, inclusive um item trocado por outra cópia com o mesmo nome
-• Por quantos dias a Steam reteria os itens, como a página da troca informa
+• Os dois lados lado a lado: itens, valor conhecido e por quantos dias a Steam reteria os itens, como a página da troca informa
 • O botão de confirmar da Steam só libera ao segurar. Uma mudança na oferta o bloqueia de novo
 
 ### E também
-• Visão da biblioteca com sua própria chave Steam Web API: pendências, mais jogados, o que jogar a seguir, exportação CSV
+• Visão da biblioteca com sua própria chave Steam Web API: um quadro de pendências para ordenar e marcar (terminado, deixado de lado), mais jogados, o que jogar a seguir, exportação CSV
 • Depois de cada atualização, uma página com as novidades e um resumo curto no pop-up
 • Histórico de alertas no pop-up da barra, com horário silencioso
-• Configurações com busca, predefinições, backup e restauração
+• Configurações com busca, predefinições, backup e restauração, e atalhos de teclado
 • Um relatório de problema para ler e copiar. Ele não é enviado a lugar nenhum
 • Funciona com o teclado. Inglês, hebraico (da direita para a esquerda), russo, alemão e português (Brasil)
 

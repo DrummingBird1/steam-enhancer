@@ -23,9 +23,12 @@ Preise anderer Shops, Tiefstpreise, das volle Diagramm, die Dauer eines Preises 
 • Summen: Kosten jetzt gegenüber Vollpreis, Spiele im Angebot, zum Tiefstpreis oder an deinem Zielpreis
 • Suchen, sortieren, filtern und als CSV oder JSON exportieren
 • Was seit deinem letzten Öffnen der Wunschliste in diesem Browser billiger wurde
+• Mehrere Angebote auf einmal kommen als eine Benachrichtigung mit Liste; sortieren nach niedrigstem Preis bisher und nach Preis pro Stunde
 
 ### Shop-Seiten
 • Steam-Deck-Status und ProtonDB-Bewertung
+• Preis pro Stunde: aus deinen eigenen Stunden, wenn dir das Spiel gehört, sonst aus dem Median der Spielzeit der Rezensenten. Es steht dabei, woher
+• Neuere und alle Rezensionen nebeneinander
 • Aufteilung der Rezensionen, Hinweis auf mögliches Review-Bombing, Live-Filter für Rezensionen
 • Erfolgsstatistik, Spieler online, private Notizen pro Spiel
 • Spiele hervorheben, die du besitzt, dir wünschst oder ignorierst, und Unerwünschtes ausblenden
@@ -41,14 +44,14 @@ Preise anderer Shops, Tiefstpreise, das volle Diagramm, die Dauer eines Preises 
 ### Tauschangebote
 • Werte für beide Seiten, mal Menge; Gegenstände ohne Preis werden getrennt gezählt
 • Was sich geändert hat, seit du hingesehen hast, auch wenn ein Gegenstand durch ein anderes Exemplar mit gleichem Namen ersetzt wurde
-• Wie viele Tage Steam die Gegenstände zurückhalten würde, laut der Tauschseite
+• Beide Seiten nebeneinander: Gegenstände, bekannter Wert und wie viele Tage Steam sie zurückhalten würde, laut der Tauschseite
 • Steams Bestätigungsknopf wird erst durch Gedrückthalten frei. Eine Änderung im Angebot sperrt ihn wieder
 
 ### Außerdem
-• Bibliothek-Einblicke mit deinem eigenen Steam-Web-API-Schlüssel: Rückstau, meistgespielt, was als Nächstes, CSV-Export
+• Bibliothek-Einblicke mit deinem eigenen Steam-Web-API-Schlüssel: eine Rückstau-Tafel zum Sortieren und Markieren (beendet, zurückgestellt), meistgespielt, was als Nächstes, CSV-Export
 • Nach jedem Update eine Seite mit den Neuerungen und eine kurze Zusammenfassung im Popup
 • Alarmverlauf im Popup der Symbolleiste, mit Ruhezeiten
-• Einstellungen mit Suche, Voreinstellungen, Sicherung und Wiederherstellung
+• Einstellungen mit Suche, Voreinstellungen, Sicherung und Wiederherstellung, und Tastenkürzel
 • Ein Problembericht zum Lesen und Kopieren. Er wird nirgendwohin gesendet
 • Mit der Tastatur bedienbar. Englisch, Hebräisch (rechts nach links), Russisch, Deutsch und Portugiesisch (Brasilien)
 

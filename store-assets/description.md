@@ -28,9 +28,12 @@ Cross-store prices, historical lows, the full chart, how long a price has held, 
 • Totals: cost now against full price, games on sale, at their low or at your target
 • Search, sort, filter, and export to CSV or JSON
 • What got cheaper since you last opened the wishlist in this browser
+• Several deals at once come as one notification that lists them; sort by the lowest price seen and by price per hour
 
 ### Store pages
 • Steam Deck status and ProtonDB rating
+• Price per hour: from your own hours when you own the game, otherwise from the reviewers' median playtime. It says which
+• Recent and all-time reviews side by side
 • Review breakdown, a sign of possible review bombing, a live review filter
 • Achievement statistics, players online, private notes per game
 • Highlight games you own, want or ignore, and hide those you don't want to see
@@ -46,14 +49,14 @@ Cross-store prices, historical lows, the full chart, how long a price has held, 
 ### Trade offers
 • Values for both sides, multiplied by quantity, with items that have no price counted separately
 • What changed since you looked, including an item replaced by another copy with the same name
-• How many days Steam would hold the items, as the trade page says
+• Both sides side by side: items, known value and how many days Steam would hold the items, as the trade page says
 • Hold-to-unlock on Steam's confirm button. A change in the offer locks it again
 
 ### Also
-• Library insights with your own Steam Web API key: backlog, most played, what to play next, CSV export
+• Library insights with your own Steam Web API key: a backlog board you can sort and mark (finished, set aside), most played, what to play next, CSV export
 • After each update a page with what is new, and a short summary in the toolbar popup
 • Alert history in the toolbar popup, with quiet hours
-• Settings with search, presets, backup and restore
+• Settings with search, presets, backup and restore, and keyboard shortcuts
 • A problem report you can read and copy. It is not sent anywhere
 • Works with the keyboard. English, Hebrew (right to left), Russian, German and Portuguese (Brazil)
 

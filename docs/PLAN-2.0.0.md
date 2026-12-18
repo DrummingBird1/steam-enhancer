@@ -23,6 +23,13 @@
 | Library insights with your own key | Unit tests; browser test with invented answers |
 | Trade hold days from the page | Browser test |
 | Compact mode | Browser test |
+| Price per hour: your own hours (owned, your key) or the reviewers' median from one page of Steam's reviews, and which | Unit tests; browser tests with invented answers |
+| Recent and all-time reviews side by side | Browser test with an invented store page |
+| Wishlist: sort by lowest price seen and by price per hour; one digest notification for several deals | Unit tests (digest text, sorts); browser test (sorts). The notification itself was not shown in a browser test |
+| Backlog board: buckets, sort, marks kept in this browser | Unit tests; browser test |
+| Keyboard shortcuts in Settings, translated command names | Browser test |
+| Ledger year from the order of the rows; month names in 5 languages | Unit tests; browser test with invented rows |
+| Trade offers: both sides side by side with hold days | Browser test |
 
 The browser tests run against a local stand-in for Steam with invented games and items. Public Steam addresses were also asked for real with `scripts/smoke-test.js`.
 
@@ -33,8 +40,11 @@ The browser tests run against a local stand-in for Steam with invented games and
 - On market list rows the net amount uses the wallet's default publisher fee. The sell desk uses the item's own.
 - Firefox for Android (not declared as supported).
 - The German, Russian and Portuguese texts have not been read by a native speaker. They are machine translations, and so are the Hebrew texts added in the second round (what's new, ledger, library insights).
-- The market ledger reads Steam's history rows as they look today (`.market_listing_gainorloss`, `.market_listing_price`, `.market_listing_listed_date`); this markup was not seen signed in for this release. Months come from English dates; Steam leaves the year out, so a row first seen more than a year after the sale lands a year late, and in other Steam languages the month is "unknown". A month once read is never rewritten. Also not seen signed in: that history row ids stay the same between visits, and that a sold row shows what the buyer paid.
+- The market ledger reads Steam's history rows as they look today (`.market_listing_gainorloss`, `.market_listing_price`, `.market_listing_listed_date`); this markup was not seen signed in for this release. Steam leaves the year out; the year comes from the order of the rows on the page (newest first: each time the date goes up again by more than a month, a year has passed; a smaller jump is taken as rows a little out of order). So a page with a gap of more than a year between two rows is dated a year late below the gap, and a gap of eleven months or more where the date goes up by a month or less is not seen as a year. Steam's history rows have two date cells (acted on, listed on); the first one is read, and which one that is was not seen signed in. Month names are read in English, German, Russian, Portuguese and Hebrew; the Russian, Portuguese and Hebrew short forms come from what those languages usually write, not from Steam's pages. A month once read is never rewritten. Also not seen signed in: that history row ids stay the same between visits, and that a sold row shows what the buyer paid.
 - Ledger fees use the wallet's default publisher fee, like the market rows.
+- Price per hour from reviews uses one page (100) of Steam's reviews, most helpful first. That is a sample, not all players, and it leans to people who played long enough to write a review. The page says how many reviewers it is from.
+- The digest notification: shown only by code review and the unit test of its text, not in a running browser.
+- The new texts of the third round (price per hour, reviews side by side, backlog board, shortcuts, digest) are machine translations in all four languages other than English.
 
 ## Speed
 
@@ -53,7 +63,7 @@ Measured in Chromium on the test pages, which are lighter than Steam's own.
 
 - Any selling from the extension, also behind a switch.
 - Warnings about trade partners (new account, look-alike names): needs real offers to tune. Trade hold days are shown as the page reports them.
-- A watch list of market items with price alerts, price per hour on store pages, and history of accepted trade offers: considered for the second round, left for later.
+- A watch list of market items with price alerts, and history of accepted trade offers: considered for the second round, left for later. Price per hour was added in the third round.
 
 ## Code notes
 

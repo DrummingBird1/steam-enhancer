@@ -41,8 +41,25 @@ signed-in Steam account yet; `docs/TESTING-2.0.0.md` is the list for that.
   export. Kept in this browser; nothing is requested for it.
 - **Library insights** with your own Steam Web API key: backlog, most played,
   what to play next and a CSV export.
-- Trade offers show how many days Steam would hold the items.
+- Trade offers show both sides side by side: items, known value and how many
+  days Steam would hold them.
 - Compact mode (Settings, Advanced).
+- **Price per hour** on store pages: from your own hours when you own the game
+  (your Steam Web API key), otherwise from the median playtime of the
+  reviewers in one page of Steam's reviews. It says which. The wishlist can
+  sort by it for games whose page you opened, and by the lowest price seen.
+- **Recent and all-time reviews side by side** on store pages, with the
+  difference when it is 5 points or more.
+- **Wishlist deal digest**: several new deals in one check make one
+  notification that lists them, instead of one per game.
+- **Backlog board** in the library insights: never played, under an hour,
+  played this year, finished and set aside. Sort it, and mark a game finished
+  or set aside; the marks stay in this browser and go into the CSV.
+- **Keyboard shortcuts** in Settings: the current ones, and a button to change
+  them. Their names are now translated.
+- The market ledger dates every row: the year comes from the order of the
+  rows (newest first), and month names are read in English, German, Russian,
+  Portuguese and Hebrew.
 
 ### Changed
 - **API keys stay in this browser.** They are moved out of synced storage on
