@@ -61,6 +61,15 @@ const TILES = {
 // A Hebrew maqaf joins a prefix to the next word (ב־Steam): a word joiner after it keeps them on one line.
 const keep = (t) => t.replace(/\u05BE/g, '\u05BE\u2060');
 for (const [k, [tag, sub]] of Object.entries(TILES)) Object.assign(L[k], { tag: keep(tag), sub: keep(sub) });
+// Three short labels for the banner (machine translations except en and he).
+const CHIPS = {
+  en: ['Price history and lows', 'Fees before you sell', 'What changed in a trade'],
+  he: ['היסטוריית מחירים ושפל', 'עמלות לפני שמוכרים', 'מה השתנה בטרייד'],
+  de: ['Preisverlauf und Tiefstpreise', 'Gebühren vor dem Verkauf', 'Änderungen im Tausch'],
+  ru: ['История цен и минимумы', 'Комиссия до продажи', 'Что изменилось в обмене'],
+  pt_BR: ['Histórico e menores preços', 'Taxas antes de vender', 'O que mudou na troca'],
+};
+for (const [k, chips] of Object.entries(CHIPS)) L[k].chips = chips;
 
 function card(l, [head, hi, points], img, wide) {
   const rtl = l.dir === 'he';
@@ -111,7 +120,8 @@ async function language(key) {
     const r = (q) => document.querySelector(q).getBoundingClientRect(), a = r('#se-panel'), t = r('#se-panel .se-region-table'), c = r('#se-panel .se-chart'), x = a.left + scrollX, at = (y0, y1) => ({ x, y: y0 + scrollY, width: a.width, height: y1 - y0 });
     return [at(a.top, t.bottom + 8), at(c.top - 8, c.bottom + 6)];
   });
-  await save(1, 'store-page', l.store, [await p.screenshot({ clip: parts[0], fullPage: true }), await p.screenshot({ clip: parts[1], fullPage: true })]);
+  const shotChart = await p.screenshot({ clip: parts[1], fullPage: true });
+  await save(1, 'store-page', l.store, [await p.screenshot({ clip: parts[0], fullPage: true }), shotChart]);
 
   // Hours learned on store pages (invented), so the wishlist's price-per-hour column has numbers.
   await b.worker.evaluate(() => chrome.storage.local.get('se_hours_v1').then((d) => chrome.storage.local.set({ se_hours_v1: { ...(d.se_hours_v1 || {}),
@@ -141,27 +151,58 @@ async function language(key) {
   await p.evaluate(() => { const n = document.querySelector('#their_slots .item'); n.id = 'item730_2_102'; n.rgItem.id = '102'; });
   await p.waitForFunction(() => document.querySelector('#se-trade-changes').textContent);
   await p.waitForTimeout(1500);
-  await save(4, 'trade-offer', l.trade, await p.locator('#se-trade-summary').screenshot(), true);
+  const shotTrade = await p.locator('#se-trade-summary').screenshot();
+  await save(4, 'trade-offer', l.trade, shotTrade, true);
 
   await p.setViewportSize({ width: 900, height: 900 });
   await p.goto(`chrome-extension://${b.id}/src/options/options.html`);
   await p.waitForTimeout(800);
   await save(5, 'options', l.options, await p.locator('section#prices').screenshot());
 
-  // Every language gets its own tile and banner (store pictures per language); the logo has no text.
+  // Every language gets its own tile and banner (store pictures per language); the logo has no text. They use the
+  // icon's own colours (slate and amber) and real parts of the extension from the captures above.
   {
+    const rtl = l.dir === 'he';
+    const TILE_CSS = `*{box-sizing:border-box}body{margin:0;overflow:hidden;font-family:"Segoe UI",Arial,sans-serif;color:#e2e8f0;
+      background:radial-gradient(900px 600px at ${rtl ? '15%' : '85%'} 20%,rgba(251,191,36,.16),transparent 60%),radial-gradient(800px 500px at ${rtl ? '90%' : '10%'} 110%,rgba(99,102,241,.18),transparent 60%),linear-gradient(160deg,#172033,#0b1120 70%)}
+      h1{margin:0;color:#fff;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+      .tag{color:#fcd34d;font-weight:600;text-wrap:balance}.sub{color:#94a3b8}
+      .chips{display:flex;flex-wrap:wrap;gap:12px}.chip{padding:9px 16px;border-radius:999px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.35);color:#fde68a;font-size:21px;font-weight:600;white-space:nowrap}
+      .card{position:absolute;border-radius:16px;overflow:hidden;background:#1b2838;box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.1)}.card img{display:block;width:100%}
+      .bg{position:absolute;inset:0;pointer-events:none}`;
     const tile = async (name, w, h, html, to = dir) => {
       await frame.setViewportSize({ width: w, height: h });
-      await frame.setContent(`<!doctype html><html lang="${l.locale}" dir="${l.dir === 'he' ? 'rtl' : 'ltr'}"><meta charset="utf-8"><style>${CSS}body{width:${w}px;height:${h}px;overflow:hidden}h1+div{text-wrap:balance}</style><body>${html}</body>`);
+      await frame.setContent(`<!doctype html><html lang="${l.locale}" dir="${rtl ? 'rtl' : 'ltr'}"><meta charset="utf-8"><style>${TILE_CSS}body{width:${w}px;height:${h}px;position:relative}</style><body>${html}</body>`, { waitUntil: 'load' });
       await frame.screenshot({ path: path.join(to, name), scale: 'css' });
     };
     // The extension's own icon (store-assets/icon/icon.svg), drawn at the tile's size.
     const logo = fs.readFileSync(path.join(out, 'icon', 'icon.svg'), 'utf8');
-    const ball = (d) => logo.replace('<svg ', `<svg width="${d}" height="${d}" style="display:block;flex:none" `);
-    const flex = (pad, gap) => `display:flex;align-items:center;height:100%;padding:0 ${pad}px;gap:${gap}px`;
-    await tile('promo-small-440x280.png', 440, 280, `<div style="${flex(26, 20)}">${ball(112)}<div><h1 style="font-size:33px">Steam Enhancer</h1><div style="font-size:19px;line-height:1.3;margin-top:10px;color:#67c1f5">${esc(l.tag)}</div></div></div>`);
-    await tile('promo-marquee-1400x560.png', 1400, 560, `<div style="${flex(100, 70)}">${ball(340)}<div><h1 style="font-size:88px">Steam Enhancer</h1><div style="font-size:42px;margin-top:16px;color:#67c1f5">${esc(l.tag)}</div><div style="font-size:24px;margin-top:26px;color:#a9b8c6">${esc(l.sub)}</div></div></div>`);
-    if (key === 'en') await tile('edge-logo-300x300.png', 300, 300, `<div style="display:grid;place-items:center;height:100%">${ball(248)}</div>`, out);
+    const ball = (d) => logo.replace('<svg ', `<svg width="${d}" height="${d}" style="display:block;flex:none;filter:drop-shadow(0 ${d / 12}px ${d / 6}px rgba(0,0,0,.45))" `);
+    // A faint price line in steps across the background, the same idea as the icon.
+    const steps = (w, h, y0, op) => {
+      const pts = [], n = 9, ys = [.55, .55, .42, .42, .62, .62, .35, .35, .48, .48, .28, .28, .4, .4, .22, .22, .3, .3].map((f) => y0 + f * h * .6);
+      for (let k = 0; k <= n * 2 - 1; k++) pts.push(`${Math.round((Math.ceil(k / 2) / n) * w)},${Math.round(ys[k])}`);
+      const line = rtl ? pts.map((q) => { const [x, y] = q.split(','); return `${w - x},${y}`; }).join(' ') : pts.join(' ');
+      return `<svg class="bg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbbf24" stop-opacity="${op / 2}"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></linearGradient></defs><polygon points="${line} ${rtl ? `0,${h} ${w},${h}` : `${w},${h} 0,${h}`}" fill="url(#fade)"/><polyline points="${line}" fill="none" stroke="#fbbf24" stroke-opacity="${op}" stroke-width="3" stroke-linejoin="round"/></svg>`;
+    };
+    const side = rtl ? 'left' : 'right', start = rtl ? 'right' : 'left';
+    const card = (img, css) => `<div class="card" style="${css}"><img src="${uri(img)}"></div>`;
+
+    await tile('promo-small-440x280.png', 440, 280, `${steps(440, 280, 175, .3)}
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:0 34px">
+        <div style="display:flex;align-items:center;gap:16px">${ball(84)}<h1 style="font-size:35px">Steam<br>Enhancer</h1></div>
+        <div class="tag" style="font-size:20px;line-height:1.3">${esc(l.tag)}</div></div>`);
+
+    await tile('promo-marquee-1400x560.png', 1400, 560, `${steps(1400, 560, 300, .28)}
+      ${card(shotTrade, `width:450px;height:240px;top:40px;${side}:36px;transform:rotate(${rtl ? -3 : 3}deg)`)}
+      ${card(shotChart, `width:560px;top:215px;${side}:120px;transform:rotate(${rtl ? 1.5 : -1.5}deg);z-index:2`)}
+      <div style="position:absolute;top:0;bottom:0;${start}:80px;width:610px;z-index:3;display:flex;flex-direction:column;justify-content:center;gap:22px">
+        <div style="display:flex;align-items:center;gap:24px">${ball(116)}<h1 style="font-size:66px">Steam<br>Enhancer</h1></div>
+        <div class="tag" style="font-size:31px;line-height:1.25">${esc(l.tag)}</div>
+        <div class="chips">${l.chips.map((c) => `<span class="chip">${esc(c)}</span>`).join('')}</div>
+        <div class="sub" style="font-size:18px">${esc(l.sub)}</div></div>`);
+
+    if (key === 'en') await tile('edge-logo-300x300.png', 300, 300, `<div style="display:grid;place-items:center;height:100%">${ball(236)}</div>`, out);
   }
   await b.close();
   s.stop();
