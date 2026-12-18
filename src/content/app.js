@@ -17,6 +17,7 @@
       addHowLongToBeat, addPlayersOnline, addAchievementStats, addDlcOwnership, addCardSetValue,
       addCardDropsLink, addEarlyAccessBadge, addDrmInfo, addCommunityTags, addNotesBox,
       enhanceWishlistButton, addSubContents, addBoosterCreatorLink, addReviewBreakdown, addReviewFilters,
+      addReviewCompare, addPricePerHour,
       addBestReview, addReviewBombDetector, addFriendsOwnership, addDeckStatus
     } = SE.storePage.panels;
     const { insertEnhancerPanel } = SE.storePage;
@@ -44,11 +45,13 @@
       if (settings.showDlcCheck) SE.safe('dlc', () => addDlcOwnership(appid));
       if (settings.showRegionalPricing) SE.safe('regional', () => addRegionalPricing(appid, settings));
       if (settings.showReviewBreakdown) SE.safe('reviewBreakdown', () => addReviewBreakdown());
+      if (settings.showReviewCompare !== false) SE.safe('reviewCompare', () => addReviewCompare());
+      if (settings.showPricePerHour !== false) SE.safe('perHour', () => addPricePerHour(appid, settings));
       if (settings.showCardSetValue) SE.safe('cards', () => addCardSetValue(appid));
       SE.safe('earlyAccess', () => addEarlyAccessBadge());
       SE.safe('drm', () => addDrmInfo());
       SE.safe('communityTags', () => addCommunityTags(appid));
-      if (settings.showLiveReviewFilters) SE.safe('reviewFilters', () => addReviewFilters());
+      if (settings.showLiveReviewFilters) SE.safe('reviewFilters', () => addReviewFilters(appid));
       SE.safe('cardDrops', () => addCardDropsLink(appid));
       SE.safe('communityLinks', () => addCommunityLinks(appid));
       SE.safe('itadWaitlist', () => addItadWaitlistLink(appid));
@@ -59,7 +62,7 @@
       SE.safe('priceDrop', () => trackPriceDrop(appid));
       if (settings.showBundleSavings) SE.safe('bundleSavings', () => addBundleSavings(appid, settings));
       if (settings.showStorePriceAlerts) SE.safe('priceAlert', () => addStorePriceAlert(appid));
-      if (settings.showBestReview) SE.safe('bestReview', () => addBestReview());
+      if (settings.showBestReview) SE.safe('bestReview', () => addBestReview(appid));
       if (settings.showReviewBombDetector) SE.safe('reviewBomb', () => addReviewBombDetector(appid));
       if (settings.showFriendsOwnership && settings.steamWebApiKey) SE.safe('friendsOwn', () => addFriendsOwnership(appid, settings));
     }

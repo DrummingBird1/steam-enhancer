@@ -20,7 +20,7 @@ const vm = require('vm');
 const sandbox = { console };
 sandbox.window = sandbox;
 vm.createContext(sandbox);
-for (const file of ['utils.js', 'currency.js', 'itad.js', 'wishlist.js', 'chart.js', 'market.js', 'alerts.js', 'health.js', 'steamdata.js']) {
+for (const file of ['targets.js', 'migrate.js', 'utils.js', 'currency.js', 'itad.js', 'prices.js', 'wishlist.js', 'chart.js', 'market.js', 'alerts.js', 'health.js', 'steamdata.js', 'wallet-rules.js', 'sell-calc.js', 'trade-summary.js', 'ledger.js', 'library-stats.js', 'playtime.js', 'review-sample.js']) {
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'lib', file), 'utf8');
   vm.runInContext(src, sandbox, { filename: file });
 }
@@ -63,24 +63,119 @@ t('kuwaiti dinar keeps 3 decimals', () => assert.strictEqual(SE.parsePrice('2.15
 t('"Free Weekend $19.99" is the price, not free', () => assert.strictEqual(SE.parsePrice('Free Weekend $19.99'), 19.99));
 t('"Free to Play" is 0', () => assert.strictEqual(SE.parsePrice('Free to Play'), 0));
 
-console.log('SE.marketFees');
-t('buyer pays receive + 5% + 10%, floored, 1-cent minimums', () => {
-  assert.strictEqual(SE.marketFees.buyerPays(100), 115);
-  assert.strictEqual(SE.marketFees.buyerPays(1), 3);
-  assert.strictEqual(SE.marketFees.buyerPays(19), 21);
+console.log('SE.walletRules');
+const wallet = (min = 1, step = 1, pub = '0.10') => SE.walletRules.fromWalletInfo({ wallet_market_minimum: min, wallet_currency_increment: step, wallet_fee_percent: '0.05', wallet_publisher_fee_percent_default: pub });
+t('known prices on a plain one-cent wallet', () => {
+  const r = wallet();
+  assert.strictEqual(r.buyerPays(100), 115);
+  assert.strictEqual(r.buyerPays(1), 3);
+  assert.strictEqual(r.buyerPays(19), 21);
+  assert.strictEqual(r.sellerReceives(115), 100);
+  assert.strictEqual(r.sellerReceives(3), 1);
+  assert.strictEqual(r.sellerReceives(1000), 870);
 });
-t('sellerReceives inverts buyerPays', () => {
-  assert.strictEqual(SE.marketFees.sellerReceives(115), 100);
-  assert.strictEqual(SE.marketFees.sellerReceives(3), 1);
-  assert.strictEqual(SE.marketFees.sellerReceives(2), 0);
-  for (let b = 3; b < 5000; b++) {
-    const r = SE.marketFees.sellerReceives(b);
-    assert.ok(SE.marketFees.buyerPays(r) <= b, `buyer ${b}: pays ${SE.marketFees.buyerPays(r)} > ${b}`);
-    assert.ok(SE.marketFees.buyerPays(r + 1) > b, `buyer ${b}: ${r} is not the max`);
+t('a price that can\'t cover the fees gives null, never a number', () => {
+  for (const b of [2, 1, 0, -5, NaN, null, undefined, 1.5]) assert.strictEqual(wallet().sellerReceives(b), null);
+});
+t('every price 1–20,000, steps 1/10/100, minimums 1/3/10: the most the seller can get without the buyer paying more', () => {
+  for (const step of [1, 10, 100]) for (const min of [1, 3, 10]) {
+    const r = wallet(min, step);
+    for (let b = 1; b <= 20000; b++) {
+      const got = r.sellerReceives(b);
+      if (got === null) { assert.ok(r.buyerPays(min) > b, `${step}/${min}: ${b} was refused but is payable`); continue; }
+      assert.ok(r.buyerPays(got) <= b, `${step}/${min}: buyer ${b} would pay ${r.buyerPays(got)}`);
+      assert.ok(r.buyerPays(r.toValidPrice(got + step)) > b, `${step}/${min}: ${got} is not the most for ${b}`);
+    }
   }
 });
-t('net is ~13% below the buyer price, not 15%', () => {
-  assert.strictEqual(SE.marketFees.sellerReceives(1000), 870);
+t('a wallet with a missing or odd value has no rules', () => {
+  const full = { wallet_market_minimum: 1, wallet_currency_increment: 1, wallet_fee_percent: '0.05', wallet_publisher_fee_percent_default: '0.10' };
+  assert.ok(SE.walletRules.fromWalletInfo(full));
+  for (const k of Object.keys(full)) for (const bad of [null, undefined, '', 'x', -1]) assert.strictEqual(SE.walletRules.fromWalletInfo({ ...full, [k]: bad }), null, `${k}=${bad}`);
+  assert.strictEqual(SE.walletRules.fromWalletInfo(null), null);
+});
+t('an item\'s own publisher fee', () => {
+  assert.strictEqual(SE.walletRules.withPublisherFee(wallet(), '0.0').buyerPays(100), 105);
+  assert.strictEqual(SE.walletRules.withPublisherFee(wallet(), null).buyerPays(100), 115);
+});
+
+console.log('SE.sellCalc');
+const SC = SE.sellCalc;
+const plainObj = (o) => JSON.parse(JSON.stringify(o));
+t('no price stays unknown: {"success":true}, HTML, empty, null, zero', () => {
+  for (const o of [{ success: true }, '<html></html>', {}, null, undefined, { lowest_price: '', median_price: 'N/A' }, { lowest_price: '$0.00' }]) {
+    const q = SC.quote(o, null, 1);
+    assert.deepStrictEqual(plainObj(q), { lowest: null, median: null, highestBuy: null });
+    for (const s of ['lowest', 'under', 'buyer', 'manual']) assert.strictEqual(SC.suggest(s, q, wallet()), null);
+  }
+  const l = SC.line({ buyer: null, amount: 1, have: 1 }, wallet());
+  assert.strictEqual(l.problem, 'noPrice');
+  assert.strictEqual(l.receive, null);
+  assert.strictEqual(l.total, null);
+});
+t('an order book in another currency is ignored', () => {
+  const book = { currency: 3, lowestSell: 500, highestBuy: 400 };
+  assert.deepStrictEqual(plainObj(SC.quote({ lowest_price: '$1.20', median_price: '$1.10' }, book, 1)), { lowest: 120, median: 110, highestBuy: null });
+  assert.strictEqual(SC.quote(null, book, 3).highestBuy, 400);
+});
+t('typed prices: only what can be read one way', () => {
+  for (const [x, want] of [['1.25', 125], ['1,25', 125], ['3', 300], ['0.5', 50], [' 2.10 ', 210], ['1.147', null], ['1,234.50', null], ['0', null], ['-1', null], ['', null], ['1e3', null], ['NaN', null], [null, null]]) assert.strictEqual(SC.parseTyped(x), want, String(x));
+});
+t('quantity: total is for the chosen units, and only 1…stack', () => {
+  const r = wallet();
+  const l = SC.line({ buyer: 115, amount: 3, have: 50, median: 115 }, r);
+  assert.strictEqual(l.receive, 100);
+  assert.strictEqual(l.total, 300);
+  for (const amount of [0, 51, 1.5, null, NaN, '3']) assert.strictEqual(SC.line({ buyer: 115, amount, have: 50 }, r).problem, 'badQuantity', String(amount));
+});
+t('shows what the buyer really pays (22 → 21)', () => {
+  const l = SC.line({ buyer: 22, amount: 1, have: 1, median: 22 }, wallet());
+  assert.strictEqual(l.buyer, 21);
+  assert.strictEqual(l.receive, 19);
+});
+t('no wallet rules → nothing is calculated', () => assert.strictEqual(SC.line({ buyer: 100, amount: 1, have: 1 }, null).problem, 'walletUnknown'));
+t('price far below usual is marked; no usual price is said', () => {
+  assert.strictEqual(SC.risk(100, 100).level, 'none');
+  assert.strictEqual(SC.risk(79, 100).level, 'low');
+  assert.strictEqual(SC.risk(49, 100).level, 'veryLow');
+  assert.strictEqual(SC.risk(100, null).level, 'unknown');
+});
+t('totals count the lines without an amount', () => assert.deepStrictEqual(plainObj(SC.totals([{ total: 100 }, { total: null }, { total: 50 }])), { total: 150, priced: 2, missing: 1 }));
+
+console.log('SE.tradeSummary');
+const TS = SE.tradeSummary;
+const it = (assetid, name, more = {}) => ({ appid: '730', contextid: '2', assetid, amount: 1, name, market_hash_name: name, tradable: true, ...more });
+t('a missing price is "unpriced", not zero, and blocks the percentage', () => {
+  const y = TS.side([it('1', 'A'), it('2', 'B')], (i) => (i.name === 'A' ? 1000 : null));
+  assert.strictEqual(y.known, 1000);
+  assert.strictEqual(y.unpriced, 1);
+  const b = TS.balance(y, TS.side([it('3', 'C')], () => 10));
+  assert.strictEqual(b.complete, false);
+  assert.strictEqual(b.pct, null);
+});
+t('values are multiplied by the quantity; an unknown quantity is not assumed to be one', () => {
+  assert.strictEqual(TS.side([it('1', 'A', { amount: 50 })], () => 3).known, 150);
+  const u = TS.side([it('1', 'A', { amount: null })], () => 3);
+  assert.strictEqual(u.known, 0);
+  assert.strictEqual(u.unpriced, 1);
+});
+t('signature: exact copies and quantities, in any order', () => {
+  const o = (your) => ({ your, their: [] });
+  assert.strictEqual(TS.signature(o([it('1', 'A'), it('2', 'B')])), TS.signature(o([it('2', 'B'), it('1', 'A')])));
+  assert.notStrictEqual(TS.signature(o([it('1', 'A')])), TS.signature(o([it('9', 'A')])));
+  assert.notStrictEqual(TS.signature(o([it('1', 'A')])), TS.signature(o([it('1', 'A', { amount: 2 })])));
+});
+t('changes: swapped copy, added, removed, quantity', () => {
+  const before = { your: [it('1', 'A')], their: [it('5', 'Knife'), it('6', 'Coin', { amount: 9 }), it('7', 'Old')] };
+  const after = { your: [it('1', 'A')], their: [it('8', 'Knife'), it('6', 'Coin', { amount: 1 }), it('9', 'New')] };
+  assert.deepStrictEqual(plainObj(TS.changes(before, after)).map((c) => `${c.side}:${c.kind}:${c.name}`), ['their:swapped:Knife', 'their:amount:Coin', 'their:added:New', 'their:removed:Old']);
+  assert.strictEqual(TS.changes(before, before).length, 0);
+});
+t('flags: giving for nothing, same name on both sides, one for many', () => {
+  const f = (your, their, price) => plainObj(TS.flags({ your, their }, TS.side(your, price), TS.side(their, price)));
+  assert.deepStrictEqual(f([it('1', 'A')], [], () => 5), ['giveOnly']);
+  assert.deepStrictEqual(f([it('1', 'A')], [it('2', 'A')], () => 5), ['sameName']);
+  assert.deepStrictEqual(f([it('1', 'A')], [2, 3, 4, 5, 6].map((n) => it(String(n), 'c' + n)), (i) => (i.name === 'A' ? 10000 : 5)), ['oneForMany']);
 });
 
 console.log('SE.wishlistModel');
@@ -136,6 +231,17 @@ t('sort: unknowns last in both directions', () => {
   assert.strictEqual(W.sortRows(wlRows, 'price').map((r) => r.appid).join(','), ['1326470', '620', '999999999'].join(','));
   assert.strictEqual(W.sortRows(wlRows, 'price', -1).map((r) => r.appid).join(','), ['620', '1326470', '999999999'].join(','));
   assert.strictEqual(W.sortRows(wlRows, 'priority').map((r) => r.appid).join(','), ['620', '1326470', '999999999'].join(','));
+});
+t('sort by lowest price seen and by price per hour (kept hours), unknowns last', () => {
+  const rows = W.buildRows(wlItems, storeMap, itadMap, {}, null, { 620: { h: 10, src: 'reviews', n: 40 }, 1326470: { h: 0.2, src: 'own', n: 1 } });
+  const byId = Object.fromEntries(rows.map((r) => [r.appid, r]));
+  assert.strictEqual(byId['620'].perHour, 1);
+  assert.strictEqual(byId['620'].hoursSrc, 'reviews');
+  assert.strictEqual(byId['1326470'].perHour, null); // under half an hour says nothing
+  assert.strictEqual(byId['999999999'].perHour, null);
+  assert.strictEqual(W.sortRows(rows, 'low').map((r) => r.appid).join(','), '620,1326470,999999999');
+  assert.strictEqual(W.sortRows(rows, 'perHour').map((r) => r.appid)[0], '620');
+  assert.match(W.toCsv(rows).split('\n')[0], /,hours,hoursSrc,perHour,/);
 });
 t('filter', () => {
   assert.strictEqual(W.filterRows(wlRows, { onSale: true }).map((r) => r.appid).join(','), ['1326470'].join(','));
@@ -196,16 +302,6 @@ t('price history: Steam\'s `prices` rows → UTC points', () => {
   assert.strictEqual(pts[1].v, 2.5);
   assert.strictEqual(MM.historyPoints(null).length, 0);
   assert.strictEqual(MM.historyPoints({ success: false }).length, 0);
-});
-t('quick sell: one cent under the lowest, 3-cent floor', () => {
-  assert.strictEqual(MM.quickSellBuyerCents(125), 124);
-  assert.strictEqual(MM.quickSellBuyerCents(3), 3);
-  assert.strictEqual(MM.quickSellBuyerCents(null), null);
-});
-t('instant sell: exactly the highest buy order', () => {
-  assert.strictEqual(MM.instantSellBuyerCents('87'), 87);
-  assert.strictEqual(MM.instantSellBuyerCents(null), null);
-  assert.strictEqual(MM.instantSellBuyerCents('2'), null);
 });
 t('listing status', () => {
   assert.deepStrictEqual({ ...MM.listingStatus(120, 120) }, { status: 'lowest', byCents: 0 });
@@ -530,5 +626,415 @@ t('SE.el never writes HTML: no html prop, no string on* handlers, text stays tex
   assert.strictEqual(n.children[0].textContent, '<b>name</b>');
 });
 
-console.log(`\n${passed}/${passed + failed} tests passed.`);
-process.exit(failed ? 1 : 0);
+t('prices in different currencies are never compared', () => {
+  const p = (amount, currency, id) => ({ price: { amount, currency }, shop: { id, name: String(id) }, cut: 0 });
+  const deals = (...d) => [{ id: 'g', deals: d, lows: d }];
+  assert.strictEqual(SE.itad.bestDeal(deals(p(15, 'USD', 35), p(40, 'PLN', 61), p(38, 'PLN', 6)), 'g').price, 38);
+  assert.strictEqual(SE.itad.bestDeal(deals(p(15, 'USD', 35), p(12, 'USD', 6)), 'g').price, 12);
+  assert.strictEqual(SE.itad.storeLow(deals(p(5, 'USD', 35), p(20, 'PLN', 61)), 'g').price, 20);
+});
+t('market item page: the item comes from the page data, not the short code in the address', () => {
+  const real = JSON.stringify(fixture('market-ssr.json'));
+  assert.deepStrictEqual(plainObj(SE.marketMath.itemFromPageData(real)), { appid: '730', name: 'Chroma 2 Case', code: 'G18F91F3004' });
+  const odd = JSON.stringify({ loaderData: [JSON.stringify({ appid: 730, initialSelectedBucketID: '★ Karambit | "Doppler" (Factory New)' })] });
+  assert.strictEqual(SE.marketMath.itemFromPageData(odd).name, '★ Karambit | "Doppler" (Factory New)');
+  // A skin with several wears: the page names no one item (Steam keeps the name in the address instead).
+  const wears = JSON.stringify({ loaderData: [JSON.stringify({ appid: 730, initialSelectedBucketID: null, initialFallbackBucketID: 'AK-47 | Redline (Minimal Wear)', listingQuery: { appid: 730, strItemName: 'G1807209A023004' } })] });
+  assert.strictEqual(SE.marketMath.itemFromPageData(wears), null);
+  for (const bad of ['', 'not json', '{}', JSON.stringify({ loaderData: ['{bad', 'true', JSON.stringify({ appid: 'x', initialSelectedBucketID: 'A' })] })]) {
+    assert.strictEqual(SE.marketMath.itemFromPageData(bad), null, bad);
+  }
+});
+t('a deal address that is not https is never a link', () => {
+  const d = (url) => [{ id: 'g', deals: [{ price: { amount: 5, currency: 'USD' }, shop: { id: 1, name: 'S' }, cut: 0, url }] }];
+  assert.strictEqual(SE.itad.bestDeal(d('javascript:alert(1)'), 'g').url, null);
+  assert.strictEqual(SE.itad.bestDeal(d('data:text/html,x'), 'g').url, null);
+  assert.strictEqual(SE.itad.bestDeal(d('https://itad.link/abc'), 'g').url, 'https://itad.link/abc');
+});
+t('bundle: a sum only when every game has a price in the page currency', () => {
+  const eur = (price) => ({ price, currency: 'EUR' });
+  assert.strictEqual(SE.prices.sumSeparately([eur(10), eur(5)], 2, 'EUR'), 15);
+  assert.strictEqual(SE.prices.sumSeparately([eur(10), null], 2, 'EUR'), null);
+  assert.strictEqual(SE.prices.sumSeparately([eur(10)], 2, 'EUR'), null);
+  assert.strictEqual(SE.prices.sumSeparately([eur(10), { price: 5, currency: 'USD' }], 2, 'EUR'), null);
+  assert.strictEqual(SE.prices.sumSeparately([eur(10), eur(5)], 2, null), null);
+});
+t('a key you deleted does not come back from an old synced copy', () => {
+  const r = SE.migrate.splitSettings({ itadApiKey: 'old', steamWebApiKey: 'x', customCss: 'a{}' }, { itadApiKey: '', customCss: '' });
+  assert.strictEqual(r.local.itadApiKey, '');
+  assert.strictEqual(r.local.steamWebApiKey, 'x');
+  assert.strictEqual(r.local.customCss, 'a{}');
+  assert.strictEqual(r.sync.itadApiKey, 'old', 'the copy a 1.x computer still reads stays in sync through 2.0.x');
+  assert.ok(!('customCss' in r.sync));
+});
+t('own library: ids, playtime and never played; no list is not an empty library', () => {
+  const L = (b) => { const r = SE.steamData.library(b); return r && plainObj({ ...r, appids: [...r.appids], games: r.games.map((g) => [...g]) }); };
+  assert.deepStrictEqual(L({ response: { games: [{ appid: 10, playtime_forever: 90, name: 'A', rtime_last_played: 5, img_icon_url: 'x' }, { appid: 20, playtime_forever: 0 }, { appid: 30 }] } }),
+    { appids: ['10', '20', '30'], minutes: 90, unplayed: 2, games: [['10', 'A', 90, 5], ['20', '', 0, 0], ['30', '', 0, 0]] });
+  assert.strictEqual(L({ response: {} }), null);
+  assert.strictEqual(L('<html>'), null);
+});
+
+console.log('SE.ledger');
+{
+  const now = new Date(2026, 11, 18);
+  t('month: day and English month, the latest one not after today', () => {
+    assert.strictEqual(SE.ledger.month('12 Dec', now), '2026-12');
+    assert.strictEqual(SE.ledger.month('Listed: Jan 3', now), '2026-01');
+    assert.strictEqual(SE.ledger.month('3 Dec, 2024', now), '2024-12');
+    assert.strictEqual(SE.ledger.month('market', now), null);
+    assert.strictEqual(SE.ledger.month('no date', now), null);
+    // a month later in the year than today is last year's
+    assert.strictEqual(SE.ledger.month('5 Dec', new Date(2026, 2, 1)), '2025-12');
+    // this month, but a day that has not come yet: last year's
+    assert.strictEqual(SE.ledger.month('20 Dec', now), '2025-12');
+    assert.strictEqual(SE.ledger.month('Dec 18', now), '2026-12');
+  });
+  t('month: the five Steam languages we support', () => {
+    for (const [text, want] of [['12. Dez.', '2026-12'], ['12 дек.', '2026-12'], ['5 мая', '2026-05'], ['30 ноя', '2026-11'],
+      ['12 de dez.', '2026-12'], ['7 out', '2026-10'], ['4 de out. de 2025', '2025-10'], ['12 בדצמ׳', '2026-12'],
+      ['20 בינו׳', '2026-01'], ['1 März', '2026-03'], ['2 set.', '2026-09'], ['outlet 3', null]]) {
+      assert.strictEqual(SE.ledger.month(text, now), want, text);
+    }
+  });
+  t('months: newest first, a year passes each time the date goes up again', () => {
+    assert.deepStrictEqual(plainObj(SE.ledger.months(['18 Dec', '2 Dec', '30 Oct', '20 Dec', '1 Jan', '25 Dec'], now)),
+      ['2026-12', '2026-12', '2026-10', '2025-12', '2025-01', '2024-12']);
+    // a date with its own year resets the count; an unreadable one is null and does not break the order
+    assert.deepStrictEqual(plainObj(SE.ledger.months(['3 Mar', '??', '1 Feb, 2023', '5 Dec'], now)), ['2026-03', null, '2023-02', '2022-12']);
+    assert.deepStrictEqual(plainObj(SE.ledger.months([], now)), []);
+    // a row a little out of order (or a day ahead in another time zone) is not a year
+    assert.deepStrictEqual(plainObj(SE.ledger.months(['19 Dec', '20 Nov', '5 Dec', '20 Oct'], now)), ['2026-12', '2026-11', '2026-12', '2026-10']);
+    assert.strictEqual(SE.ledger.month('05 Dec', now), '2026-12');
+    assert.strictEqual(SE.ledger.parse('05 Dec').day, 5);
+  });
+  t('sameCurrency: a sign of another currency is left out, a bare number passes', () => {
+    assert.ok(SE.ledger.sameCurrency('$1.00', 'USD'));
+    assert.ok(!SE.ledger.sameCurrency('1,00€', 'USD'));
+    assert.ok(!SE.ledger.sameCurrency('$1.00', 'EUR'));
+    assert.ok(SE.ledger.sameCurrency('R$ 5,00', 'BRL'));
+    assert.ok(!SE.ledger.sameCurrency('R$ 5,00', 'USD'));
+    assert.ok(SE.ledger.sameCurrency('CDN$ 2.00', 'CAD'));
+    assert.ok(SE.ledger.sameCurrency('12.50', 'ILS'));
+    assert.ok(SE.ledger.sameCurrency('₪12.50', 'ILS'));
+  });
+  t('kind: + bought, - sold, anything else is no money', () => {
+    assert.strictEqual(SE.ledger.kind(' + '), 'buy');
+    assert.strictEqual(SE.ledger.kind('-'), 'sell');
+    assert.strictEqual(SE.ledger.kind(''), null);
+  });
+  const rows = [
+    { id: 'a', kind: 'buy', cents: 100, name: 'Case', game: 'G', month: '2026-11', currency: 'USD' },
+    { id: 'b', kind: 'sell', cents: 230, name: 'Case', game: 'G', month: '2026-12', currency: 'USD' },
+    { id: 'c', kind: 'sell', cents: 115, name: 'Knife', game: 'G', month: '2026-12', currency: 'USD' },
+    { id: 'd', kind: 'buy', cents: 900, name: 'Knife', game: 'G', month: '2026-12', currency: 'EUR' }
+  ];
+  const fee = (c) => Math.round(c / 1.15);
+  t('summary: per item and month, fees from the rule, one currency only', () => {
+    const s = SE.ledger.summarize(rows, 'USD', fee);
+    assert.strictEqual(s.total.bought, 100);
+    assert.strictEqual(s.total.sold, 345);
+    assert.strictEqual(s.total.received, 200 + 100);
+    assert.strictEqual(s.total.fees, 45);
+    assert.strictEqual(s.total.net, 200);
+    assert.deepStrictEqual(plainObj([...s.otherCurrencies]), ['EUR']);
+    const caseRow = s.items.find((i) => i.name === 'Case');
+    assert.strictEqual(caseRow.net, 100);
+    assert.deepStrictEqual(plainObj(s.months.map((m) => m.key)), ['2026-12', '2026-11']);
+    assert.ok(s.feesKnown);
+  });
+  t('without fee rules a sale is not counted as received', () => {
+    const s = SE.ledger.summarize(rows, 'USD', () => null);
+    assert.strictEqual(s.feesKnown, false);
+    assert.strictEqual(s.total.received, 0);
+    assert.strictEqual(s.total.sold, 345);
+  });
+  t('merge keeps one row per id and drops rows without money', () => {
+    const m = SE.ledger.merge([rows[0]], [rows[0], rows[1], { id: 'x', kind: null, cents: 5 }], 10);
+    assert.deepStrictEqual(plainObj(m.map((r) => r.id)), ['b', 'a']);
+    assert.strictEqual(SE.ledger.merge(rows, [], 2).length, 2);
+  });
+  t('merge never rewrites a month read earlier; an unknown month is listed last', () => {
+    const m = SE.ledger.merge([{ ...rows[1], month: '2025-12', seen: 1 }], [{ ...rows[1], month: '2026-12', seen: 2 }]);
+    assert.strictEqual(m[0].month, '2025-12');
+    assert.strictEqual(m[0].seen, 1);
+    const s = SE.ledger.summarize([rows[0], { ...rows[1], month: null }], 'USD', fee);
+    assert.deepStrictEqual(plainObj(s.months.map((x) => x.key)), ['2026-11', '']);
+  });
+  t('csv: received and fee only for sales, a formula-like name made harmless', () => {
+    const csv = SE.ledger.toCsv([rows[1], { ...rows[0], name: '=HYPERLINK()' }], fee).split('\n');
+    assert.strictEqual(csv[1], '2026-12,sell,G,Case,USD,2.30,2.00,0.30');
+    assert.match(csv[2], /,'=HYPERLINK\(\),USD,1\.00,,$/);
+    assert.match(SE.ledger.toCsv([{ ...rows[0], name: 'a\rb' }]), /,"a\rb",/);
+  });
+}
+
+console.log('SE.libraryStats');
+{
+  const now = new Date(2026, 11, 18);
+  const jan = new Date(2026, 0, 2).getTime() / 1000, old = new Date(2024, 5, 1).getTime() / 1000;
+  const games = SE.libraryStats.fromRows([['1', 'Alpha', 0, 0], ['2', 'Beta', 30, jan], ['3', 'Gamma', 600, old], ['4', 'Delta', 120, jan], [null]]);
+  t('backlog: never played, under an hour, played this year', () => {
+    assert.deepStrictEqual(plainObj(SE.libraryStats.backlog(games, now)), { total: 4, never: 1, underHour: 1, thisYear: 2, minutes: 750 });
+    assert.deepStrictEqual(plainObj(SE.libraryStats.filter(games, 'thisYear', now).map((g) => g.name)), ['Beta', 'Delta']);
+  });
+  t('most played and what to play next', () => {
+    assert.deepStrictEqual(plainObj(SE.libraryStats.top(games, 2).map((g) => g.name)), ['Gamma', 'Delta']);
+    assert.deepStrictEqual(plainObj(SE.libraryStats.playNext(games).map((g) => g.name)), ['Beta', 'Alpha']);
+  });
+  t('csv with hours and the last day played', () => {
+    const csv = SE.libraryStats.toCsv(games, { 2: 'finished' }).split('\n');
+    assert.strictEqual(csv[0], 'appid,name,hours,last_played,mark');
+    assert.strictEqual(csv[1], '1,Alpha,0.0,,');
+    assert.match(csv[2], /^2,Beta,0\.5,2026-01-0[12],finished$/);
+  });
+  t('backlog board: buckets, marks move a game to its own bucket, sorting', () => {
+    const L = SE.libraryStats;
+    const names = (b) => Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v.map((g) => g.name).join(',')]));
+    assert.deepStrictEqual(plainObj(names(L.board(games, {}, now))), { never: 'Alpha', underHour: 'Beta', thisYear: 'Beta,Delta', finished: '', skip: '' });
+    let marks = L.mark({}, '4', 'finished');
+    marks = L.mark(marks, '1', 'skip');
+    assert.deepStrictEqual(plainObj(names(L.board(games, marks, now))), { never: '', underHour: 'Beta', thisYear: 'Beta', finished: 'Delta', skip: 'Alpha' });
+    assert.deepStrictEqual(plainObj(L.mark(marks, '4', '')), { 1: 'skip' });
+    assert.deepStrictEqual(plainObj(L.mark({}, '9', 'bogus')), {});
+    assert.strictEqual(L.sortBy(games, 'hours').map((g) => g.name).join(','), 'Gamma,Delta,Beta,Alpha');
+    assert.strictEqual(L.sortBy(games, 'last').map((g) => g.name)[0], 'Beta');
+    assert.strictEqual(L.sortBy(games, 'name').map((g) => g.name).join(','), 'Alpha,Beta,Delta,Gamma');
+  });
+}
+
+console.log('SE.playtime');
+{
+  const P = SE.playtime;
+  t('median and reviewers\' median hours, too few reviewers says nothing', () => {
+    assert.strictEqual(P.median([3, 1, 2]), 2);
+    assert.strictEqual(P.median([4, 1, 3, 2]), 2.5);
+    assert.strictEqual(P.median([0, null, 'x']), null);
+    const rev = (mins) => ({ reviews: mins.map((m) => ({ author: { playtime_forever: m } })) });
+    assert.deepStrictEqual(plainObj(P.fromReviews(rev([600, 1200, 60, 0, 300, 900]))), { h: 10, n: 5 });
+    assert.strictEqual(P.fromReviews(rev([600, 1200])), null);
+    assert.strictEqual(P.fromReviews(null), null);
+  });
+  t('price per hour, rounded; nothing under half an hour or without a price', () => {
+    assert.strictEqual(P.perHour(19.99, 10), 2);
+    assert.strictEqual(P.perHour(10, 3), 3.33);
+    assert.strictEqual(P.perHour(10, 0.4), null);
+    assert.strictEqual(P.perHour(null, 10), null);
+  });
+  t('remember keeps the newest games, up to the cap', () => {
+    let box = P.remember({}, 1, { h: 2, src: 'own' }, 1);
+    box = P.remember(box, 2, { h: 3, src: 'reviews', n: 9 }, 2);
+    box = P.remember(box, 3, { h: 4, src: 'reviews', n: 9 }, 3, 2);
+    assert.deepStrictEqual(Object.keys(box).sort(), ['2', '3']);
+    assert.strictEqual(box['3'].h, 4);
+    assert.deepStrictEqual(plainObj(P.remember(box, 4, null, 5, 2)), plainObj(box));
+  });
+}
+
+console.log('SE.reviewSample');
+{
+  t('review sample: reduce, filter, best and link', () => {
+    const R = sandbox.SteamEnhancer.reviewSample;
+    const data = { success: 1, reviews: [
+      { recommendationid: '1', voted_up: true, votes_up: 3, review: 'Good  game\nreally', language: 'english', author: { steamid: '76561198000000001', playtime_forever: 600 } },
+      { recommendationid: '2', voted_up: false, votes_up: 9, review: 'Too short', author: { steamid: 'x', playtime_forever: 120 } },
+      { recommendationid: '3', voted_up: true, votes_up: 0, review: 'a '.repeat(300), author: { playtime_forever: 0 } },
+      { recommendationid: '4', voted_up: true, review: 'ok', author: { playtime_forever: 1200 } },
+      { recommendationid: '5', review: 'hm', author: { playtime_forever: 300 } },
+      { recommendationid: '6', voted_up: true, review: 'fine', author: { playtime_forever: 900 } },
+      { review: 'no id' }
+    ] };
+    const r = plainObj(R.reduce(data));
+    assert.strictEqual(r.h, 10); assert.strictEqual(r.n, 5); assert.strictEqual(r.list.length, 6);
+    assert.deepStrictEqual(r.list[0], { id: '1', up: true, h: 10, w: 3, v: 3, t: 'Good game really', cut: false, s: '76561198000000001', lang: 'english' });
+    assert.strictEqual(r.list[1].s, null); assert.strictEqual(r.list[4].up, null);
+    assert.strictEqual(r.list[2].t.length, R.TEXT); assert.strictEqual(r.list[2].cut, true); assert.strictEqual(r.list[2].w, 300);
+    assert.strictEqual(R.reduce({ reviews: [{ recommendationid: '9', review: '好玩 很好玩 fun!' }] }).list[0].w, 6);
+    assert.deepStrictEqual(plainObj(R.reduce({ reviews: [] })), { h: null, n: 0, list: [] });
+    assert.deepStrictEqual(plainObj(R.filter(r.list, { minHours: 10 }).map((x) => x.id)), ['1', '4', '6']);
+    assert.deepStrictEqual(plainObj(R.filter(r.list, { rec: 'no' }).map((x) => x.id)), ['2']);
+    assert.deepStrictEqual(plainObj(R.filter(r.list, { rec: 'yes', minWords: 2 }).map((x) => x.id)), ['1', '3']);
+    assert.strictEqual(R.filter(r.list, {}).length, 6);
+    assert.strictEqual(R.best(r.list).id, '2');
+    assert.strictEqual(R.best([{ v: 0, t: 'x' }]), null);
+    const mixed = [{ id: 'a', v: 50, t: 'x', lang: 'schinese' }, { id: 'b', v: 4, t: 'y', lang: 'german' }, { id: 'c', v: 9, t: 'z', lang: 'german' }];
+    assert.strictEqual(R.best(mixed, 'german').id, 'c');
+    assert.strictEqual(R.best(mixed, 'french').id, 'a');
+    assert.deepStrictEqual(plainObj(R.order(mixed, 'german').map((x) => x.id)), ['b', 'c', 'a']);
+    assert.deepStrictEqual(plainObj(R.order(mixed, null).map((x) => x.id)), ['a', 'b', 'c']);
+    assert.strictEqual(R.steamLang('pt-BR'), 'brazilian'); assert.strictEqual(R.steamLang('en-US'), 'english');
+    assert.strictEqual(R.steamLang('he'), null); assert.strictEqual(R.steamLang(''), null);
+    assert.strictEqual(R.url(r.list[0], 413150), 'https://steamcommunity.com/profiles/76561198000000001/recommended/413150/');
+    assert.strictEqual(R.url(r.list[1], 413150), null);
+    assert.strictEqual(R.url(r.list[0], 'x/../'), null);
+  });
+}
+
+console.log('SE.alerts digest');
+{
+  t('one text for several deals: the first few lines, then how many more', () => {
+    const d = (n) => ({ title: `Game ${n}`, cut: 50 + n, price: `$${n}.00` });
+    assert.strictEqual(SE.alerts.digest([d(1), d(2)]), '−51% Game 1 · $1.00\n−52% Game 2 · $2.00');
+    const text = SE.alerts.digest([d(1), d(2), d(3), d(4), d(5), d(6)], 4, (n) => `and ${n} more`).split('\n');
+    assert.strictEqual(text.length, 5);
+    assert.strictEqual(text[4], 'and 2 more');
+    assert.strictEqual(SE.alerts.digest([]), '');
+  });
+}
+
+console.log('SE.wishlistModel drops');
+t('cheaper since the last visit, in the same currency only', () => {
+  const W = SE.wishlistModel;
+  const rows = [{ appid: '1', name: 'A', price: 5, discount: 50 }, { appid: '2', name: 'B', price: 10, discount: 0 }, { appid: '3', name: 'C', price: null, discount: 0 }];
+  const prev = { currency: 'USD', prices: { 1: 1000, 2: 1000, 3: 500 } };
+  assert.deepStrictEqual(plainObj(W.drops(prev, rows, 'USD').map((d) => [d.appid, d.was, d.now, d.pct])), [['1', 10, 5, 50]]);
+  assert.deepStrictEqual(plainObj(W.drops(prev, rows, 'EUR')), []);
+  assert.deepStrictEqual(plainObj(W.drops(null, rows, 'USD')), []);
+  assert.deepStrictEqual(plainObj(W.snapshot(rows, 'USD', 7)), { currency: 'USD', ts: 7, prices: { 1: 500, 2: 1000 } });
+  // a game without a price this time keeps the last one, in the same currency only
+  assert.deepStrictEqual(plainObj(W.snapshot(rows, 'USD', 7, prev).prices), { 1: 500, 2: 1000, 3: 500 });
+  assert.deepStrictEqual(plainObj(W.snapshot(rows, 'EUR', 7, prev).prices), { 1: 500, 2: 1000 });
+  assert.deepStrictEqual(plainObj(W.filterRows(rows, { minDiscount: 40 }).map((r) => r.appid)), ['1']);
+});
+
+console.log('SE.targets');
+t('old and new targets, and junk', () => {
+  const r = (v) => plainObj(SE.targets.read(v));
+  assert.deepStrictEqual(r(20), { amount: 20, currency: null });
+  assert.deepStrictEqual(r({ amount: 9.99, currency: 'EUR' }), { amount: 9.99, currency: 'EUR' });
+  for (const v of [0, -1, 'x', null, undefined, {}, { amount: 'x' }]) assert.strictEqual(r(v), null);
+});
+t('a target in euros never fires on a dollar price', () => {
+  const c = (tg, p, cur) => SE.targets.check(SE.targets.read(tg), p, cur);
+  assert.strictEqual(c({ amount: 20, currency: 'EUR' }, 5, 'USD'), 'otherCurrency');
+  assert.strictEqual(c({ amount: 20, currency: 'EUR' }, 20, 'EUR'), 'hit');
+  assert.strictEqual(c({ amount: 20, currency: 'EUR' }, 20.01, 'EUR'), 'above');
+  assert.strictEqual(c(20, 5, 'USD'), 'hit');
+  assert.strictEqual(c(20, null, 'USD'), 'unknown');
+});
+t('spreadsheet export: a name that looks like a formula is text', () => {
+  const csv = SE.wishlistModel.toCsv([{ appid: '1', name: '=HYPERLINK("x")', vsLow: -5 }]);
+  assert.ok(csv.includes(`"'=HYPERLINK(""x"")"`), csv);
+  assert.ok(csv.includes(',-5,'), 'a negative number stays a number');
+});
+t('store currency is what Steam charges in, not the national one', () => {
+  for (const [cc, cur] of [['tr', 'USD'], ['ar', 'USD'], ['se', 'EUR'], ['cz', 'EUR'], ['bg', 'EUR'], ['no', 'NOK'], ['il', 'ILS'], ['kz', 'KZT']]) assert.strictEqual(SE.currency.forCountry(cc), cur, cc);
+});
+
+// The scheduler is an ES module (the service worker's only one), and its tests take turns with a fake clock.
+(async () => {
+  console.log('scheduler');
+  const { createScheduler } = await import('../src/background/scheduler.js');
+  const ta = async (name, fn) => {
+    try { await fn(); passed++; console.log(`  OK  ${name}`); }
+    catch (e) { failed++; console.log(`FAIL  ${name}`); console.log(`      ${e.message}`); }
+  };
+  const kit = (stored) => {
+    const k = { time: 1e12, saved: stored || null, sent: [] };
+    k.s = createScheduler({
+      rules: [{ lane: 'm', gapMs: 2500, match: /^m:/ }], now: () => k.time,
+      sleep: async (ms) => { k.time += ms; await new Promise((r) => setImmediate(r)); },
+      load: async () => k.saved, save: async (v) => { k.saved = JSON.parse(JSON.stringify(v)); }
+    });
+    k.ask = (name, opt = {}, answer = { ok: true, status: 200 }) => k.s.submit({ url: 'm:' + name, ...opt, run: async () => { k.sent.push([name, k.time]); return answer; } });
+    return k;
+  };
+  const busy = (retryAfter) => ({ ok: false, status: 429, rateLimited: true, retryAfter });
+  await ta('one at a time, spaced, at most 24 a minute', async () => {
+    const k = kit();
+    await Promise.all(Array.from({ length: 30 }, (_, i) => k.ask(String(i))));
+    for (let i = 1; i < 30; i++) assert.ok(k.sent[i][1] - k.sent[i - 1][1] >= 2500);
+  });
+  await ta('a click goes before visible, and visible before background', async () => {
+    const k = kit();
+    await Promise.all([k.ask('first'), k.ask('bg', { priority: 'background' }), k.ask('vis'), k.ask('click', { priority: 'click' })]);
+    assert.deepStrictEqual(k.sent.map((x) => x[0]).slice(-2), ['vis', 'bg']);
+    assert.ok(k.sent.findIndex((x) => x[0] === 'click') < k.sent.findIndex((x) => x[0] === 'vis'));
+  });
+  await ta('429: everything waiting is told at once, nothing more is sent', async () => {
+    const k = kit();
+    const [a, b2] = await Promise.all([k.ask('a', {}, busy()), k.ask('b')]);
+    assert.strictEqual(a.retryAt, 1e12 + 60_000);
+    assert.strictEqual(b2.rateLimited, true);
+    assert.strictEqual(b2.retryAt, a.retryAt);
+    assert.strictEqual(k.sent.length, 1);
+    assert.strictEqual((await k.ask('c')).rateLimited, true);
+    assert.strictEqual(k.sent.length, 1);
+  });
+  await ta('the pause grows 1, 5, 15, 60 minutes, and Retry-After can make it longer', async () => {
+    const k = kit();
+    for (const min of [1, 5, 15, 60, 60]) {
+      const r = await k.ask('x', {}, busy());
+      assert.strictEqual(Math.round((r.retryAt - k.time) / 60_000), min);
+      k.time = r.retryAt + 1;
+    }
+    const k2 = kit();
+    assert.strictEqual((await k2.ask('x', {}, busy('600'))).retryAt - k2.time, 600_000);
+  });
+  await ta('a restarted worker remembers the pause', async () => {
+    const k = kit();
+    await k.ask('a', {}, busy());
+    const again = kit(k.saved);
+    assert.strictEqual((await again.ask('b')).rateLimited, true);
+    assert.strictEqual(again.sent.length, 0);
+  });
+  await ta('closing a page drops what only it asked for', async () => {
+    const k = kit();
+    const all = [k.ask('a', { group: 'p1', key: 'a' }), k.ask('b', { group: 'p1', key: 'b' }), k.ask('c', { group: 'p1', key: 'c' }), k.ask('c', { group: 'p2', key: 'c' })];
+    k.s.cancel('p1');
+    const r = await Promise.all(all);
+    assert.strictEqual(r[1].cancelled, true);
+    assert.strictEqual(r[2].ok, true);
+    assert.strictEqual(k.sent.filter((x) => x[0] === 'c').length, 1);
+  });
+
+  console.log('SE.migrate');
+  const area = (data, opt = {}) => ({
+    data, writes: 0,
+    async get(keys) { return JSON.parse(JSON.stringify(Object.fromEntries(keys.filter((k) => k in data).map((k) => [k, data[k]])))); },
+    async set(o) { if (opt.failAt === this.writes++) throw new Error('cut off'); Object.assign(data, JSON.parse(JSON.stringify(o))); }
+  });
+  for (const v of ['1.4.1', '1.5.0', '1.6.1']) {
+    await ta(`upgrade from ${v}: nothing lost, the 1.x keys stay in sync for computers not yet updated, twice is the same as once`, async () => {
+      const f = fixture(`storage-${v}.json`);
+      const sync = area(f.sync), local = area(f.local);
+      const before = JSON.parse(JSON.stringify(f));
+      await SE.migrate.run({ sync, local });
+      const s = sync.data.se_settings_v1, l = local.data.se_settings_local_v1;
+      assert.ok(!('customCss' in s), 'custom CSS still synced');
+      for (const k of ['itadApiKey', 'steamWebApiKey']) assert.strictEqual(s[k], before.sync.se_settings_v1[k], `${k} left sync`);
+      assert.strictEqual(l.itadApiKey, before.sync.se_settings_v1.itadApiKey);
+      assert.strictEqual(l.customCss, before.sync.se_settings_v1.customCss ?? before.local.se_settings_local_v1?.customCss);
+      for (const [k, x] of Object.entries(before.sync.se_settings_v1)) if (k in s) assert.deepStrictEqual(s[k], x);
+      for (const [a, x] of Object.entries(before.local.se_wishlist_targets)) assert.deepStrictEqual(local.data.se_wishlist_targets[a], { amount: x, currency: null });
+      for (const k of Object.keys(before.local)) if (!['se_wishlist_targets', 'se_settings_local_v1'].includes(k)) assert.deepStrictEqual(local.data[k], before.local[k], k);
+      const once = JSON.stringify([sync.data, local.data]);
+      await SE.migrate.run({ sync, local });
+      assert.strictEqual(JSON.stringify([sync.data, local.data]), once);
+    });
+    await ta(`upgrade from ${v} on two synced computers: the one that updates second keeps its keys`, async () => {
+      const f = fixture(`storage-${v}.json`);
+      const shared = area(f.sync);
+      await SE.migrate.run({ sync: shared, local: area(JSON.parse(JSON.stringify(f.local))) });
+      const second = area(JSON.parse(JSON.stringify(f.local)));
+      await SE.migrate.run({ sync: shared, local: second });
+      if (f.sync.se_settings_v1.itadApiKey) assert.strictEqual(second.data.se_settings_local_v1.itadApiKey, fixture(`storage-${v}.json`).sync.se_settings_v1.itadApiKey);
+    });
+    await ta(`upgrade from ${v}, cut off at every write and run again`, async () => {
+      const clean = fixture(`storage-${v}.json`);
+      await SE.migrate.run({ sync: area(clean.sync), local: area(clean.local) });
+      for (let at = 0; at < 5; at++) {
+        const f = fixture(`storage-${v}.json`);
+        await SE.migrate.run({ sync: area(f.sync), local: area(f.local, { failAt: at }) }).catch(() => {});
+        const key = f.sync.se_settings_v1.itadApiKey || f.local.se_settings_local_v1?.itadApiKey;
+        assert.ok(key, 'the key was lost');
+        await SE.migrate.run({ sync: area(f.sync), local: area(f.local) });
+        delete f.local.se_before_2_0.at; const c = JSON.parse(JSON.stringify(clean)); delete c.local.se_before_2_0.at;
+        assert.deepStrictEqual(f, c);
+      }
+    });
+  }
+
+  console.log(`\n${passed}/${passed + failed} tests passed.`);
+  process.exit(failed ? 1 : 0);
+})();

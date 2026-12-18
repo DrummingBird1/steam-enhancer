@@ -14,7 +14,12 @@
 
   const byId = (list, id) => (Array.isArray(list) ? list : []).find((e) => e && e.id === id) || null;
 
+  // 15 USD is not less than 40 PLN. Only prices in one currency are compared: Steam's if it is listed, else the first.
+  const STEAM = 61;
+  const mainCurrency = (list) => (list.find((d) => d?.shop?.id === STEAM && d.price) || list.find((d) => d?.price))?.price.currency;
+
   SE.itad = {
+    SITE: 'https://isthereanydeal.com/',
     // `body` is the ITAD JSON itself, i.e. the `.data` of an SE.bg fetchJson reply.
     gameFromLookup(body) {
       if (!body || body.found === false || !body.game?.id) return null;
@@ -27,15 +32,17 @@
       const deals = byId(pricesBody, id)?.deals;
       if (!Array.isArray(deals) || !deals.length) return null;
       let best = null;
+      const currency = mainCurrency(deals);
       for (const d of deals) {
         const amt = d?.price?.amount;
-        if (typeof amt !== 'number') continue;
+        if (typeof amt !== 'number' || d.price.currency !== currency) continue;
         if (!best || amt < best.price.amount) best = d;
       }
       if (!best) return null;
       return {
         price: best.price.amount, regular: best.regular?.amount, cut: best.cut,
-        shop: best.shop?.name, url: best.url, currency: best.price.currency
+        // Only a web address becomes a link: anything else (javascript:, data:) from a bad answer is dropped.
+        shop: best.shop?.name, url: /^https:\/\//i.test(String(best.url || '')) ? best.url : null, currency: best.price.currency
       };
     },
 
@@ -60,8 +67,9 @@
       const lows = byId(lowBody, id)?.lows;
       if (!Array.isArray(lows) || !lows.length) return null;
       let best = null;
+      const currency = mainCurrency(lows);
       for (const l of lows) {
-        if (typeof l?.price?.amount !== 'number') continue;
+        if (typeof l?.price?.amount !== 'number' || l.price.currency !== currency) continue;
         if (!best || l.price.amount < best.price.amount) best = l;
       }
       if (!best) return null;

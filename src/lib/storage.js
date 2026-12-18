@@ -35,6 +35,8 @@
     showCardSetValue: true,
     showAchievementStats: true,
     showDlcCheck: true,
+    showPricePerHour: true,
+    showReviewCompare: true,
     showPlayersOnline: true,
     showRegionalPricing: false,
     notifyWishlistDeals: false,
@@ -68,6 +70,11 @@
     // Steam rebuilt in React (library bar, Market Beta panel).
     showFab: true,
     showFloatingTools: true,
+    // v2.0.0: your own market history summed per item and month (this browser), the library insights panel
+    // (needs steamWebApiKey), and smaller panels and toolbars on Steam pages.
+    showMarketLedger: true,
+    showLibraryInsights: true,
+    compactMode: false,
     // v1.6.0: how many friends "owned by friends" checks (5–100).
     friendsToCheck: 30,
     // v1.6.0: also alert when a wishlisted game's price is within this many
@@ -83,11 +90,11 @@
 
   const STORAGE_KEY = 'se_settings_v1';
 
-  // Settings too big for chrome.storage.sync's 8KB-per-item quota live in
-  // local storage instead (not synced between browsers). Everything else
+  // Settings too big for chrome.storage.sync's 8KB-per-item quota, and the
+  // API keys (since 2.0.0), live in local storage instead (not synced between browsers). Everything else
   // is one synced object under STORAGE_KEY.
   const LOCAL_KEY = 'se_settings_local_v1';
-  const LOCAL_KEYS = ['customCss'];
+  const LOCAL_KEYS = ['customCss', 'itadApiKey', 'steamWebApiKey'];
   const split = (obj) => {
     const synced = { ...obj }, local = {};
     for (const k of LOCAL_KEYS) if (k in synced) { local[k] = synced[k]; delete synced[k]; }
@@ -95,30 +102,40 @@
   };
   const syncGet = () => new Promise((res) => chrome.storage.sync.get([STORAGE_KEY], (d) => res(d[STORAGE_KEY] || {})));
   const localGet = () => new Promise((res) => chrome.storage.local.get([LOCAL_KEY], (d) => res(d[LOCAL_KEY] || {})));
-  const write = (synced, local) => new Promise((res, rej) => chrome.storage.sync.set({ [STORAGE_KEY]: synced }, () => {
-    // Surface quota errors instead of failing silently.
+  const write = (synced, local) => new Promise((res, rej) => chrome.storage.local.set({ [LOCAL_KEY]: local }, () => {
+    // Local first: the sync write below drops an old copy of the keys. Quota errors are surfaced, not swallowed.
     if (chrome.runtime.lastError) { rej(new Error(chrome.runtime.lastError.message)); return; }
-    chrome.storage.local.set({ [LOCAL_KEY]: local }, () => res());
+    chrome.storage.sync.set({ [STORAGE_KEY]: synced }, () => {
+      if (chrome.runtime.lastError) rej(new Error(chrome.runtime.lastError.message)); else res();
+    });
   }));
 
   SE.storage = {
     async getAll() {
-      // 1.4.x kept customCss in sync; a value still there counts until the next save moves it.
+      // Older versions kept these in sync; a value still there counts until migrate.js moves it.
       const [synced, local] = await Promise.all([syncGet(), localGet()]);
-      return { ...DEFAULTS, ...synced, ...local };
+      const { sync: own, local: kept } = SE.migrate.splitSettings(synced, local);
+      return { ...DEFAULTS, ...own, ...kept };
     },
     async get(key) {
       const all = await SE.storage.getAll();
       return key ? all[key] : all;
     },
     async set(patch) {
+      const raw = await syncGet();
       const next = { ...(await SE.storage.getAll()), ...patch };
       const { synced, local } = split(next);
+      // A key a 1.x version synced stays there through 2.0.x (see migrate.js), unless you cleared or changed it
+      // just now: a replaced key may be a revoked one, and must not reach a new computer from sync.
+      for (const k of SE.migrate.LEGACY_SYNCED) if (raw[k] && (!(k in patch) || patch[k] === raw[k])) synced[k] = raw[k];
       await write(synced, local);
       return next;
     },
     async reset() {
+      const raw = await syncGet();
       const { synced, local } = split(DEFAULTS);
+      // Reset keeps your keys, so it keeps their synced 1.x copy too (another computer may still read it).
+      for (const k of SE.migrate.LEGACY_SYNCED) if (raw[k]) synced[k] = raw[k];
       await write(synced, local);
       return { ...DEFAULTS };
     },

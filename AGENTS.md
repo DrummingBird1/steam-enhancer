@@ -10,12 +10,13 @@ No build step, no dependencies for the checks (Node 18+).
 ```bash
 node scripts/unit-test.js          # pure logic in src/lib, instant, no network
 node scripts/check-manifest.js     # manifest file refs + every i18n key used in src/ exists
+node scripts/check-descriptions.js # store-assets/descriptions: one per locale, all links, no Markdown
 node scripts/gen-locales.js        # regenerate _locales/*/messages.json (then `git diff _locales/` must be what you intended)
 node scripts/smoke-test.js         # live, read-only requests to public Steam endpoints (network)
 node scripts/package.js            # builds dist/steam-enhancer-vX.Y.Z.zip (dist/ is git-ignored)
 ```
 
-CI (`.github/workflows/ci.yml`) runs the first three on every PR. All must pass before merge.
+CI (`.github/workflows/ci.yml`) runs the first four on every PR. All must pass before merge.
 Load the extension: `chrome://extensions` → Developer mode → Load unpacked → repo root.
 Signed-in checks (`scripts/signed-in-check.js`) need playwright-core and a human who signs in; agents never handle Steam credentials.
 

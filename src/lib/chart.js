@@ -82,6 +82,7 @@
       tip.style.display = 'none';
       if (!m) return;
       const svg = svgEl('svg', { viewBox: `0 0 ${m.w} ${m.h}`, class: 'se-chart-svg', role: 'img' });
+      svg.setAttribute('aria-label', SE.t('chartSpoken', fmtDate(m.minT), fmtDate(m.maxT), money(m.low.v), fmtDate(m.low.t), money(m.pts[m.pts.length - 1].v)));
       // Axis labels: top/bottom price, first/last date.
       const label = (x, y, text, anchor) => {
         const n = svgEl('text', { x, y, 'text-anchor': anchor, class: 'se-chart-axis' });

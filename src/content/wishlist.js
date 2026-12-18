@@ -13,9 +13,9 @@
 
   // Steam's language names for the store API, from the page's <html lang>.
   const state = {
-    steamid: null, items: null, store: new Map(), itad: new Map(), targets: {}, muted: {},
+    steamid: null, items: null, store: new Map(), itad: new Map(), targets: {}, muted: {}, hours: {},
     rows: [], sort: 'priority', dir: 1, shown: PAGE_SIZE,
-    filter: { text: '', onSale: false, atLow: false, atTarget: false, maxPrice: null }
+    filter: { text: '', onSale: false, atLow: false, atTarget: false, maxPrice: null, minDiscount: 0 }
   };
   let els = null;
 
@@ -47,7 +47,9 @@
     }
     state.targets = await getTargets();
     state.muted = await getMuted();
+    state.hours = (await chrome.storage.local.get(SE.playtime.KEY))[SE.playtime.KEY] || {};
     rebuild();
+    SE.safe('wl:drops', showDrops);
 
     // Historical lows come second: they need an ITAD key and can take a while
     // on a big wishlist the first time (each lookup is then cached for a day).
@@ -56,7 +58,7 @@
       try {
         const sums = await SE.priceSummaryBatch(appids, SE.ctx.country);
         if (sums === 'needsItadKey') showKeyNotice();
-        else if (sums instanceof Map) { state.itad = sums; rebuild(); }
+        else if (sums instanceof Map) { state.itad = sums; rebuild(); if (sums.size) showCredit(); }
       } catch (e) {
         SE.warn('wishlist: historical lows failed', e); // the table is still useful without them
       }
@@ -65,7 +67,7 @@
   }
 
   function rebuild() {
-    state.rows = W.buildRows(state.items, state.store, state.itad, state.targets);
+    state.rows = W.buildRows(state.items, state.store, state.itad, state.targets, currency(), state.hours);
     render();
   }
 
@@ -79,9 +81,9 @@
     const search = SE.el('input', { type: 'search', class: 'se-input', placeholder: SE.t('wlSearch') });
     search.addEventListener('input', SE.debounce(() => { state.filter.text = search.value; state.shown = PAGE_SIZE; render(); }, 150));
 
-    const sortSel = SE.el('select', { class: 'se-input' },
+    const sortSel = SE.el('select', { class: 'se-input', 'aria-label': SE.t('wlSortLabel') },
       ...[['priority', 'wlSortPriority'], ['price', 'wlSortPrice'], ['discount', 'wlSortDiscount'],
-        ['vsLow', 'wlSortVsLow'], ['reviews', 'wlSortReviews'], ['added', 'wlSortAdded'],
+        ['vsLow', 'wlSortVsLow'], ['low', 'wlSortLow'], ['perHour', 'wlSortPerHour'], ['reviews', 'wlSortReviews'], ['added', 'wlSortAdded'],
         ['released', 'wlSortReleased'], ['name', 'wlSortName']]
         .map(([v, k]) => SE.el('option', { value: v }, SE.t(k))));
     sortSel.addEventListener('change', () => { state.sort = sortSel.value; render(); });
@@ -99,10 +101,18 @@
       state.shown = PAGE_SIZE; render();
     }, 200));
 
+    const minDiscount = SE.el('input', { type: 'number', min: '0', max: '100', step: '5', class: 'se-input', style: { width: '90px' }, placeholder: SE.t('wlMinDiscount'), 'aria-label': SE.t('wlMinDiscount') });
+    minDiscount.addEventListener('input', SE.debounce(() => {
+      const v = parseInt(minDiscount.value, 10);
+      state.filter.minDiscount = Number.isFinite(v) && v > 0 ? v : 0;
+      state.shown = PAGE_SIZE; render();
+    }, 200));
+    maxPrice.setAttribute('aria-label', SE.t('wlMaxPrice'));
+
     const body = SE.el('div', { class: 'se-wl-body', style: { display: collapsed ? 'none' : '' } },
       SE.el('div', { class: 'se-toolbar' },
         search, sortSel, dirBtn,
-        check('onSale', 'wlOnSaleOnly'), check('atLow', 'wlAtLowOnly'), check('atTarget', 'wlAtTargetOnly'), maxPrice,
+        check('onSale', 'wlOnSaleOnly'), check('atLow', 'wlAtLowOnly'), check('atTarget', 'wlAtTargetOnly'), maxPrice, minDiscount,
         SE.el('button', { class: 'se-btn', onclick: exportCsv }, SE.t('exportCsv')),
         SE.el('button', { class: 'se-btn', onclick: exportJson }, SE.t('exportJson')),
         SE.el('button', { class: 'se-btn', onclick: copyList }, SE.t('copyAsText'))
@@ -121,6 +131,7 @@
     const panel = SE.el('div', { id: 'se-wl-panel', class: 'se-panel se-wl-panel' },
       SE.el('div', { class: 'se-panel-h' }, toggle, ' ', SE.t('wlPanelTitle')),
       SE.el('div', { class: 'se-wl-summary' }),
+      SE.el('div', { class: 'se-wl-drops', hidden: true }),
       SE.el('div', { class: 'se-wl-status se-muted', role: 'status', 'aria-live': 'polite' }),
       body
     );
@@ -138,6 +149,31 @@
   }
 
   function setStatus(text) { if (els) els.status.textContent = text; }
+
+  // What got cheaper since the last time this wishlist was open in this browser. Kept locally, a few wishlists.
+  const SEEN_KEY = 'se_wl_seen_v1';
+  async function showDrops() {
+    const cur = currency();
+    const all = (await chrome.storage.local.get([SEEN_KEY]))[SEEN_KEY] || {};
+    const prev = all[state.steamid];
+    const drops = W.drops(prev, state.rows, cur);
+    const box = els.panel.querySelector('.se-wl-drops');
+    box.textContent = '';
+    if (prev && prev.ts) {
+      const since = new Date(prev.ts).toLocaleDateString();
+      box.append(SE.el('strong', null, drops.length ? SE.t('wlDropsTitle', drops.length, since) : SE.t('wlDropsNone', since)));
+      if (drops.length) {
+        box.append(SE.el('ul', null, ...drops.slice(0, 10).map((d) => SE.el('li', null,
+          SE.el('a', { href: d.url, target: '_blank', rel: 'noopener' }, d.name), ' ',
+          SE.el('span', { class: 'se-muted' }, `${money(d.was)} → `), money(d.now), ' ', SE.tag(`-${d.pct}%`, 'good')))));
+      }
+      box.hidden = false;
+    }
+    await SE.updateLocal(SEEN_KEY, (stored) => {
+      const now = { ...(stored || {}), [state.steamid]: W.snapshot(state.rows, cur, Date.now(), prev) };
+      return Object.fromEntries(Object.entries(now).sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0)).slice(0, 5));
+    }).catch((e) => SE.warn('wishlist snapshot not saved', e));
+  }
 
   const currency = () => SE.currency.forCountry(SE.ctx.country);
   const money = (v) => (v == null ? '—' : SE.formatMoney(v, currency()));
@@ -157,10 +193,10 @@
     const table = els.table;
     table.textContent = '';
     table.appendChild(SE.el('tr', null,
-      ...['wlColGame', 'wlColPrice', 'wlColDiscount', 'wlColLow', 'wlColVsLow', 'wlColReviews', 'wlColDeck', 'wlColTarget', 'wlColAdded']
+      ...['wlColGame', 'wlColPrice', 'wlColDiscount', 'wlColLow', 'wlColVsLow', 'wlColPerHour', 'wlColReviews', 'wlColDeck', 'wlColTarget', 'wlColAdded']
         .map((k) => SE.el('th', null, SE.t(k)))));
     for (const r of visible.slice(0, state.shown)) table.appendChild(renderRow(r));
-    if (!visible.length) table.appendChild(SE.el('tr', null, SE.el('td', { colspan: '9', class: 'se-muted' }, SE.t('wlNoMatches'))));
+    if (!visible.length) table.appendChild(SE.el('tr', null, SE.el('td', { colspan: '10', class: 'se-muted' }, SE.t('wlNoMatches'))));
 
     els.more.textContent = '';
     if (visible.length > state.shown) {
@@ -181,7 +217,7 @@
     target.value = r.target != null ? String(r.target) : '';
     target.addEventListener('change', async () => {
       const v = parseFloat(target.value);
-      state.targets = await setTarget(r.appid, Number.isFinite(v) && v > 0 ? v : null);
+      state.targets = await setTarget(r.appid, SE.targets.make(v, currency()));
       rebuild();
     });
     // Mute: no alerts of any kind (deal, near-low, price target) for this game.
@@ -196,14 +232,20 @@
       SE.el('td', null, r.discount ? SE.tag(`-${r.discount}%`, 'good') : ''),
       SE.el('td', null, money(r.low)),
       SE.el('td', null, r.vsLow == null ? '—' : (r.atLow ? SE.tag(SE.t('wlLowNow'), 'good') : `+${r.vsLow}%`)),
+      SE.el('td', { title: r.hours == null ? SE.t('wlPerHourUnknown') : SE.t(r.hoursSrc === 'own' ? 'perHourOwn' : 'perHourReviewsShort', r.hours) },
+        r.perHour == null ? '—' : money(r.perHour)),
       SE.el('td', null, r.reviewPct == null ? '—' : `${r.reviewPct}%`),
       SE.el('td', null, deck ? SE.tag(SE.t(deck[0]), deck[1]) : ''),
-      SE.el('td', null, target, ' ', muteBtn),
+      SE.el('td', null, target, ' ', muteBtn, r.targetPaused ? SE.el('div', { class: 'se-desk-warn' }, SE.t('targetPaused', r.targetCurrency)) : null),
       SE.el('td', null, r.added ? new Date(r.added * 1000).toISOString().slice(0, 10) : '')
     );
     return tr;
   }
 
+  function showCredit() {
+    if (!els || els.panel.querySelector('.se-wl-credit')) return;
+    els.more.after(SE.el('div', { class: 'se-row se-muted se-wl-credit' }, SE.itadCredit()));
+  }
   function showKeyNotice() {
     if (!els || els.panel.querySelector('#se-itad-key-notice')) return;
     els.status.after(SE.el('div', { id: 'se-itad-key-notice', class: 'se-row' },

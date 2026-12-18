@@ -52,6 +52,23 @@
 
   SE.sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
+  // Read one key of chrome.storage.local, change it, write it back, with no other tab of this site in between
+  // (ten store tabs opened at once each added their game to the same map, and the last one wrote over the rest).
+  // `change` gets the stored value and returns the new one. Where Web Locks are missing, it just runs.
+  SE.updateLocal = (key, change) => {
+    const run = async () => {
+      const cur = (await chrome.storage.local.get([key]))[key];
+      const next = await change(cur);
+      await chrome.storage.local.set({ [key]: next });
+      return next;
+    };
+    if (!globalThis.navigator?.locks) return run();
+    // A browser that refuses the lock itself (not an error inside `change`) still gets the write.
+    let ran = false;
+    return navigator.locks.request(`se-store-${key}`, () => { ran = true; return run(); })
+      .catch((e) => { if (ran) throw e; return run(); });
+  };
+
   // Extract Steam app/sub/bundle id from URL or element href.
   SE.extractAppId = (url) => {
     const m = String(url || location.href).match(/\/app\/(\d+)/);
@@ -118,28 +135,6 @@
     return total > 0 && pct <= 100 ? { pct, total } : null;
   };
 
-  // Steam Community Market fees, in integer cents of the wallet currency.
-  // The seller sets what they receive; the buyer pays that plus a 5% Steam fee
-  // and a (usually 10%) publisher fee, each rounded down with a 1-cent minimum.
-  // Mirrors how the market's own sell dialog computes it.
-  SE.marketFees = {
-    buyerPays(receiveCents, publisherFee = 0.10) {
-      const r = Math.max(1, Math.floor(receiveCents));
-      const steam = Math.max(1, Math.floor(r * 0.05));
-      const pub = publisherFee > 0 ? Math.max(1, Math.floor(r * publisherFee)) : 0;
-      return r + steam + pub;
-    },
-    // Largest amount the seller can receive while the buyer pays at most `buyerCents`.
-    sellerReceives(buyerCents, publisherFee = 0.10) {
-      const b = Math.floor(buyerCents);
-      if (b < 3) return 0;
-      let r = Math.max(1, Math.floor(b / (1.05 + publisherFee)));
-      while (SE.marketFees.buyerPays(r + 1, publisherFee) <= b) r++;
-      while (r > 1 && SE.marketFees.buyerPays(r, publisherFee) > b) r--;
-      return SE.marketFees.buyerPays(r, publisherFee) <= b ? r : 0;
-    }
-  };
-
   SE.formatMoney = (amount, currency = 'USD', locale = undefined) => {
     if (amount == null || !Number.isFinite(amount)) return '—';
     try {
@@ -153,6 +148,9 @@
       return `${currency} ${amount.toFixed(2)}`;
     }
   };
+
+  // Requests still waiting when a page closes are dropped (see scheduler.js).
+  global.addEventListener?.('pagehide', () => { try { chrome.runtime.sendMessage({ type: 'pageGone' }, () => void chrome.runtime.lastError); } catch {} });
 
   SE.bg = (msg) => new Promise((resolve) => {
     try {
@@ -170,7 +168,7 @@
   // Call a named operation in src/content/page-bridge.js, which runs in the
   // page's own JS world where Steam's globals (g_sessionID, g_ActiveInventory,
   // …) live. Resolves { ok, result } or { ok: false, error }.
-  SE.pageCall = (op, args = {}) => new Promise((resolve) => {
+  SE.pageCall = (op, args = {}, ms = 8000) => new Promise((resolve) => {
     const id = 'se-call-' + Math.random().toString(36).slice(2);
     let timer = null;
     const onMsg = (ev) => {
@@ -181,7 +179,7 @@
     };
     window.addEventListener('message', onMsg);
     window.postMessage({ __se_req: id, op, args }, location.origin);
-    timer = setTimeout(() => { window.removeEventListener('message', onMsg); resolve({ ok: false, error: 'timeout' }); }, 8000);
+    timer = setTimeout(() => { window.removeEventListener('message', onMsg); resolve({ ok: false, error: 'timeout' }); }, ms);
   });
 
   SE.onUrlChange = (cb) => {
@@ -281,7 +279,7 @@
   // when common.js re-dispatches se-ready after an SPA navigation, so per-page
   // decoration re-runs. Guard any setInterval/global side-effects with SE.once().
   SE.onReady = (fn) => {
-    document.addEventListener('se-ready', (ev) => SE.safe('onReady', () => fn(ev.detail)));
+    document.addEventListener('se-ready', () => SE.safe('onReady', () => fn(SE.ctx)));
   };
 
 })(window);

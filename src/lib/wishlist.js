@@ -65,15 +65,21 @@
     },
 
     // One row per wishlisted app. `itad` is the Map from SE.priceSummaryBatch
-    // (may be empty), `targets` the appid → price map of price alerts.
-    buildRows(items, store, itad, targets) {
+    // (may be empty), `targets` the appid → price target map. `currency` is the store's: a
+    // low in another currency is left out rather than compared.
+    // `hours` (optional): appid → { h, src, n } kept by store pages (SE.playtime), for price per hour.
+    buildRows(items, store, itad, targets, currency, hours = null) {
       return (items || []).map((it) => {
         const s = store?.get(it.appid) || {};
         const sum = itad?.get?.(it.appid) || null;
         const price = s.priceCents != null ? s.priceCents / 100 : null;
-        const low = sum?.historicalLow?.price ?? null;
+        const h = sum?.historicalLow;
+        const low = h && (!h.currency || !currency || h.currency === currency) ? h.price ?? null : null;
         const vsLow = price != null && low != null && low > 0 ? Math.round(((price - low) / low) * 100) : null;
-        const target = targets?.[it.appid] != null ? Number(targets[it.appid]) : null;
+        const target = SE.targets.read(targets?.[it.appid]);
+        const reached = SE.targets.check(target, price, currency);
+        const hp = hours?.[it.appid] || null;
+        const perHour = hp ? SE.playtime.perHour(price, hp.h) : null;
         return {
           appid: it.appid,
           name: s.name || `App ${it.appid}`,
@@ -86,10 +92,15 @@
           formatted: s.formatted || '',
           low,
           vsLow,
+          hours: hp ? hp.h : null,
+          hoursSrc: hp ? hp.src : null,
+          perHour,
           atLow: vsLow != null && vsLow <= 0,
           bestDeal: sum?.currentLow || null,
-          target,
-          atTarget: target != null && price != null && price <= target,
+          target: target ? target.amount : null,
+          targetCurrency: target?.currency || null,
+          targetPaused: reached === 'otherCurrency',
+          atTarget: reached === 'hit',
           reviewPct: s.reviewPct ?? null,
           reviewCount: s.reviewCount || 0,
           deck: s.deck || 0,
@@ -119,6 +130,8 @@
         price: (r) => r.price,
         discount: (r) => -r.discount,
         vsLow: (r) => r.vsLow,
+        low: (r) => r.low,
+        perHour: (r) => r.perHour,
         reviews: (r) => (r.reviewPct == null ? null : -r.reviewPct),
         added: (r) => -r.added,
         released: (r) => -r.released
@@ -132,11 +145,37 @@
       });
     },
 
-    filterRows(rows, { text = '', onSale = false, atLow = false, atTarget = false, maxPrice = null } = {}) {
+    // What to remember of this visit, to say next time what got cheaper. Prices in cents, one currency.
+    // A game without a price this time (a store answer that failed) keeps the price of the last visit.
+    snapshot(rows, currency, now = Date.now(), prev = null) {
+      const prices = {};
+      const old = prev && prev.currency === currency ? prev.prices || {} : {};
+      for (const r of rows || []) {
+        if (r.price != null) prices[r.appid] = Math.round(r.price * 100);
+        else if (Number.isFinite(old[r.appid])) prices[r.appid] = old[r.appid];
+      }
+      return { currency: currency || null, ts: now, prices };
+    },
+
+    // Games cheaper now than at the last visit, biggest drop first. Nothing when the currency changed in between.
+    drops(prev, rows, currency) {
+      if (!prev?.prices || !currency || prev.currency !== currency) return [];
+      const out = [];
+      for (const r of rows || []) {
+        const was = prev.prices[r.appid];
+        if (r.price == null || !Number.isFinite(was)) continue;
+        const now = Math.round(r.price * 100);
+        if (now < was) out.push({ appid: r.appid, name: r.name, url: r.url, was: was / 100, now: now / 100, pct: Math.round((1 - now / was) * 100) });
+      }
+      return out.sort((a, b) => b.pct - a.pct || a.name.localeCompare(b.name));
+    },
+
+    filterRows(rows, { text = '', onSale = false, atLow = false, atTarget = false, maxPrice = null, minDiscount = 0 } = {}) {
       const q = text.trim().toLowerCase();
       return rows.filter((r) =>
         (!q || r.name.toLowerCase().includes(q)) &&
         (!onSale || r.discount > 0) &&
+        (!minDiscount || r.discount >= minDiscount) &&
         (!atLow || r.atLow) &&
         (!atTarget || r.atTarget) &&
         (maxPrice == null || (r.price != null && r.price <= maxPrice)));
@@ -144,10 +183,12 @@
 
     toCsv(rows) {
       const esc = (v) => {
-        const s = v == null ? '' : String(v);
-        return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+        let s = v == null ? '' : String(v);
+        // A name starting like a formula would run in a spreadsheet.
+        if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+        return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
       };
-      const cols = ['appid', 'name', 'price', 'regular', 'discount', 'low', 'vsLow', 'target', 'reviewPct', 'priority', 'added'];
+      const cols = ['appid', 'name', 'price', 'regular', 'discount', 'low', 'vsLow', 'hours', 'hoursSrc', 'perHour', 'target', 'targetCurrency', 'reviewPct', 'priority', 'added'];
       const lines = rows.map((r) => cols.map((c) =>
         esc(c === 'added' ? (r.added ? new Date(r.added * 1000).toISOString().slice(0, 10) : '') : r[c])).join(','));
       return [cols.join(','), ...lines].join('\n');

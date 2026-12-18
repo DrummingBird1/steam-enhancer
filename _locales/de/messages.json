@@ -1,9 +1,342 @@
 {
+  "reviewSampleLabel": {
+    "message": "Eine Stichprobe von Rezensionen filtern:"
+  },
+  "reviewSampleCount": {
+    "message": "{0} von {1} Rezensionen der Stichprobe passen (die hilfreichsten, alle Sprachen; deine zuerst)."
+  },
+  "reviewRecLabel": {
+    "message": "Empfehlung"
+  },
+  "reviewSampleNone": {
+    "message": "Keine Rezension der Stichprobe passt."
+  },
+  "reviewSampleUnavailable": {
+    "message": "Steam hat für dieses Spiel keine Rezensionen geliefert."
+  },
+  "reviewReadFull": {
+    "message": "Ganze Rezension lesen"
+  },
+  "reviewUp": {
+    "message": "Empfohlen"
+  },
+  "reviewDown": {
+    "message": "Nicht empfohlen"
+  },
+  "reviewMeta": {
+    "message": "{0} Std. · {1} Wörter · {2} fanden sie hilfreich"
+  },
+  "perHour": {
+    "message": "Preis pro Stunde"
+  },
+  "perHourOwn": {
+    "message": "aus deinen eigenen {0} Std."
+  },
+  "perHourReviews": {
+    "message": "aus dem Median von {0} Std. bei {1} Rezensenten"
+  },
+  "perHourReviewsShort": {
+    "message": "aus dem Median der Rezensenten, {0} Std."
+  },
+  "opt_showPricePerHour": {
+    "message": "Preis pro Stunde auf Shopseiten (deine Stunden, sonst Median der Rezensenten)"
+  },
+  "opt_showReviewCompare": {
+    "message": "Neuere und alle Rezensionen nebeneinander"
+  },
+  "reviewsCompare": {
+    "message": "Rezensionen: neuere vs. alle"
+  },
+  "reviewsRecent": {
+    "message": "Neuere"
+  },
+  "reviewsAllTime": {
+    "message": "Insgesamt"
+  },
+  "reviewsRecentBetter": {
+    "message": "Neuere Rezensionen {0} Punkte besser"
+  },
+  "reviewsRecentWorse": {
+    "message": "Neuere Rezensionen {0} Punkte schlechter"
+  },
+  "wlSortLow": {
+    "message": "Niedrigster Preis bisher"
+  },
+  "wlSortPerHour": {
+    "message": "Preis pro Stunde"
+  },
+  "wlColPerHour": {
+    "message": "Pro Std."
+  },
+  "wlPerHourUnknown": {
+    "message": "Öffne die Shopseite des Spiels einmal, um die Stunden zu erfahren"
+  },
+  "notifWishlistDigest": {
+    "message": "{0} Wunschlisten-Angebote"
+  },
+  "notifAndMore": {
+    "message": "und {0} weitere auf deiner Wunschliste"
+  },
+  "libFinishedN": {
+    "message": "Beendet: {0}"
+  },
+  "libSkipN": {
+    "message": "Zurückgestellt: {0}"
+  },
+  "libSortLabel": {
+    "message": "Liste sortieren"
+  },
+  "libSortName": {
+    "message": "Nach Name"
+  },
+  "libSortHours": {
+    "message": "Nach Spielstunden"
+  },
+  "libSortLast": {
+    "message": "Nach zuletzt gespielt"
+  },
+  "libMarkFor": {
+    "message": "{0} markieren"
+  },
+  "libMarkNone": {
+    "message": "Keine Markierung"
+  },
+  "libMarkFinished": {
+    "message": "Beendet"
+  },
+  "libMarkSkip": {
+    "message": "Zurückgestellt"
+  },
+  "libBucketEmpty": {
+    "message": "Hier ist nichts."
+  },
+  "optSecShortcuts": {
+    "message": "Tastenkürzel"
+  },
+  "optShortcutNone": {
+    "message": "nicht gesetzt"
+  },
+  "optShortcutChange": {
+    "message": "Kürzel ändern"
+  },
+  "cmdTogglePanel": {
+    "message": "Steam-Enhancer-Leiste in diesem Steam-Tab ein- oder ausblenden"
+  },
+  "cmdOpenWishlist": {
+    "message": "Deine Steam-Wunschliste öffnen"
+  },
+  "cmdOpenItad": {
+    "message": "Dieses Spiel auf IsThereAnyDeal nachschlagen"
+  },
+  "tradeHoldDays": {
+    "message": "{0} Tage"
+  },
+  "tradeHoldOneDay": {
+    "message": "1 Tag"
+  },
+  "tradeHoldNone": {
+    "message": "keine"
+  },
+  "whatsNewLink": {
+    "message": "Neuigkeiten"
+  },
+  "wnTitle": {
+    "message": "Neu in Steam Enhancer {0}"
+  },
+  "wnWelcomeTitle": {
+    "message": "Willkommen bei Steam Enhancer"
+  },
+  "wnUpdatedFrom": {
+    "message": "aktualisiert von {0}"
+  },
+  "wnWelcomeBody": {
+    "message": "Öffne eine beliebige Steam-Seite: Die Werkzeuge erscheinen von selbst. Preise anderer Shops brauchen einen kostenlosen Schlüssel, den du jederzeit in den Einstellungen eintragen kannst."
+  },
+  "wnOpenSettings": {
+    "message": "Einstellungen öffnen"
+  },
+  "wnNewHeading": {
+    "message": "Neu"
+  },
+  "wnChangedHeading": {
+    "message": "Geändert"
+  },
+  "wnFixedHeading": {
+    "message": "Behoben"
+  },
+  "wnFullHistory": {
+    "message": "Vollständiger Versionsverlauf"
+  },
+  "wnNewDesk": {
+    "message": "Verkaufstisch im Inventar: was der Käufer zahlt, die Gebühr und was du erhältst, ab Anzahl 1. Er rechnet nur; verkauft wird in Steams eigenem Fenster."
+  },
+  "wnNewTrade": {
+    "message": "Tauschangebote zeigen, was sich seit deinem Blick geändert hat, auch ein gegen ein gleichnamiges Exemplar getauschter Gegenstand, und eine Änderung sperrt den Bestätigen-Knopf wieder."
+  },
+  "wnNewWishlist": {
+    "message": "Wunschliste: was seit deinem letzten Besuch billiger wurde, und ein Filter für Mindestrabatt."
+  },
+  "wnNewLedger": {
+    "message": "Marktbuch: Die Zeilen deines eigenen Marktverlaufs, die du öffnest, werden pro Gegenstand und Monat summiert, mit Gebühren und CSV-Export. Nur in diesem Browser gespeichert."
+  },
+  "wnNewLibrary": {
+    "message": "Bibliothek-Einblicke mit deinem eigenen Steam-Schlüssel: Rückstau, meistgespielt, was als Nächstes und CSV-Export."
+  },
+  "wnNewHold": {
+    "message": "Tauschangebote zeigen, wie viele Tage Steam die Gegenstände zurückhalten würde."
+  },
+  "wnNewCompact": {
+    "message": "Kompaktmodus für kleinere Panels und Werkzeugleisten (Einstellungen, Erweitert)."
+  },
+  "wnNewBrowsers": {
+    "message": "Pakete für Firefox und Edge neben Chrome."
+  },
+  "wnChangedKeys": {
+    "message": "API-Schlüssel bleiben in diesem Browser und sind nur in Sicherungen, wenn du es ankreuzt."
+  },
+  "wnChangedTargets": {
+    "message": "Alarmpreise merken sich ihre Währung; einer in anderer Währung wird pausiert statt als bloße Zahl verglichen."
+  },
+  "wnChangedPacing": {
+    "message": "Anfragen an die ausgelasteten Dienste warten aufeinander und pausieren, wenn Steam um Verlangsamung bittet."
+  },
+  "wnChangedValue": {
+    "message": "Inventar- und Bibliothekswert sind Summen echter Preise („37 von 412 mit Preis“), keine Schätzung."
+  },
+  "wnFixedUnknown": {
+    "message": "Ein Gegenstand ohne Marktpreis ist „unbekannt“ und bekommt keinen Betrag."
+  },
+  "wnFixedFees": {
+    "message": "Gebühren folgen der Geldbörse auf der Seite. Ohne ihre Daten wird kein Nettobetrag gezeigt."
+  },
+  "wnFixedUndercut": {
+    "message": "Das Unterbieten-Werkzeug hält dein eigenes Angebot oder deinen Kaufauftrag nicht mehr für das günstigste."
+  },
+  "popupUpdated": {
+    "message": "Aktualisiert auf {0}"
+  },
+  "popupCloseSummary": {
+    "message": "Update-Zusammenfassung schließen"
+  },
+  "popupSum1": {
+    "message": "Verkaufstisch: sieh vor dem Verkauf, was du erhältst. Die Erweiterung bietet nichts an."
+  },
+  "popupSum2": {
+    "message": "Tauschangebote: Änderungen seit deinem Blick und Haltetage."
+  },
+  "popupSum3": {
+    "message": "Wunschlisten-Preissenkungen seit dem letzten Besuch, Marktbuch, Bibliothek-Einblicke."
+  },
+  "popupSum4": {
+    "message": "API-Schlüssel bleiben jetzt in diesem Browser."
+  },
+  "wlMinDiscount": {
+    "message": "Min. Rabatt %"
+  },
+  "wlDropsTitle": {
+    "message": "{0} billiger seit deinem Besuch am {1}:"
+  },
+  "wlDropsNone": {
+    "message": "Seit deinem Besuch am {0} wurde nichts billiger."
+  },
+  "libInsights": {
+    "message": "Einblicke"
+  },
+  "libHours": {
+    "message": "{0} Std."
+  },
+  "libNeverPlayed": {
+    "message": "nie gespielt"
+  },
+  "libAndMore": {
+    "message": "und {0} weitere"
+  },
+  "libNeverN": {
+    "message": "Nie gespielt: {0}"
+  },
+  "libUnderHourN": {
+    "message": "Unter 1 Stunde: {0}"
+  },
+  "libThisYearN": {
+    "message": "Dieses Jahr gespielt: {0}"
+  },
+  "libBacklog": {
+    "message": "Rückstau"
+  },
+  "libMostPlayed": {
+    "message": "Meistgespielt"
+  },
+  "libPlayNext": {
+    "message": "Was als Nächstes"
+  },
+  "libPlayNextHint": {
+    "message": "Spiele unter einer Stunde, zuletzt angefasste zuerst."
+  },
+  "closeWord": {
+    "message": "Schließen"
+  },
+  "ledgerTitle": {
+    "message": "Marktbuch"
+  },
+  "ledgerSummary": {
+    "message": "{0} Zeilen deines Verlaufs in diesem Browser · gekauft {1} · verkauft {2} · Gebühren {3} · Ergebnis {4}"
+  },
+  "ledgerHint": {
+    "message": "Es zählen nur Zeilen, die du in Steams Reiter „Mein Marktverlauf“ geöffnet hast. „Verkauft“ ist, was Käufer zahlten; Gebühren mit dem Standardsatz dieser Geldbörse."
+  },
+  "ledgerOtherCurrency": {
+    "message": "Zeilen in {0} bleiben gespeichert, zählen aber nicht zu diesen Summen."
+  },
+  "ledgerForget": {
+    "message": "Marktbuch vergessen"
+  },
+  "ledgerForgetConfirm": {
+    "message": "Das in diesem Browser gespeicherte Marktbuch löschen? Dein Verlauf bei Steam bleibt unberührt."
+  },
+  "ledgerDetails": {
+    "message": "Nach Monat und Gegenstand"
+  },
+  "ledgerByMonth": {
+    "message": "Nach Monat"
+  },
+  "ledgerByItem": {
+    "message": "Nach Gegenstand"
+  },
+  "ledgerMonth": {
+    "message": "Monat"
+  },
+  "ledgerItem": {
+    "message": "Gegenstand"
+  },
+  "ledgerBought": {
+    "message": "Gekauft"
+  },
+  "ledgerSold": {
+    "message": "Verkauft"
+  },
+  "ledgerFees": {
+    "message": "Gebühren"
+  },
+  "ledgerNet": {
+    "message": "Ergebnis"
+  },
+  "tradeHoldTitle": {
+    "message": "Handelssperre"
+  },
+  "opt_showMarketLedger": {
+    "message": "Marktbuch aus deinem Marktverlauf (dieser Browser)"
+  },
+  "opt_showLibraryInsights": {
+    "message": "Bibliothek-Einblicke (braucht deinen Steam-Web-API-Schlüssel)"
+  },
+  "opt_compactMode": {
+    "message": "Kompaktmodus: kleinere Panels und Leisten auf Steam-Seiten"
+  },
   "extName": {
     "message": "Steam Enhancer"
   },
   "extDesc": {
-    "message": "Das Alles-in-einem-Upgrade für Steam: Preisverlauf, niedrigste Preise, Wunschliste, Markt- und Inventar-Tools."
+    "message": "Klare Steam-Preise: Verlauf, Regionen, Wunschliste, Marktgebühren und Änderungen in Tauschangeboten."
   },
   "panelTitle": {
     "message": "Steam Enhancer"
@@ -112,9 +445,6 @@
   },
   "theyOffer": {
     "message": "Gegenüber bietet"
-  },
-  "difference": {
-    "message": "Differenz"
   },
   "clearCache": {
     "message": "Cache leeren"
@@ -239,20 +569,11 @@
   "notRecommendedOnly": {
     "message": "Nur nicht empfohlen"
   },
-  "liveFilterLabel": {
-    "message": "Live-Filter für geladene Rezensionen:"
-  },
   "applyWord": {
     "message": "Anwenden"
   },
   "resetWord": {
     "message": "Zurücksetzen"
-  },
-  "shownWord": {
-    "message": "angezeigt"
-  },
-  "noReviewCardsYet": {
-    "message": "Auf dieser Seite wurden noch keine Rezensionen gefunden."
   },
   "alreadyOwnedInPackage": {
     "message": "Bereits im Paket enthalten:"
@@ -383,20 +704,14 @@
   "rarityBreakdownBtn": {
     "message": "Seltenheit/Qualität-Aufschlüsselung"
   },
-  "massListBtn": {
-    "message": "Massen-Angebot zum Median…"
-  },
   "selectItemsBtn": {
-    "message": "Artikel zum Verkauf auswählen"
+    "message": "Gegenstände auswählen"
   },
   "selectingBtn": {
     "message": "Auswahl läuft… (zum Stoppen klicken)"
   },
-  "listSelectedBtn": {
-    "message": "Auswahl anbieten…"
-  },
   "cs2StickerBtn": {
-    "message": "CS2-Sticker-Preise"
+    "message": "CS2-Sticker-Links"
   },
   "exportJsonBtn": {
     "message": "JSON exportieren"
@@ -405,10 +720,10 @@
     "message": "Auf SteamRep prüfen"
   },
   "holdToConfirmTitle": {
-    "message": "2 Sekunden halten zum Bestätigen"
+    "message": "2 Sekunden halten und loslassen, um Steams Button freizugeben"
   },
   "holdToConfirmTrade": {
-    "message": "Halten, um Tausch zu bestätigen"
+    "message": "Halten, um Steams Button freizugeben"
   },
   "useNormalButton": {
     "message": "normalen Button verwenden"
@@ -418,9 +733,6 @@
   },
   "itemsWord": {
     "message": "Artikel"
-  },
-  "estWord": {
-    "message": "geschätzt"
   },
   "reviewCarefully": {
     "message": "Vor dem Annehmen sorgfältig prüfen."
@@ -433,9 +745,6 @@
   },
   "hoursTotal": {
     "message": "Stunden insgesamt"
-  },
-  "atCurrentPrices": {
-    "message": "zu aktuellen Preisen"
   },
   "mediaLabel": {
     "message": "Medien:"
@@ -482,41 +791,14 @@
   "fabTitle": {
     "message": "Steam Enhancer-Einstellungen"
   },
-  "gotIt": {
-    "message": "Verstanden"
-  },
-  "letsGo": {
-    "message": "Los geht's"
-  },
   "welcomeTitle": {
     "message": "Willkommen bei Steam Enhancer"
-  },
-  "thanksForUpdating": {
-    "message": "Danke fürs Aktualisieren!"
-  },
-  "changelogItadKey": {
-    "message": "Wichtig: Die Preisfunktionen brauchen einen kostenlosen IsThereAnyDeal-API-Schlüssel. Hol dir einen unter isthereanydeal.com/apps/my/ und füge ihn unter Optionen → Preise & Schlüssel ein."
   },
   "netWord": {
     "message": "du erhältst"
   },
-  "buyerPaysWord": {
-    "message": "Käufer zahlt"
-  },
-  "youReceiveWord": {
-    "message": "du erhältst"
-  },
-  "walletUnknown": {
-    "message": "Die Währung deiner Steam-Geldbörse konnte auf dieser Seite nicht gelesen werden, daher wird nichts eingestellt. Lade das Inventar angemeldet neu und versuche es erneut."
-  },
-  "invSampling": {
-    "message": "Bewerte die ersten 25 handelbaren Gegenstände…"
-  },
   "invReadFailed": {
     "message": "Inventar konnte nicht gelesen werden."
-  },
-  "invValueResult": {
-    "message": "{0}/25 bewertet · Ø ≈ {1} · {2} handelbar · Schätzung ≈ {3}"
   },
   "invNoDuplicates": {
     "message": "Keine Duplikate."
@@ -534,7 +816,7 @@
     "message": "Bewerte Kacheln zum Sortieren (die ersten 60)…"
   },
   "invSorted": {
-    "message": "{0} Kacheln nach geschätztem Wert sortiert (höchster zuerst)."
+    "message": "Die ersten {0} Gegenstände sind nach dem Wert des ganzen Stapels sortiert; {1} haben einen Preis. Die ohne Preis folgen danach."
   },
   "invGrouped": {
     "message": "{0} Kacheln in {1} Typ(en) gruppiert: {2}"
@@ -546,13 +828,13 @@
     "message": "Auswahlmodus an — {0} ausgewählt"
   },
   "invNoneSelected": {
-    "message": "Nichts ausgewählt. Klicke auf „Gegenstände zum Verkauf auswählen“ und hake dann Kacheln an."
+    "message": "Nichts ausgewählt. Klicke auf „Gegenstände auswählen“ und markiere sie."
   },
   "invNoneMarketableSelected": {
     "message": "Keiner der ausgewählten Gegenstände ist handelbar."
   },
   "invFewSnapshots": {
-    "message": "Bisher nur {0} Momentaufnahme(n) — klicke in den nächsten Tagen noch ein paar Mal auf „Wert schätzen“, um einen Verlauf aufzubauen."
+    "message": "Bisher {0} vollständige Werte gespeichert. Gespeichert wird, sobald alle Gegenstände abgefragt sind."
   },
   "invSnapshotsRecorded": {
     "message": "{0} Momentaufnahmen aus deinen Klicks auf „Wert schätzen“ auf dieser Seite."
@@ -563,41 +845,8 @@
   "invNoMarketable": {
     "message": "Keine handelbaren Gegenstände in der aktuellen Ansicht."
   },
-  "invDryRun": {
-    "message": "Probelauf — bewerte {0} Gegenstände (noch nichts eingestellt)…"
-  },
-  "invNoMedian": {
-    "message": "Kein Gegenstand hatte einen brauchbaren Medianpreis."
-  },
-  "invConfirmMassList": {
-    "message": "⚠ Bestätigen: diese {0} Gegenstände wirklich zum Verkauf einstellen"
-  },
-  "invCancelHint": {
-    "message": "Jedes Angebot lässt sich auf der Marktseite zurückziehen. Angebote müssen weiterhin im mobilen Authentifikator bestätigt werden."
-  },
-  "invPricingSelected": {
-    "message": "Bewerte {0} ausgewählte(n) Gegenstand/Gegenstände — Preise unten anpassen, noch nichts eingestellt."
-  },
-  "invConfirmSelected": {
-    "message": "⚠ Bestätigen: diese {0} ausgewählten Gegenstände einstellen"
-  },
-  "invListing": {
-    "message": "Wird eingestellt…"
-  },
-  "invListedResult": {
-    "message": "{0}/{1} eingestellt. Prüfe die Marktseite und bestätige im mobilen Authentifikator."
-  },
-  "medianWord": {
-    "message": "Median"
-  },
   "libTotalHours": {
     "message": "Gesamt: {0} Stunden"
-  },
-  "libPricing": {
-    "message": "Bewerte {0}/{1} Spiele (Stichprobe)…"
-  },
-  "libValueResult": {
-    "message": "{0}/{1} bewertet · Ø {2} · Schätzung ≈ {3} zu AKTUELLEN Preisen für {4} Spiele (nicht, was du bezahlt hast — Steam gibt keine Kaufhistorie heraus)"
   },
   "libValueFailed": {
     "message": "Kein Spiel der Stichprobe ließ sich bewerten (alle Free-to-Play oder in {0} nicht verfügbar?)."
@@ -629,9 +878,6 @@
   "mktVolume24": {
     "message": "Volumen (24 h): {0}"
   },
-  "mktNoOrderBookId": {
-    "message": "Die Orderbuch-ID dieses Angebots wurde auf der Seite nicht gefunden."
-  },
   "mktFetchingOrderBook": {
     "message": "Lade Orderbuch…"
   },
@@ -659,9 +905,6 @@
   "mktConvertFailed": {
     "message": "Umrechnung fehlgeschlagen (kein Kurs)."
   },
-  "tradePriorOffers": {
-    "message": "{0} frühere(s) Angebot(e) mit diesem Partner in diesem Browser · durchschnittliche Wertdifferenz {1} %"
-  },
   "tradeNone": {
     "message": "{0}: (keine)"
   },
@@ -670,27 +913,6 @@
   },
   "discNoReplyBox": {
     "message": "Auf dieser Seite wurde kein Antwortfeld gefunden."
-  },
-  "changelog150Selling": {
-    "message": "Verkäufe aus dem Inventar nutzen jetzt deine Geldbörsenwährung und zeigen genau, was du nach Gebühren erhältst."
-  },
-  "changelog150Alerts": {
-    "message": "Benachrichtigungen zu Wunschlisten-Angeboten und Preisalarmen funktionieren wieder, Tiefstpreis und Preisdiagramm sind zurück."
-  },
-  "changelog150Country": {
-    "message": "Preise richten sich jetzt nach dem Land, das Steam dir anzeigt; in den Optionen lässt es sich ändern."
-  },
-  "changelogShortcuts": {
-    "message": "Neue Tastenkürzel: Alt+Umschalt+S blendet das Panel ein/aus, Alt+Umschalt+W öffnet die Wunschliste. Ändern unter chrome://extensions/shortcuts."
-  },
-  "changelog150Wishlist": {
-    "message": "Neues Wunschlisten-Dashboard neben Steams Wunschliste: Sortieren und Filtern nach Preis, Rabatt und Tiefstpreis, Preisalarme pro Spiel, CSV-Export."
-  },
-  "changelog150Market": {
-    "message": "Markt: Schnell- und Sofortverkauf aus dem Inventar, Prüfung deiner Angebote (günstigstes oder unterboten, mehrere auf einmal entfernen) und ein Preisverlauf."
-  },
-  "changelog150Options": {
-    "message": "Neu gestaltete Einstellungen mit Suche und Voreinstellungen, dazu die letzten Alarme im Toolbar-Popup und optionale Ruhezeiten."
   },
   "obStep1Title": {
     "message": "Öffne eine Spielseite"
@@ -857,15 +1079,6 @@
   "regionNote": {
     "message": "Umgerechnet in {0} zum heutigen Kurs. Käufe im Shop einer anderen Region erlaubt Steam meist nicht."
   },
-  "quickSellBtn": {
-    "message": "Schnellverkauf"
-  },
-  "instantSellBtn": {
-    "message": "Sofortverkauf"
-  },
-  "qsNoListings": {
-    "message": "Gerade verkauft niemand diesen Gegenstand, es gibt nichts zu unterbieten."
-  },
   "healthMissNote": {
     "message": "Steam Enhancer hat seinen Platz auf dieser Seite nicht gefunden ({0}). Vielleicht hat Steam sie geändert."
   },
@@ -911,17 +1124,11 @@
   "popupReport": {
     "message": "Problem melden"
   },
-  "qsNoOrderBook": {
-    "message": "Das Orderbuch konnte nicht gelesen werden: Die Market-Beta-Seite von Steam enthält es nicht. Nutze den Schnellverkauf oder den klassischen Markt (Exit Market Beta)."
-  },
   "keepNLabel": {
     "message": "Behalte je Gegenstand:"
   },
   "keepNTitle": {
-    "message": "Das Massen-Angebot behält so viele Exemplare jedes Gegenstands"
-  },
-  "keepNNote": {
-    "message": "Behalte {0} von jedem Gegenstand."
+    "message": "Wie viele Exemplare je Gegenstand behalten werden"
   },
   "itadUnavailable": {
     "message": "IsThereAnyDeal antwortet gerade nicht. Versuche es später erneut."
@@ -992,18 +1199,6 @@
   "opt_showFloatingTools": {
     "message": "Schwebende Werkzeugleisten auf neu gebauten Steam-Seiten zeigen (Bibliotheksleiste, Market-Beta-Werkzeuge)"
   },
-  "qsOrderBookCurrency": {
-    "message": "Das Orderbuch ist in einer anderen Währung als deine Geldbörse, deshalb wurde nichts daraus bepreist. Nichts wurde eingestellt."
-  },
-  "qsNoBuyOrders": {
-    "message": "Keine Kaufaufträge für diesen Gegenstand (oder das Orderbuch erfordert eine Anmeldung)."
-  },
-  "qsSelectionChanged": {
-    "message": "Die Auswahl hat sich geändert. Nichts wurde eingestellt; wähle den Gegenstand und versuche es erneut."
-  },
-  "perItemWord": {
-    "message": "pro Stück"
-  },
   "ctxSearchItad": {
     "message": "Bestpreis auf IsThereAnyDeal suchen"
   },
@@ -1013,62 +1208,26 @@
   "ctxSearchProtonDb": {
     "message": "ProtonDB-Bewertung prüfen"
   },
-  "qsConfirm": {
-    "message": "⚠ Bestätigen: einstellen"
-  },
-  "qsListed": {
-    "message": "Eingestellt."
-  },
-  "qsListedConfirm": {
-    "message": "Eingestellt — bestätige es in der Steam-App."
-  },
-  "qsFailed": {
-    "message": "Steam hat das Angebot abgelehnt: {0}"
-  },
-  "cancelWord": {
-    "message": "Abbrechen"
-  },
   "myListingsTitle": {
     "message": "Meine Angebote:"
   },
   "checkListingsBtn": {
     "message": "Preise prüfen"
   },
-  "selectUndercutBtn": {
-    "message": "Unterbotene auswählen"
-  },
-  "selectNoneBtn": {
-    "message": "Auswahl aufheben"
-  },
-  "removeSelectedBtn": {
-    "message": "Ausgewählte entfernen"
-  },
   "myListingsSummary": {
-    "message": "{0} Angebote · du erhältst {1}"
+    "message": "{0} Angebote auf dieser Seite · du erhältst {1}"
   },
   "checkingListings": {
     "message": "Prüfe {0}/{1}…"
   },
   "listingsChecked": {
-    "message": "{0} Angebote geprüft · {1} unterboten"
+    "message": "{0} von {2} Angeboten geprüft · {1} unterboten"
   },
   "listingLowest": {
     "message": "GÜNSTIGSTES"
   },
   "listingUndercut": {
     "message": "UNTERBOTEN um {0}"
-  },
-  "noneSelectedListings": {
-    "message": "Hake zuerst die zu entfernenden Angebote an."
-  },
-  "confirmRemoveListings": {
-    "message": "{0} Angebot(e) vom Markt nehmen?"
-  },
-  "removingListings": {
-    "message": "{0}/{1} entfernt…"
-  },
-  "removedListings": {
-    "message": "{0} von {1} entfernt. Lade die Seite neu, um Steams Liste zu aktualisieren."
   },
   "recentAlerts": {
     "message": "Letzte Benachrichtigungen"
@@ -1152,7 +1311,7 @@
     "message": "Dein Steam-Web-API-Schlüssel (optional)"
   },
   "optSteamKeyHint": {
-    "message": "Nur für „wie viele Freunde das Spiel besitzen“. Hol dir einen kostenlosen Schlüssel unter [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey). Er bleibt in deinem Browser und geht nur an api.steampowered.com."
+    "message": "Dafür, wie viele Freunde ein Spiel besitzen, für deinen Errungenschaftsfortschritt und deine ganze Bibliothek mit Spielzeit. Hol dir einen kostenlosen Schlüssel unter [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey). Er bleibt in deinem Browser und geht nur an api.steampowered.com."
   },
   "optDealThreshold": {
     "message": "Mindestrabatt für Wunschlisten-Alarme (%)"
@@ -1191,7 +1350,7 @@
     "message": "Zur Voreinstellung „{0}“ wechseln? Das ändert, welche Funktionen aktiv sind."
   },
   "optBackupHint": {
-    "message": "Die Sicherung enthält Einstellungen, Notizen, Alarmpreise, ausgeblendete Spiele und die Verläufe der Erweiterung. Der Import in einem anderen Browser stellt alles wieder her."
+    "message": "Die Datei enthält Einstellungen, Notizen, Alarmpreise, ausgeblendete Spiele und die gespeicherten Verläufe. API-Schlüssel nur, wenn du das Kästchen ankreuzt. Ein Import in einem anderen Browser stellt alles wieder her."
   },
   "optExport": {
     "message": "Sicherung exportieren"
@@ -1290,7 +1449,7 @@
     "message": "Rezensionsaufteilung (positiv / negativ)"
   },
   "opt_showLiveReviewFilters": {
-    "message": "Rezensionsfilter (Spielzeit, Länge)"
+    "message": "Rezensionsfilter (Spielzeit, Länge) für eine Stichprobe von Rezensionen"
   },
   "opt_showBestReview": {
     "message": "Ausschnitt der hilfreichsten Rezension"
@@ -1326,7 +1485,7 @@
     "message": "Inventar-Tools"
   },
   "opt_enableQuickSell": {
-    "message": "Schnell- / Sofortverkauf-Buttons"
+    "message": "Verkaufstisch: Preis- und Gebührenrechner"
   },
   "opt_showTileSortGroup": {
     "message": "Inventar sortieren und gruppieren"
@@ -1335,7 +1494,7 @@
     "message": "Wertübersicht in Tauschangeboten"
   },
   "opt_showTradeHistory": {
-    "message": "Tauschgeschäfte pro Partner merken (dieser Browser)"
+    "message": "Angesehene Angebote je Partner merken (dieser Browser)"
   },
   "opt_showLibraryValue": {
     "message": "Wert der Bibliothek schätzen (/games-Seite)"
@@ -1366,5 +1525,290 @@
   },
   "opt_showDeckBadge": {
     "message": "Steam-Deck-Kompatibilität"
+  },
+  "stopWord": {
+    "message": "Stopp"
+  },
+  "continueWord": {
+    "message": "Weiter"
+  },
+  "pricePageBtn": {
+    "message": "Diese Seite bepreisen"
+  },
+  "pricingPage": {
+    "message": "{0} von {1} Preisen dieser Seite abgefragt."
+  },
+  "selectSparesBtn": {
+    "message": "Überzählige auswählen"
+  },
+  "steamBusy": {
+    "message": "Steam bremst die Anfragen. Versuche es nach {0} erneut."
+  },
+  "invValueKnown": {
+    "message": "Bekannter Wert {0} · {1} von {2} Gegenständen mit Preis"
+  },
+  "removeOneBtn": {
+    "message": "Entfernen"
+  },
+  "confirmRemoveOne": {
+    "message": "„{0}“ ({1}) vom Markt nehmen?"
+  },
+  "removedOne": {
+    "message": "Steam hat das Entfernen von „{0}“ angenommen. Lade die Seite neu."
+  },
+  "removeUnclear": {
+    "message": "Keine klare Antwort von Steam zu „{0}“. Lade die Seite neu und prüfe die Liste."
+  },
+  "mktNoFees": {
+    "message": "Diese Seite zeigt die Gebühren deines Guthabens nicht, daher kein Nettobetrag."
+  },
+  "deskTitle": {
+    "message": "Verkaufstisch"
+  },
+  "deskOpenBtn": {
+    "message": "Verkaufstisch öffnen"
+  },
+  "deskOneBtn": {
+    "message": "Was bekomme ich?"
+  },
+  "deskClose": {
+    "message": "Schließen"
+  },
+  "deskIntro": {
+    "message": "Hier wird nur gerechnet. Nichts wird von hier angeboten: Preis kopieren und in Steams Fenster verkaufen."
+  },
+  "deskNoWallet": {
+    "message": "Währung und Gebühren deines Guthabens fehlen auf dieser Seite, daher keine Berechnung. Lade das Inventar angemeldet neu."
+  },
+  "deskNotYours": {
+    "message": "Der Verkaufstisch funktioniert nur in deinem eigenen Inventar."
+  },
+  "deskSkipped": {
+    "message": "{0} ausgelassen: nicht marktfähig oder nicht mehr in diesem Inventar."
+  },
+  "deskSelectionChanged": {
+    "message": "Der geöffnete Gegenstand hat sich geändert. Wähle ihn erneut aus."
+  },
+  "deskUnknown": {
+    "message": "unbekannt"
+  },
+  "deskCopy": {
+    "message": "Preis kopieren"
+  },
+  "deskCopied": {
+    "message": "{0} kopiert"
+  },
+  "deskCopyFailed": {
+    "message": "Der Browser hat das Kopieren nicht erlaubt."
+  },
+  "deskRefresh": {
+    "message": "Preis aktualisieren"
+  },
+  "deskCopyId": {
+    "message": "Exemplar Nr. {0}"
+  },
+  "deskHave": {
+    "message": "{0} in diesem Stapel"
+  },
+  "deskQuantity": {
+    "message": "Anzahl"
+  },
+  "deskStart": {
+    "message": "Ausgangspunkt"
+  },
+  "deskMatch": {
+    "message": "Günstigstes Angebot"
+  },
+  "deskUnder": {
+    "message": "Einen Schritt unter dem günstigsten"
+  },
+  "deskTopBuyer": {
+    "message": "Höchster Kaufauftrag"
+  },
+  "deskManual": {
+    "message": "Eigener Preis"
+  },
+  "deskBuyerPrice": {
+    "message": "Käufer zahlt"
+  },
+  "deskFee": {
+    "message": "Gebühren"
+  },
+  "deskBuyerPays": {
+    "message": "Käufer zahlt"
+  },
+  "deskYouGet": {
+    "message": "Du erhältst"
+  },
+  "deskLowest": {
+    "message": "Günstigster"
+  },
+  "deskHighestBuy": {
+    "message": "Höchstes Gebot"
+  },
+  "deskUsual": {
+    "message": "Üblich (Median)"
+  },
+  "deskAsking": {
+    "message": "Frage Steam…"
+  },
+  "deskFailed": {
+    "message": "Steam lieferte keinen Preis. Versuche es erneut oder gib einen eigenen ein."
+  },
+  "deskNoPrice": {
+    "message": "Kein Preis, daher keine Berechnung. Gib einen Preis ein, z. B. 1.25."
+  },
+  "deskBadQuantity": {
+    "message": "Die Anzahl muss eine ganze Zahl von 1 bis {0} sein."
+  },
+  "deskTooLow": {
+    "message": "Dieser Preis deckt die Steam-Gebühren nicht."
+  },
+  "deskRounded": {
+    "message": "Genau {0} ist bei Steam nicht möglich; der nächste Preis darunter ist {1}."
+  },
+  "deskBelowUsual": {
+    "message": "{0} % unter dem üblichen Preis"
+  },
+  "deskNoUsual": {
+    "message": "Kein üblicher Preis zum Vergleich"
+  },
+  "deskTotal": {
+    "message": "Du würdest {0} für alle {2} Zeilen erhalten"
+  },
+  "deskTotalPartial": {
+    "message": "Teilweise: {0} für {1} von {2} Zeilen. Die übrigen haben keinen Betrag."
+  },
+  "deskTotalNone": {
+    "message": "Noch keine Summe."
+  },
+  "deskOld": {
+    "message": "Preis ist über eine Minute alt"
+  },
+  "deskFresh": {
+    "message": "Preis gerade geprüft"
+  },
+  "tradeChanged": {
+    "message": "Dieses Angebot hat sich geändert, seit du es angesehen hast"
+  },
+  "tradeSeen": {
+    "message": "Gesehen"
+  },
+  "tradeAdded": {
+    "message": "hinzugefügt: {0}"
+  },
+  "tradeRemoved": {
+    "message": "entfernt: {0}"
+  },
+  "tradeSwapped": {
+    "message": "durch ein anderes Exemplar mit gleichem Namen ersetzt: {0}"
+  },
+  "tradeAmount": {
+    "message": "Anzahl geändert: {0}, von {1} auf {2}"
+  },
+  "tradeKnownValue": {
+    "message": "bekannter Wert"
+  },
+  "tradeNoPrice": {
+    "message": "{0} ohne Preis"
+  },
+  "tradeUntradable": {
+    "message": "{0} als nicht tauschbar markiert"
+  },
+  "tradePartial": {
+    "message": "Einige Gegenstände haben keinen Preis, daher kein Vergleich."
+  },
+  "tradePriorCount": {
+    "message": "{0} frühere Angebote mit diesem Partner in diesem Browser angesehen."
+  },
+  "tradeFlagGiveOnly": {
+    "message": "Du gibst Gegenstände und bekommst nichts."
+  },
+  "tradeFlagSameName": {
+    "message": "Auf beiden Seiten liegt ein Gegenstand mit gleichem Namen. Es sind verschiedene Exemplare; vergleiche sie."
+  },
+  "tradeFlagOneForMany": {
+    "message": "Du gibst einen wertvollen Gegenstand für viele billige."
+  },
+  "holdKeep": {
+    "message": "Weiter halten…"
+  },
+  "obStartNow": {
+    "message": "Jetzt loslegen"
+  },
+  "obAddKey": {
+    "message": "Kostenlosen Preis-Schlüssel hinzufügen"
+  },
+  "lowestSeen": {
+    "message": "Niedrigster hier gesehener Preis seit {0}: {1}"
+  },
+  "targetPaused": {
+    "message": "Pausiert: Dieses Ziel ist in {0}, der Shop zeigt jetzt eine andere Währung. Gib es neu ein."
+  },
+  "libValueKnown": {
+    "message": "Bekannter Wert {0} zu aktuellen Preisen · {1} von {2} Spielen mit Preis"
+  },
+  "optIncludeKeys": {
+    "message": "Meine API-Schlüssel mit in die Datei (wer die Datei hat, kann sie lesen)"
+  },
+  "optExportedKeys": {
+    "message": "Mit API-Schlüsseln exportiert. Halte die Datei privat."
+  },
+  "optCheckKey": {
+    "message": "Schlüssel prüfen"
+  },
+  "optKeyChecking": {
+    "message": "Wird geprüft…"
+  },
+  "optKeyWorks": {
+    "message": "Der Schlüssel funktioniert."
+  },
+  "optKeyRejected": {
+    "message": "IsThereAnyDeal hat den Schlüssel abgelehnt."
+  },
+  "optKeyNoAnswer": {
+    "message": "Keine klare Antwort von IsThereAnyDeal. Versuche es später."
+  },
+  "optKeyMissing": {
+    "message": "Füge zuerst einen Schlüssel ein."
+  },
+  "popupNoAccess": {
+    "message": "Der Browser lässt diese Erweiterung auf Steam-Seiten nicht arbeiten."
+  },
+  "popupGrant": {
+    "message": "Zugriff auf Steam erlauben"
+  },
+  "holdRelease": {
+    "message": "Jetzt loslassen"
+  },
+  "tradeGiveMore": {
+    "message": "Du gibst {0} mehr, als du bekommst"
+  },
+  "tradeGetMore": {
+    "message": "Du bekommst {0} mehr, als du gibst"
+  },
+  "tradeEven": {
+    "message": "Beide Seiten haben denselben bekannten Wert"
+  },
+  "deskHaveUnknown": {
+    "message": "Stapelgröße unbekannt"
+  },
+  "invPartLoaded": {
+    "message": "(Steam hat erst {0} von {1} Gegenständen geladen)"
+  },
+  "removeNoPrice": {
+    "message": "Name oder Preis dieses Angebots ist nicht lesbar, daher wird es hier nicht entfernt. Nutze Steams eigenen Button."
+  },
+  "libPlayed": {
+    "message": "{0} Stunden gespielt · {1} nie gespielt"
+  },
+  "itadCredit": {
+    "message": "Preisverlauf und Tiefstpreise: IsThereAnyDeal"
+  },
+  "wlSortLabel": {
+    "message": "Sortieren nach"
+  },
+  "chartSpoken": {
+    "message": "Preisdiagramm von {0} bis {1}. Tiefstpreis {2} am {3}, zuletzt {4}."
   }
 }

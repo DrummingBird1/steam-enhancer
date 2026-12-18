@@ -7,15 +7,16 @@
   let cachedItems = null;
   let cachedFor = null;
   let cachedOwnerId = null;
+  let cachedIsMine = false;
+  let loaded = { complete: true, total: null }; // Steam loads a big inventory in parts
 
   async function init() {
     if (!SE.ctx?.settings.enableInventoryTools) return;
     SE.safe('inv:toolbar', insertToolbar);
-    SE.safe('inv:prewarm', () => getItems());
     // Guard the polling loops so SPA re-ready doesn't stack duplicate intervals.
     if (SE.once('inv:intervals')) {
       setInterval(() => SE.safe('inv:selected', decorateSelected), 1000);
-      setInterval(() => SE.safe('inv:tiles', decorateTiles), 4000);
+      SE.safe('inv:hoverPrice', priceOnHover);
       setInterval(() => SE.safe('inv:selOverlay', renderSelectionOverlays), 1500);
     }
   }
@@ -31,8 +32,10 @@
       return;
     }
     const showSortGroup = SE.ctx?.settings.showTileSortGroup;
+    const showDesk = SE.ctx?.settings.enableQuickSell;
     const bar = SE.el('div', { id: 'se-inv-toolbar', class: 'se-toolbar' },
-      SE.el('button', { class: 'se-btn', onclick: showValue }, SE.t('estimateValue')),
+      SE.el('button', { class: 'se-btn', id: 'se-inv-value', onclick: toggleValue }, SE.t('estimateValue')),
+      SE.el('button', { class: 'se-btn', onclick: pricePage }, SE.t('pricePageBtn')),
       SE.el('button', { class: 'se-btn', onclick: showValueHistory }, SE.t('valueHistoryBtn')),
       SE.el('button', { class: 'se-btn', onclick: findDuplicates }, SE.t('findDuplicates')),
       SE.el('button', { class: 'se-btn', onclick: selectDuplicatesUI }, SE.t('markDuplicates')),
@@ -40,11 +43,11 @@
       showSortGroup ? SE.el('button', { class: 'se-btn', onclick: sortTilesByValue }, SE.t('sortByValueBtn')) : null,
       showSortGroup ? SE.el('button', { class: 'se-btn', onclick: groupTilesByType }, SE.t('groupByTypeBtn')) : null,
       showSortGroup ? SE.el('button', { class: 'se-btn', onclick: rarityBreakdown }, SE.t('rarityBreakdownBtn')) : null,
-      SE.el('span', { class: 'se-label', title: SE.t('keepNTitle') }, SE.t('keepNLabel')),
-      SE.el('input', { type: 'number', id: 'se-inv-keep', class: 'se-input', min: '0', value: '0', style: { width: '52px' }, 'aria-label': SE.t('keepNTitle') }),
-      SE.el('button', { class: 'se-btn', onclick: massListMedian }, SE.t('massListBtn')),
-      SE.el('button', { class: 'se-btn', id: 'se-inv-selmode', onclick: toggleSelectMode }, SE.t('selectItemsBtn')),
-      SE.el('button', { class: 'se-btn', onclick: prepareSelectedListing }, SE.t('listSelectedBtn')),
+      showDesk ? SE.el('label', { class: 'se-label', title: SE.t('keepNTitle') }, SE.t('keepNLabel'), ' ',
+        SE.el('input', { type: 'number', id: 'se-inv-keep', class: 'se-input', min: '0', value: '1', style: { width: '52px' } })) : null,
+      showDesk ? SE.el('button', { class: 'se-btn', onclick: selectSpares }, SE.t('selectSparesBtn')) : null,
+      showDesk ? SE.el('button', { class: 'se-btn', id: 'se-inv-selmode', 'aria-pressed': 'false', onclick: toggleSelectMode }, SE.t('selectItemsBtn')) : null,
+      showDesk ? SE.el('button', { class: 'se-btn', id: 'se-inv-desk', onclick: openDesk }, SE.t('deskOpenBtn')) : null,
       SE.el('button', { class: 'se-btn', onclick: openBoosterCreator }, SE.t('boosterPackCreator')),
       SE.el('button', { class: 'se-btn', onclick: stickerHelper }, SE.t('cs2StickerBtn')),
       SE.el('button', { class: 'se-btn', onclick: exportInventory }, SE.t('exportJsonBtn')),
@@ -78,8 +81,10 @@
   // name as alt text; they don't any more, so names can't be matched.)
   function itemForTile(tile, items) {
     const id = assetIdFromTile(tile);
-    return id ? items.find((i) => String(i.id) === id) || null : null;
+    if (indexed.items !== items) indexed = { items, byId: new Map(items.map((i) => [String(i.id), i])) };
+    return id ? indexed.byId.get(id) || null : null;
   }
+  let indexed = { items: null, byId: null };
 
   // The item-detail pane Steam is showing: it alternates between #iteminfo0
   // and #iteminfo1 and hides the other one. The pane's content is now React,
@@ -94,37 +99,78 @@
   async function getItems(force = false) {
     // Switching games (#730 → #753) is only a hash change: the items read
     // before belong to the previous game's inventory.
-    if (cachedItems && !force && cachedFor === location.hash) return cachedItems;
+    if (cachedItems && !force && loaded.complete && cachedFor === location.hash) return cachedItems;
     // Each item carries its own contextid (Steam items are context 6, not 2) —
     // see inventoryItems in page-bridge.js.
-    const r = await SE.pageCall('inventoryItems');
+    const at = location.hash;
+    const r = await SE.pageCall('inventoryItems', { all: force }, force ? 25_000 : undefined);
+    if (at !== location.hash) return null; // another game was opened meanwhile
     if (r?.ok && r.result) {
       cachedItems = r.result.items;
+      loaded = { complete: r.result.complete, total: r.result.total };
       cachedFor = location.hash;
-      cachedOwnerId = r.result.owner || cachedOwnerId;
+      cachedOwnerId = r.result.owner || null;
+      cachedIsMine = !!r.result.owner && r.result.owner === r.result.viewer;
     } else {
       cachedItems = null;
     }
     return cachedItems;
   }
 
-  async function showValue() {
-    const out = SE.$('#se-inv-out');
-    out.textContent = SE.t('invSampling');
+  const partNote = () => (loaded.complete ? '' : ` ${SE.t('invPartLoaded', cachedItems?.length || 0, loaded.total ?? '?')}`);
+
+  // Prices every marketable item, one name at a time, and says how far it got: "known value X, 37 of 412 priced".
+  // The sum is only of prices Steam gave; nothing is extrapolated. The same button stops and continues.
+  let run = null; // { key, items, names, prices, on }
+  let valueAsked = 0;
+  async function toggleValue() {
+    if (run?.on && valueKey() === run.key) { run.on = false; return; }
+    const out = SE.$('#se-inv-out'), btn = SE.$('#se-inv-value');
+    const asked = ++valueAsked;
     const items = await getItems(true);
+    if (asked !== valueAsked) return; // pressed again meanwhile
     if (!items) { out.textContent = SE.t('invReadFailed'); return; }
-    const marketable = items.filter(i => i.marketable);
-    let total = 0, counted = 0;
-    for (const it of marketable.slice(0, 25)) {
-      const p = await SE.api.marketPriceOverview(it.appid, it.market_hash_name);
-      const val = SE.parsePrice(p?.data?.median_price || p?.data?.lowest_price);
-      if (val != null) { total += val * (it.amount || 1); counted++; }
+    const key = valueKey();
+    const marketable = items.filter((i) => i.marketable && i.market_hash_name);
+    if (!marketable.length) { out.textContent = SE.t('invNoMarketable'); return; }
+    // Continue a run that was stopped; a finished one starts over, or its old prices would be saved as today's value.
+    const unfinished = run?.key === key && run.names.some(([k]) => !run.prices.has(k));
+    const old = unfinished ? run.prices : new Map();
+    const whole = loaded.complete, part = partNote();
+    const wallet = await SE.walletCurrency();
+    if (asked !== valueAsked || valueKey() !== key) return;
+    const me = run = { key, items: marketable, names: [...new Map(marketable.map((i) => [i.appid + ':' + i.market_hash_name, i])).entries()], prices: old, on: true };
+    const current = () => run === me && valueKey() === key; // still this inventory, still this run
+    btn.textContent = SE.t('stopWord');
+    let note = '';
+    for (const [k, it] of me.names) {
+      if (!me.on || !current()) break;
+      if (me.prices.has(k)) continue;
+      const p = await SE.api.marketPriceOverview(it.appid, it.market_hash_name, 'US', wallet.id, { priority: 'visible' });
+      if (!current()) break;
+      if (p?.rateLimited) { note = SE.t('steamBusy', retryTime(p)); break; }
+      if (p?.ok && p.data && typeof p.data === 'object') me.prices.set(k, SE.parsePrice(p.data.median_price || p.data.lowest_price));
+      report();
     }
-    const avg = counted ? total / counted : 0;
-    const estimate = avg * marketable.length;
-    out.textContent = SE.t('invValueResult', counted, avg.toFixed(2), marketable.length, estimate.toFixed(2));
-    if (counted) SE.safe('inv:valueSnapshot', () => recordValueSnapshot(estimate));
+    me.on = false;
+    // Another game is open: its page must not get this one's total.
+    if (!current()) { if (run === me) { btn.textContent = SE.t('estimateValue'); out.textContent = ''; } return; }
+    const c = report();
+    btn.textContent = SE.t(c.asked < me.names.length ? 'continueWord' : 'estimateValue');
+    if (note) out.append(' ', note);
+    if (whole && me.names.every(([k]) => me.prices.has(k)) && c.priced) SE.safe('inv:valueSnapshot', () => recordValueSnapshot(key, c, wallet.iso));
+
+    function report() {
+      let value = 0, priced = 0;
+      for (const i of me.items) {
+        const v = me.prices.get(i.appid + ':' + i.market_hash_name);
+        if (v > 0 && i.amount != null) { value += v * i.amount; priced++; }
+      }
+      out.textContent = SE.t('invValueKnown', SE.formatMoney(value, wallet.iso), priced, me.items.length) + part;
+      return { value, priced, total: me.items.length, asked: me.prices.size };
+    }
   }
+  const retryTime = (r) => new Date(r?.retryAt || Date.now() + 60_000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
   async function findDuplicates() {
     const items = await getItems();
@@ -193,23 +239,29 @@
     out.textContent = SE.t('invPricingForSort');
     const tiles = SE.$$('.itemHolder').filter((t) => assetIdFromTile(t)).slice(0, 60);
     const valueCache = new Map();
+    let limited = null, priced = 0;
     for (const tile of tiles) {
       const it = itemForTile(tile, items);
-      let val = 0;
+      let val = null;
       if (it?.marketable && it.market_hash_name) {
         const key = it.appid + ':' + it.market_hash_name;
         val = valueCache.get(key);
-        if (val == null) {
-          const p = await SE.api.marketPriceOverview(it.appid, it.market_hash_name);
-          val = SE.parsePrice(p?.data?.median_price || p?.data?.lowest_price) || 0;
+        if (val === undefined) {
+          const p = limited ? null : await SE.api.marketPriceOverview(it.appid, it.market_hash_name);
+          if (p?.rateLimited) limited = p;
+          val = SE.parsePrice(p?.data?.median_price || p?.data?.lowest_price);
           valueCache.set(key, val);
         }
       }
-      tile.dataset.seValue = String(val);
+      // A stack is worth all its copies.
+      const worth = val != null && it.amount != null ? val * it.amount : null;
+      tile.dataset.seValue = worth == null ? '' : String(worth);
+      if (worth != null) priced++;
     }
     const sorted = tiles.slice().sort((a, b) => (+b.dataset.seValue || 0) - (+a.dataset.seValue || 0));
-    sorted.forEach(t => container.appendChild(t));
-    out.textContent = SE.t('invSorted', sorted.length);
+    container.prepend(...sorted);
+    out.textContent = SE.t('invSorted', sorted.length, priced);
+    if (limited) out.append(' ', SE.t('steamBusy', retryTime(limited)));
   }
 
   async function groupTilesByType() {
@@ -255,10 +307,12 @@
 
   let selectMode = false;
   const selectedIds = new Set();
+  const spare = new Map(); // asset id → spare copies in that stack, from "keep N"
 
   function toggleSelectMode() {
     selectMode = !selectMode;
     const btn = SE.$('#se-inv-selmode');
+    btn?.setAttribute('aria-pressed', String(selectMode));
     if (btn) btn.textContent = selectMode ? SE.t('selectingBtn') : SE.t('selectItemsBtn');
     if (!selectMode) SE.$$('.se-select-checkbox').forEach(cb => cb.remove());
     else renderSelectionOverlays();
@@ -273,10 +327,11 @@
       if (!assetid) continue;
       tile.style.position = tile.style.position || 'relative';
       tile.appendChild(SE.el('input', {
-        type: 'checkbox', class: 'se-select-checkbox',
+        type: 'checkbox', class: 'se-select-checkbox', 'aria-label': `${SE.t('selectItemsBtn')}: ${(tile.textContent || assetid).trim().slice(0, 80)}`,
         checked: selectedIds.has(assetid),
         onclick: (e) => {
           e.stopPropagation();
+          spare.delete(assetid);
           if (e.target.checked) selectedIds.add(assetid); else selectedIds.delete(assetid);
           const out = SE.$('#se-inv-out');
           if (out) out.textContent = SE.t('invSelectionOn', selectedIds.size);
@@ -285,58 +340,30 @@
     }
   }
 
-  async function prepareSelectedListing() {
+  // Ticks the copies beyond the first N of each item. Only ticks: the desk opens when you press its button.
+  async function selectSpares() {
+    const out = SE.$('#se-inv-out');
+    const items = await getItems(true);
+    if (!items) { out.textContent = SE.t('invReadFailed'); return; }
+    const keep = Math.max(0, Math.floor(Number(SE.$('#se-inv-keep')?.value) || 0));
+    selectedIds.clear();
+    spare.clear();
+    for (const { item, amount } of SE.marketMath.selectForListing(items.filter((i) => i.marketable && i.market_hash_name && i.id), keep)) { selectedIds.add(String(item.id)); spare.set(String(item.id), amount); }
+    SE.$$('.se-select-checkbox').forEach((cb) => cb.remove());
+    if (!selectMode) toggleSelectMode(); else renderSelectionOverlays();
+    out.textContent = SE.t('invSelectionOn', selectedIds.size);
+  }
+
+  async function openDesk() {
     const out = SE.$('#se-inv-out');
     if (!selectedIds.size) { out.textContent = SE.t('invNoneSelected'); return; }
     const items = await getItems(true);
     if (!items) { out.textContent = SE.t('invReadFailed'); return; }
-    const chosen = items.filter(i => selectedIds.has(String(i.id)) && i.marketable && i.market_hash_name);
+    if (!cachedIsMine) { out.textContent = SE.t('deskNotYours'); return; }
+    const chosen = items.filter((i) => selectedIds.has(String(i.id)) && i.marketable && i.market_hash_name).map((i) => ({ ...i, want: spare.get(String(i.id)) }));
     if (!chosen.length) { out.textContent = SE.t('invNoneMarketableSelected'); return; }
-    const wallet = await requireWallet(out);
-    if (!wallet) return;
-
-    out.innerHTML = '';
-    out.appendChild(SE.el('div', { class: 'se-label' }, SE.t('invPricingSelected', chosen.length)));
-
-    const plan = [];
-    for (const it of chosen) {
-      const p = await SE.api.marketPriceOverview(it.appid, it.market_hash_name, 'US', wallet.id);
-      const med = SE.parsePrice(p?.data?.median_price) || SE.parsePrice(p?.data?.lowest_price) || 0;
-      // The input is the buyer price, like every price on the market; the
-      // label next to it shows what you'd actually receive.
-      const priceInput = SE.el('input', {
-        type: 'number', step: '0.01', min: '0.03', class: 'se-input', style: { width: '70px' },
-        value: med > 0.03 ? (med - 0.01).toFixed(2) : '0.03'
-      });
-      const receive = SE.el('span', { class: 'se-muted' });
-      const update = () => { receive.textContent = ' ' + receiveLabel(Math.round((parseFloat(priceInput.value) || 0) * 100), wallet.iso); };
-      priceInput.addEventListener('input', update);
-      update();
-      plan.push({ it, priceInput });
-      out.appendChild(SE.el('div', { class: 'se-row' },
-        `${it.market_hash_name} (${SE.t('medianWord')} ${med ? SE.formatMoney(med, wallet.iso) : '—'}) → `, priceInput, receive
-      ));
-    }
-
-    out.appendChild(SE.el('div', { class: 'se-row' },
-      SE.el('button', {
-        class: 'se-btn',
-        style: { background: 'linear-gradient(to bottom,#c25555 5%,#7a3434 95%)' },
-        onclick: (e) => {
-          e.target.disabled = true;
-          const finalPlan = plan.map(p => ({
-            it: p.it,
-            buyerCents: Math.max(3, Math.round((parseFloat(p.priceInput.value) || 0) * 100))
-          }));
-          executeListing(finalPlan, out);
-          selectedIds.clear();
-          selectMode = false;
-          SE.$$('.se-select-checkbox').forEach(cb => cb.remove());
-          const btn = SE.$('#se-inv-selmode');
-          if (btn) btn.textContent = SE.t('selectItemsBtn');
-        }
-      }, SE.t('invConfirmSelected', plan.length))
-    ));
+    const skipped = selectedIds.size - chosen.length;
+    SE.sellDesk.open(chosen, { anchor: SE.$('#se-inv-toolbar'), notice: skipped ? SE.t('deskSkipped', skipped) : null });
   }
 
   // --- Value-over-time -----------------------------------------------------
@@ -351,10 +378,9 @@
   // 1.5.x the key was the profile alone; those snapshots are left as they are.)
   const valueKey = () => `${location.pathname}|${currentGameId() || ''}`;
 
-  async function recordValueSnapshot(estimate) {
-    const key = valueKey();
+  async function recordValueSnapshot(key, c, currency) {
     const all = await new Promise((r) => chrome.storage.local.get([VALUE_HISTORY_KEY], (d) => r(d[VALUE_HISTORY_KEY] || {})));
-    const list = [...(all[key] || []), { ts: Date.now(), v: estimate }].slice(-30);
+    const list = [...(all[key] || []), { ts: Date.now(), v: c.value, priced: c.priced, total: c.total, currency }].slice(-30);
     all[key] = list;
     chrome.storage.local.set({ [VALUE_HISTORY_KEY]: all });
   }
@@ -363,10 +389,11 @@
     const out = SE.$('#se-inv-out');
     const key = valueKey();
     const all = await new Promise((r) => chrome.storage.local.get([VALUE_HISTORY_KEY], (d) => r(d[VALUE_HISTORY_KEY] || {})));
-    const list = all[key] || [];
+    // Until 1.6.1 a snapshot was a guess from 25 items. Those stay stored but aren't mixed with real sums.
+    const wallet = await SE.walletCurrency();
+    const list = (all[key] || []).filter((p) => p.priced && p.currency === wallet.iso);
     out.innerHTML = '';
     if (list.length < 2) { out.textContent = SE.t('invFewSnapshots', list.length); return; }
-    const wallet = await SE.walletCurrency();
     out.appendChild(SE.priceChart(list.map(p => ({ t: p.ts, v: p.v })), { currency: wallet.iso, step: false }));
     out.appendChild(SE.el('div', { class: 'se-muted' }, SE.t('invSnapshotsRecorded', list.length)));
   }
@@ -387,151 +414,21 @@
     });
   }
 
-  // Two-phase by design: phase 1 is a DRY RUN that only fetches prices and shows
-  // a preview table. Nothing is sold until the user clicks the explicit confirm
-  // button rendered after the preview. This prevents an accidental bulk sale if a
-  // selector (asset id / appid) is wrong.
-  async function massListMedian() {
-    const out = SE.$('#se-inv-out');
-    const items = await getItems(true);
-    if (!items) { out.textContent = SE.t('invReadFailed'); return; }
-    const marketable = items.filter(i => i.marketable && i.market_hash_name && i.id && i.contextid);
-    const keep = Math.max(0, Math.floor(Number(SE.$('#se-inv-keep')?.value) || 0));
-    // Stacks may be listed in part: `amount` is how many of the stack.
-    const candidates = SE.marketMath.selectForListing(marketable, keep).slice(0, 10);
-    if (!candidates.length) { out.textContent = SE.t('invNoMarketable'); return; }
-    const wallet = await requireWallet(out);
-    if (!wallet) return;
-
-    out.innerHTML = '';
-    out.appendChild(SE.el('div', { class: 'se-label' }, SE.t('invDryRun', candidates.length)));
-    if (keep) out.appendChild(SE.el('div', { class: 'se-muted' }, SE.t('keepNNote', keep)));
-
-    const plan = [];
-    for (const { item: it, amount } of candidates) {
-      // Median in the wallet currency (marketPriceOverview defaults to it).
-      const p = await SE.api.marketPriceOverview(it.appid, it.market_hash_name, 'US', wallet.id);
-      const med = SE.parsePrice(p?.data?.median_price);
-      if (med == null || med <= 0.03) continue;
-      // One cent under the median, as the buyer sees it.
-      const buyerCents = Math.max(3, Math.round(med * 100) - 1);
-      plan.push({ it, buyerCents, amount });
-      out.appendChild(SE.el('div', null,
-        `• ${amount > 1 ? `${amount}× ` : ''}${it.market_hash_name} (${SE.t('medianWord')} ${SE.formatMoney(med, wallet.iso)}) → ${receiveLabel(buyerCents, wallet.iso)}${amount > 1 ? ` ${SE.t('perItemWord')}` : ''}`
-      ));
-    }
-
-    if (!plan.length) { out.appendChild(SE.el('div', { class: 'se-muted' }, SE.t('invNoMedian'))); return; }
-
-    out.appendChild(SE.el('div', { class: 'se-row' },
-      SE.el('button', {
-        class: 'se-btn',
-        style: { background: 'linear-gradient(to bottom,#c25555 5%,#7a3434 95%)' },
-        onclick: (e) => { e.target.disabled = true; executeListing(plan, out); }
-      }, SE.t('invConfirmMassList', plan.length))
-    ));
-    out.appendChild(SE.el('div', { class: 'se-muted' }, SE.t('invCancelHint')));
-  }
-
-  // Quick sell (one cent under the cheapest listing) and instant sell (at the
-  // highest buy order, which fills right away) for the item open in the detail
-  // pane. Each shows "buyer pays / you receive" and needs a second click.
-  async function addQuickSell(sel) {
-    const r = await SE.pageCall('selectedItem');
-    const it = r?.ok ? r.result : null;
-    if (!it?.marketable || !it.market_hash_name || !it.contextid) return;
-    if (sel.querySelector('.se-qs')) return;
-    const out = SE.el('div', { class: 'se-qs-out se-muted', role: 'status', 'aria-live': 'polite' });
-    const box = SE.el('div', { class: 'se-qs se-inv-added' },
-      SE.el('button', { class: 'se-btn', onclick: () => prepare('quick') }, SE.t('quickSellBtn')),
-      ' ',
-      SE.el('button', { class: 'se-btn', onclick: () => prepare('instant') }, SE.t('instantSellBtn')),
-      out);
-    sel.appendChild(box);
-
-    async function prepare(kind) {
-      out.textContent = SE.t('mktFetching');
-      const wallet = await requireWallet(out);
-      if (!wallet) return;
-      let buyerCents = null;
-      if (kind === 'quick') {
-        const p = await SE.api.marketPriceOverview(it.appid, it.market_hash_name, 'US', wallet.id);
-        buyerCents = SE.marketMath.quickSellBuyerCents(SE.marketMath.cents(SE.parsePrice(p?.data?.lowest_price)));
-      } else {
-        // The order book by name first (works on Market Beta too); the
-        // older id-based histogram is the fallback.
-        const ob = await SE.api.orderBook(it.appid, it.market_hash_name);
-        const book = ob?.ok ? ob.data : null;
-        if (book) {
-          // Instant sell prices at the highest buy order: it must be in the
-          // wallet's currency, or the listing would be priced in the wrong one.
-          if (book.currency !== wallet.id) { out.textContent = SE.t('qsOrderBookCurrency'); return; }
-          buyerCents = SE.marketMath.instantSellBuyerCents(book.highestBuy);
-        } else {
-          const nameId = await SE.api.itemNameId(it.appid, it.market_hash_name);
-          if (!nameId) { out.textContent = SE.t('qsNoOrderBook'); return; }
-          const h = await SE.api.itemOrdersHistogram(nameId, 'US', wallet.id);
-          buyerCents = SE.marketMath.instantSellBuyerCents(h?.data?.highest_buy_order);
-        }
-      }
-      if (buyerCents == null) { out.textContent = SE.t(kind === 'quick' ? 'qsNoListings' : 'qsNoBuyOrders'); return; }
-      out.textContent = '';
-      const confirm = SE.el('button', { class: 'se-btn se-btn-danger' }, SE.t('qsConfirm'));
-      confirm.addEventListener('click', async () => {
-        confirm.disabled = true;
-        // Sell what's selected now — another copy of the same item is fine (the
-        // price is per item), anything else means the selection moved on.
+  // A button under the open item that takes it to the desk.
+  async function addDeskButton(sel, stamp, it0) {
+    if (!it0?.marketable || !it0.market_hash_name || sel.querySelector('.se-desk-one')) return;
+    const items = await getItems();
+    if (sel.dataset.seDone !== stamp || !cachedIsMine || !items?.some((i) => String(i.id) === it0.id)) return;
+    sel.appendChild(SE.el('button', {
+      class: 'se-btn se-desk-one se-inv-added',
+      onclick: async () => {
+        // The item open now, by its own id: another copy with the same name is a different item.
         const cur = (await SE.pageCall('selectedItem'))?.result;
-        if (!cur || cur.market_hash_name !== it.market_hash_name || cur.appid !== it.appid || cur.contextid !== it.contextid) {
-          out.textContent = SE.t('qsSelectionChanged');
-          return;
-        }
-        const res = await SE.pageCall('sellItem', {
-          appid: cur.appid, contextid: cur.contextid, assetid: cur.id, amount: 1,
-          price: SE.marketFees.sellerReceives(buyerCents)
-        });
-        out.textContent = res?.result?.success
-          ? SE.t(res.result.requires_confirmation ? 'qsListedConfirm' : 'qsListed')
-          : SE.t('qsFailed', res?.result?.message || res?.error || '?');
-      });
-      out.append(
-        SE.el('div', null, `${it.name || it.market_hash_name}: ${receiveLabel(buyerCents, wallet.iso)}`),
-        confirm, ' ',
-        SE.el('button', { class: 'se-btn', onclick: () => { out.textContent = ''; } }, SE.t('cancelWord'))
-      );
-    }
-  }
-
-  // Selling moves real money, so refuse outright unless we've actually seen the
-  // wallet currency (g_rgWalletInfo) — never list using a guessed currency.
-  async function requireWallet(out) {
-    const wallet = await SE.walletCurrency();
-    if (!wallet.known) { out.textContent = SE.t('walletUnknown'); return null; }
-    return wallet;
-  }
-
-  function receiveLabel(buyerCents, iso) {
-    const receive = SE.marketFees.sellerReceives(buyerCents);
-    return `${SE.t('buyerPaysWord')} ${SE.formatMoney(buyerCents / 100, iso)} · ${SE.t('youReceiveWord')} ${SE.formatMoney(receive / 100, iso)}`;
-  }
-
-  // Plan entries carry the price the BUYER pays (what the market shows). The
-  // sellitem endpoint takes what the SELLER receives, after fees — 1.4.x sent
-  // the buyer price there, listing everything ~15% above what was shown.
-  async function executeListing(plan, out) {
-    let listed = 0;
-    const status = SE.el('div', null, SE.t('invListing'));
-    out.appendChild(status);
-    for (const { it, buyerCents, amount } of plan) {
-      const receiveCents = SE.marketFees.sellerReceives(buyerCents);
-      if (receiveCents < 1 || !it.contextid) continue;
-      const r = await SE.pageCall('sellItem', {
-        appid: it.appid, contextid: it.contextid, assetid: it.id, amount: amount || it.amount || 1, price: receiveCents
-      });
-      if (r?.result?.success) listed++;
-      await SE.sleep(1500); // rate-limit-friendly
-    }
-    status.textContent = SE.t('invListedResult', listed, plan.length);
+        const item = (await getItems(true))?.find((i) => String(i.id) === cur?.id);
+        if (!item || cur.id !== it0.id) { SE.$('#se-inv-out').textContent = SE.t('deskSelectionChanged'); return; }
+        SE.sellDesk.open([item], { anchor: SE.$('#se-inv-toolbar') });
+      }
+    }, SE.t('deskOneBtn')));
   }
 
   async function exportInventory() {
@@ -542,32 +439,42 @@
     a.href = URL.createObjectURL(blob); a.download = 'steam-inventory.json'; a.click();
   }
 
-  let tilesBusy = false;
-  async function decorateTiles() {
-    if (tilesBusy) return;
-    // Only tiles on the visible page, a few per pass. The market endpoint
-    // allows one request every 2.5 s (service worker), so pricing every tile
-    // of a big inventory would queue minutes of requests ahead of a quick sell.
-    const tiles = SE.$$('.itemHolder:not([data-se-priced])').filter((t) => t.offsetParent !== null).slice(0, 6);
-    if (!tiles.length) return;
-    tilesBusy = true;
-    try { await priceTiles(tiles); } finally { tilesBusy = false; }
+  // Tile prices only when asked: rest on an item for a moment, focus it, or press "Price this page". (Up to 1.6.1
+  // every visible tile was priced by itself, which spent Steam's request limit on prices nobody looked at.)
+  function priceOnHover() {
+    let timer = null;
+    const ask = (e) => {
+      const tile = e.target.closest?.('.itemHolder');
+      clearTimeout(timer);
+      if (tile && !tile.dataset.sePriced) timer = setTimeout(() => SE.safe('inv:tile', () => priceTile(tile, 'click')), 400);
+    };
+    document.addEventListener('mouseover', ask);
+    document.addEventListener('focusin', ask);
   }
-  async function priceTiles(tiles) {
-    const items = await getItems();
-    if (!items) return;
+  async function pricePage() {
+    const out = SE.$('#se-inv-out');
+    const tiles = SE.$$('.itemHolder:not([data-se-priced])').filter((t) => t.offsetParent !== null && assetIdFromTile(t)).slice(0, 25);
+    let done = 0;
     for (const tile of tiles) {
-      tile.setAttribute('data-se-priced', '1');
-      const it = itemForTile(tile, items);
-      if (!it?.marketable) continue;
-      const p = await SE.api.marketPriceOverview(it.appid, it.market_hash_name);
-      const v = p?.data?.median_price || p?.data?.lowest_price;
-      if (v) {
-        const lbl = SE.el('div', { class: 'se-tile-price' }, v);
-        tile.style.position = 'relative';
-        tile.appendChild(lbl);
-      }
+      out.textContent = SE.t('pricingPage', done, tiles.length);
+      const r = await priceTile(tile, 'visible');
+      if (r?.rateLimited) { out.textContent = SE.t('steamBusy', retryTime(r)); return; }
+      done++;
     }
+    out.textContent = SE.t('pricingPage', done, tiles.length);
+  }
+  async function priceTile(tile, priority) {
+    const it = itemForTile(tile, (await getItems()) || []);
+    if (!it?.marketable || !it.market_hash_name || tile.dataset.sePriced) return null;
+    tile.dataset.sePriced = 'asking';
+    const p = await SE.api.marketPriceOverview(it.appid, it.market_hash_name, 'US', undefined, { priority });
+    const v = p?.data?.median_price || p?.data?.lowest_price;
+    // No answer isn't "priced": the next hover asks again.
+    if (!p?.ok || !p.data || typeof p.data !== 'object') { delete tile.dataset.sePriced; return p; }
+    tile.dataset.sePriced = '1';
+    tile.style.position = 'relative';
+    tile.appendChild(SE.el('div', { class: 'se-tile-price' }, v || SE.t('deskUnknown')));
+    return p;
   }
 
   // A private note per item name (all copies), kept in this browser only.
@@ -586,12 +493,14 @@
   async function decorateSelected() {
     const sel = visibleInfoPane();
     if (!sel) return;
-    const stamp = sel.id + paneItemName(sel);
+    // Which copy is open is part of it: the next one can have the same name.
+    const selected = (await SE.pageCall('selectedItem'))?.result;
+    const stamp = `${sel.id}|${paneItemName(sel)}|${selected?.id || ''}`;
     if (sel.dataset.seDone === stamp) return;
     sel.dataset.seDone = stamp;
     // Steam alternates between two info panes and refills them in place, so
     // the buttons added for the item shown here before are still in it — and
-    // the quick-sell box would sell THAT item. Start clean.
+    // the desk button would open THAT item. Start clean.
     sel.querySelectorAll('.se-inv-added').forEach((n) => n.remove());
 
     const name = paneItemName(sel);
@@ -604,7 +513,6 @@
     if (!appid) return;
     // The market page is keyed by market_hash_name, which can differ from the
     // display name (CS2 wear, item renames).
-    const selected = (await SE.pageCall('selectedItem'))?.result;
     const hashName = (selected?.name === name && selected.market_hash_name) || name;
     sel.appendChild(SE.el('a', {
       class: 'se-btn se-quicksell se-inv-added',
@@ -612,16 +520,16 @@
       target: '_blank', rel: 'noopener'
     }, SE.t('viewOnMarket')));
     SE.safe('inv:note', () => addItemNote(sel, stamp, `${appid}:${hashName}`));
-    if (SE.ctx?.settings.enableQuickSell) SE.safe('inv:quickSell', () => addQuickSell(sel));
+    if (SE.ctx?.settings.enableQuickSell) SE.safe('inv:desk', () => addDeskButton(sel, stamp, selected));
 
     // CSGO-specific inspect link / float lookup helper. Prefer the exact
     // per-item inspect link (Steam embeds one per asset) so CSFloat opens the
     // precise item rather than a generic name search.
     if (appid === '730') {
       // The selected asset itself — several items can share a name.
-      const selected = (await SE.pageCall('selectedItem'))?.result;
       const items = await getItems();
-      const it = items?.find(x => String(x.id) === String(selected?.id)) || items?.find(x => x.name === name);
+      if (sel.dataset.seDone !== stamp) return; // another item was opened meanwhile
+      const it = items?.find(x => String(x.id) === String(selected?.id));
       const inspectAction = it?.actions?.find(a => /inspect/i.test(a.name || ''));
       if (inspectAction?.link && cachedOwnerId && it?.id) {
         const inspectLink = inspectAction.link

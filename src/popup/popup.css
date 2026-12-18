@@ -44,3 +44,13 @@ footer button { flex: 1; }
 .report a { color: #8f98a0; }
 .report a:hover { color: #66c0f4; }
 .report + .report { padding-top: 0; }
+.report.links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; }
+a { color: #8fd0f7; }
+
+.update { background: #1f3a52; }
+.update-h { display: flex; align-items: center; gap: 6px; }
+.update h2 { flex: 1; margin: 0; font-size: 13px; color: #fff; }
+.update ul { margin: 6px 0; padding-inline-start: 18px; font-size: 12px; }
+.update li { margin: 3px 0; }
+button.icon { background: transparent; padding: 0 6px; font-size: 16px; line-height: 1; color: #c7d5e0; }
+button.icon:hover { background: #2a475e; }

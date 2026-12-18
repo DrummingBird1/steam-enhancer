@@ -1,9 +1,342 @@
 {
+  "reviewSampleLabel": {
+    "message": "Фильтр по выборке обзоров:"
+  },
+  "reviewSampleCount": {
+    "message": "Подходят {0} из {1} обзоров выборки (самые полезные, все языки; ваш язык первым)."
+  },
+  "reviewRecLabel": {
+    "message": "Рекомендация"
+  },
+  "reviewSampleNone": {
+    "message": "Ни один обзор выборки не подходит."
+  },
+  "reviewSampleUnavailable": {
+    "message": "Steam не вернул обзоры для этой игры."
+  },
+  "reviewReadFull": {
+    "message": "Читать обзор полностью"
+  },
+  "reviewUp": {
+    "message": "Рекомендует"
+  },
+  "reviewDown": {
+    "message": "Не рекомендует"
+  },
+  "reviewMeta": {
+    "message": "{0} ч · {1} слов · полезно для {2}"
+  },
+  "perHour": {
+    "message": "Цена за час"
+  },
+  "perHourOwn": {
+    "message": "по вашим {0} ч"
+  },
+  "perHourReviews": {
+    "message": "по медиане {0} ч у {1} авторов обзоров"
+  },
+  "perHourReviewsShort": {
+    "message": "по медиане обзоров, {0} ч"
+  },
+  "opt_showPricePerHour": {
+    "message": "Цена за час на страницах магазина (ваши часы, иначе медиана обзоров)"
+  },
+  "opt_showReviewCompare": {
+    "message": "Недавние и все обзоры рядом"
+  },
+  "reviewsCompare": {
+    "message": "Обзоры: недавние и все"
+  },
+  "reviewsRecent": {
+    "message": "Недавние"
+  },
+  "reviewsAllTime": {
+    "message": "За всё время"
+  },
+  "reviewsRecentBetter": {
+    "message": "Недавние обзоры лучше на {0} п."
+  },
+  "reviewsRecentWorse": {
+    "message": "Недавние обзоры хуже на {0} п."
+  },
+  "wlSortLow": {
+    "message": "Самая низкая цена"
+  },
+  "wlSortPerHour": {
+    "message": "Цена за час"
+  },
+  "wlColPerHour": {
+    "message": "За час"
+  },
+  "wlPerHourUnknown": {
+    "message": "Откройте страницу игры в магазине один раз, чтобы узнать часы"
+  },
+  "notifWishlistDigest": {
+    "message": "Скидок в списке желаемого: {0}"
+  },
+  "notifAndMore": {
+    "message": "и ещё {0} в списке желаемого"
+  },
+  "libFinishedN": {
+    "message": "Пройдено: {0}"
+  },
+  "libSkipN": {
+    "message": "Отложено: {0}"
+  },
+  "libSortLabel": {
+    "message": "Сортировка списка"
+  },
+  "libSortName": {
+    "message": "По названию"
+  },
+  "libSortHours": {
+    "message": "По часам в игре"
+  },
+  "libSortLast": {
+    "message": "По последнему запуску"
+  },
+  "libMarkFor": {
+    "message": "Отметка: {0}"
+  },
+  "libMarkNone": {
+    "message": "Без отметки"
+  },
+  "libMarkFinished": {
+    "message": "Пройдено"
+  },
+  "libMarkSkip": {
+    "message": "Отложено"
+  },
+  "libBucketEmpty": {
+    "message": "Здесь пусто."
+  },
+  "optSecShortcuts": {
+    "message": "Сочетания клавиш"
+  },
+  "optShortcutNone": {
+    "message": "не задано"
+  },
+  "optShortcutChange": {
+    "message": "Изменить сочетания"
+  },
+  "cmdTogglePanel": {
+    "message": "Показать или скрыть панель Steam Enhancer на этой вкладке Steam"
+  },
+  "cmdOpenWishlist": {
+    "message": "Открыть список желаемого Steam"
+  },
+  "cmdOpenItad": {
+    "message": "Найти эту игру на IsThereAnyDeal"
+  },
+  "tradeHoldDays": {
+    "message": "{0} дн."
+  },
+  "tradeHoldOneDay": {
+    "message": "1 день"
+  },
+  "tradeHoldNone": {
+    "message": "нет"
+  },
+  "whatsNewLink": {
+    "message": "Что нового"
+  },
+  "wnTitle": {
+    "message": "Что нового в Steam Enhancer {0}"
+  },
+  "wnWelcomeTitle": {
+    "message": "Добро пожаловать в Steam Enhancer"
+  },
+  "wnUpdatedFrom": {
+    "message": "обновлено с {0}"
+  },
+  "wnWelcomeBody": {
+    "message": "Откройте любую страницу Steam: инструменты появятся сами. Для цен других магазинов нужен бесплатный ключ, его можно добавить в настройках в любой момент."
+  },
+  "wnOpenSettings": {
+    "message": "Открыть настройки"
+  },
+  "wnNewHeading": {
+    "message": "Новое"
+  },
+  "wnChangedHeading": {
+    "message": "Изменено"
+  },
+  "wnFixedHeading": {
+    "message": "Исправлено"
+  },
+  "wnFullHistory": {
+    "message": "Полная история версий"
+  },
+  "wnNewDesk": {
+    "message": "Стол продаж в инвентаре: сколько платит покупатель, комиссия и сколько получите вы, начиная с количества 1. Он только считает; продаёте вы в окне Steam."
+  },
+  "wnNewTrade": {
+    "message": "Обмены показывают, что изменилось с вашего просмотра, в том числе замену предмета другим экземпляром с тем же именем, и изменение снова блокирует кнопку подтверждения."
+  },
+  "wnNewWishlist": {
+    "message": "Список желаемого: что подешевело с прошлого визита, и фильтр по минимальной скидке."
+  },
+  "wnNewLedger": {
+    "message": "Журнал рынка: открытые вами строки вашей истории рынка суммируются по предметам и месяцам, с комиссиями и экспортом в CSV. Хранится только в этом браузере."
+  },
+  "wnNewLibrary": {
+    "message": "Аналитика библиотеки с вашим ключом Steam: отложенные игры, самые играемые, во что сыграть дальше и экспорт в CSV."
+  },
+  "wnNewHold": {
+    "message": "Обмены показывают, на сколько дней Steam задержит предметы."
+  },
+  "wnNewCompact": {
+    "message": "Компактный режим для меньших панелей и панелей инструментов (Настройки, Дополнительно)."
+  },
+  "wnNewBrowsers": {
+    "message": "Пакеты для Firefox и Edge рядом с Chrome."
+  },
+  "wnChangedKeys": {
+    "message": "API-ключи остаются в этом браузере и не попадают в резервную копию, если не отметить это."
+  },
+  "wnChangedTargets": {
+    "message": "Целевые цены помнят валюту, а цель в другой валюте приостанавливается, а не сравнивается как число."
+  },
+  "wnChangedPacing": {
+    "message": "Запросы к загруженным сервисам ждут друг друга и останавливаются, когда Steam просит замедлиться."
+  },
+  "wnChangedValue": {
+    "message": "Стоимость инвентаря и библиотеки — сумма реальных цен («с ценой 37 из 412»), а не оценка."
+  },
+  "wnFixedUnknown": {
+    "message": "Предмет без рыночной цены — «неизвестно» и не получает суммы."
+  },
+  "wnFixedFees": {
+    "message": "Комиссии берутся из кошелька на странице. Без его данных сумма «на руки» не показывается."
+  },
+  "wnFixedUndercut": {
+    "message": "Инструмент подрезки больше не принимает ваш лот или заказ на покупку за самый дешёвый лот."
+  },
+  "popupUpdated": {
+    "message": "Обновлено до {0}"
+  },
+  "popupCloseSummary": {
+    "message": "Закрыть сводку обновления"
+  },
+  "popupSum1": {
+    "message": "Стол продаж: видно, сколько получите, до продажи. Расширение ничего не выставляет."
+  },
+  "popupSum2": {
+    "message": "Обмены: изменения с вашего просмотра и дни задержки."
+  },
+  "popupSum3": {
+    "message": "Подешевевшее в списке желаемого, журнал рынка, аналитика библиотеки."
+  },
+  "popupSum4": {
+    "message": "API-ключи теперь остаются в этом браузере."
+  },
+  "wlMinDiscount": {
+    "message": "Мин. скидка %"
+  },
+  "wlDropsTitle": {
+    "message": "Подешевело с визита {1}: {0}"
+  },
+  "wlDropsNone": {
+    "message": "С визита {0} ничего не подешевело."
+  },
+  "libInsights": {
+    "message": "Аналитика"
+  },
+  "libHours": {
+    "message": "{0} ч"
+  },
+  "libNeverPlayed": {
+    "message": "не запускалась"
+  },
+  "libAndMore": {
+    "message": "и ещё {0}"
+  },
+  "libNeverN": {
+    "message": "Не запускались: {0}"
+  },
+  "libUnderHourN": {
+    "message": "Меньше часа: {0}"
+  },
+  "libThisYearN": {
+    "message": "Играли в этом году: {0}"
+  },
+  "libBacklog": {
+    "message": "Отложенное"
+  },
+  "libMostPlayed": {
+    "message": "Самые играемые"
+  },
+  "libPlayNext": {
+    "message": "Во что сыграть дальше"
+  },
+  "libPlayNextHint": {
+    "message": "Игры меньше часа, сначала те, что запускали недавно."
+  },
+  "closeWord": {
+    "message": "Закрыть"
+  },
+  "ledgerTitle": {
+    "message": "Журнал рынка"
+  },
+  "ledgerSummary": {
+    "message": "Строк вашей истории в этом браузере: {0} · куплено {1} · продано {2} · комиссии {3} · итог {4}"
+  },
+  "ledgerHint": {
+    "message": "Учитываются только строки, открытые на вкладке Steam «История рынка». «Продано» — что заплатили покупатели; комиссии по обычной ставке этого кошелька."
+  },
+  "ledgerOtherCurrency": {
+    "message": "Строки в {0} сохранены, но не входят в эти суммы."
+  },
+  "ledgerForget": {
+    "message": "Забыть журнал"
+  },
+  "ledgerForgetConfirm": {
+    "message": "Удалить журнал рынка, хранящийся в этом браузере? Ваша история в Steam не изменится."
+  },
+  "ledgerDetails": {
+    "message": "По месяцам и предметам"
+  },
+  "ledgerByMonth": {
+    "message": "По месяцам"
+  },
+  "ledgerByItem": {
+    "message": "По предметам"
+  },
+  "ledgerMonth": {
+    "message": "Месяц"
+  },
+  "ledgerItem": {
+    "message": "Предмет"
+  },
+  "ledgerBought": {
+    "message": "Куплено"
+  },
+  "ledgerSold": {
+    "message": "Продано"
+  },
+  "ledgerFees": {
+    "message": "Комиссии"
+  },
+  "ledgerNet": {
+    "message": "Итог"
+  },
+  "tradeHoldTitle": {
+    "message": "Задержка обмена"
+  },
+  "opt_showMarketLedger": {
+    "message": "Журнал рынка по вашей истории (в этом браузере)"
+  },
+  "opt_showLibraryInsights": {
+    "message": "Аналитика библиотеки (нужен ваш ключ Steam Web API)"
+  },
+  "opt_compactMode": {
+    "message": "Компактный режим: меньшие панели на страницах Steam"
+  },
   "extName": {
     "message": "Steam Enhancer"
   },
   "extDesc": {
-    "message": "Всё для Steam в одном месте: история цен, минимальные цены, список желаемого, рынок и инвентарь."
+    "message": "Понятные цены Steam: история, регионы, список желаемого, комиссии рынка и изменения в обменах."
   },
   "panelTitle": {
     "message": "Steam Enhancer"
@@ -112,9 +445,6 @@
   },
   "theyOffer": {
     "message": "Вам предлагают"
-  },
-  "difference": {
-    "message": "Разница"
   },
   "clearCache": {
     "message": "Очистить кэш"
@@ -239,20 +569,11 @@
   "notRecommendedOnly": {
     "message": "Только нерекомендованные"
   },
-  "liveFilterLabel": {
-    "message": "Живой фильтр загруженных обзоров:"
-  },
   "applyWord": {
     "message": "Применить"
   },
   "resetWord": {
     "message": "Сбросить"
-  },
-  "shownWord": {
-    "message": "показано"
-  },
-  "noReviewCardsYet": {
-    "message": "На этой странице пока нет карточек обзоров."
   },
   "alreadyOwnedInPackage": {
     "message": "Уже в наличии из набора:"
@@ -383,20 +704,14 @@
   "rarityBreakdownBtn": {
     "message": "Разбивка по редкости/качеству"
   },
-  "massListBtn": {
-    "message": "Массовое выставление по медиане…"
-  },
   "selectItemsBtn": {
-    "message": "Выбрать предметы для продажи"
+    "message": "Выбрать предметы"
   },
   "selectingBtn": {
     "message": "Выбор… (нажмите, чтобы остановить)"
   },
-  "listSelectedBtn": {
-    "message": "Выставить выбранное…"
-  },
   "cs2StickerBtn": {
-    "message": "Цены на наклейки CS2"
+    "message": "Ссылки на наклейки CS2"
   },
   "exportJsonBtn": {
     "message": "Экспорт в JSON"
@@ -405,10 +720,10 @@
     "message": "Проверить на SteamRep"
   },
   "holdToConfirmTitle": {
-    "message": "Удерживайте 2 секунды для подтверждения"
+    "message": "Удерживайте 2 секунды и отпустите, чтобы разблокировать кнопку Steam"
   },
   "holdToConfirmTrade": {
-    "message": "Удерживайте для подтверждения обмена"
+    "message": "Удерживайте, чтобы разблокировать кнопку Steam"
   },
   "useNormalButton": {
     "message": "использовать обычную кнопку"
@@ -418,9 +733,6 @@
   },
   "itemsWord": {
     "message": "предметов"
-  },
-  "estWord": {
-    "message": "оценка"
   },
   "reviewCarefully": {
     "message": "Внимательно проверьте перед принятием."
@@ -433,9 +745,6 @@
   },
   "hoursTotal": {
     "message": "часов всего"
-  },
-  "atCurrentPrices": {
-    "message": "по текущим ценам"
   },
   "mediaLabel": {
     "message": "Медиа:"
@@ -482,41 +791,14 @@
   "fabTitle": {
     "message": "Настройки Steam Enhancer"
   },
-  "gotIt": {
-    "message": "Понятно"
-  },
-  "letsGo": {
-    "message": "Начнём"
-  },
   "welcomeTitle": {
     "message": "Добро пожаловать в Steam Enhancer"
-  },
-  "thanksForUpdating": {
-    "message": "Спасибо за обновление!"
-  },
-  "changelogItadKey": {
-    "message": "Важно: для функций цен нужен бесплатный API-ключ IsThereAnyDeal. Получите его на isthereanydeal.com/apps/my/ и вставьте в Настройки → Цены и ключи."
   },
   "netWord": {
     "message": "вы получите"
   },
-  "buyerPaysWord": {
-    "message": "покупатель платит"
-  },
-  "youReceiveWord": {
-    "message": "вы получите"
-  },
-  "walletUnknown": {
-    "message": "Не удалось определить валюту вашего кошелька Steam на этой странице, поэтому ничего не будет выставлено. Перезагрузите инвентарь, войдя в аккаунт, и попробуйте снова."
-  },
-  "invSampling": {
-    "message": "Оцениваем первые 25 продаваемых предметов…"
-  },
   "invReadFailed": {
     "message": "Не удалось прочитать инвентарь."
-  },
-  "invValueResult": {
-    "message": "Оценено {0}/25 · в среднем ≈ {1} · продаваемых: {2} · итого ≈ {3}"
   },
   "invNoDuplicates": {
     "message": "Дубликатов нет."
@@ -534,7 +816,7 @@
     "message": "Оцениваем предметы для сортировки (первые 60)…"
   },
   "invSorted": {
-    "message": "Отсортировано предметов: {0} по оценочной стоимости (сначала дорогие)."
+    "message": "Первые {0} предметов отсортированы по стоимости всей стопки; с ценой: {1}. Предметы без цены идут после них."
   },
   "invGrouped": {
     "message": "Сгруппировано предметов: {0}, типов: {1}: {2}"
@@ -546,13 +828,13 @@
     "message": "Режим выбора — выбрано: {0}"
   },
   "invNoneSelected": {
-    "message": "Ничего не выбрано. Нажмите «Выбрать предметы для продажи» и отметьте предметы."
+    "message": "Ничего не выбрано. Нажмите «Выбрать предметы» и отметьте нужные."
   },
   "invNoneMarketableSelected": {
     "message": "Ни один из выбранных предметов нельзя продать."
   },
   "invFewSnapshots": {
-    "message": "Пока снимков: {0} — нажмите «Оценить стоимость» ещё несколько раз в ближайшие дни, чтобы построить график."
+    "message": "Сохранено полных оценок: {0}. Оценка сохраняется, когда все предметы получили ответ о цене."
   },
   "invSnapshotsRecorded": {
     "message": "Снимков записано: {0} — по вашим нажатиям «Оценить стоимость» на этой странице."
@@ -563,41 +845,8 @@
   "invNoMarketable": {
     "message": "В текущем виде нет продаваемых предметов."
   },
-  "invDryRun": {
-    "message": "Пробный прогон — оцениваем предметов: {0} (ничего не выставлено)…"
-  },
-  "invNoMedian": {
-    "message": "Ни у одного предмета нет подходящей медианной цены."
-  },
-  "invConfirmMassList": {
-    "message": "⚠ Подтвердить: выставить на продажу предметов: {0}"
-  },
-  "invCancelHint": {
-    "message": "Любой лот можно снять на странице торговой площадки. Лоты всё равно нужно подтвердить в мобильном аутентификаторе."
-  },
-  "invPricingSelected": {
-    "message": "Оцениваем выбранные предметы: {0} — исправьте цены ниже, пока ничего не выставлено."
-  },
-  "invConfirmSelected": {
-    "message": "⚠ Подтвердить: выставить выбранные предметы ({0})"
-  },
-  "invListing": {
-    "message": "Выставляем…"
-  },
-  "invListedResult": {
-    "message": "Выставлено {0}/{1}. Проверьте торговую площадку и подтвердите в мобильном аутентификаторе."
-  },
-  "medianWord": {
-    "message": "медиана"
-  },
   "libTotalHours": {
     "message": "Всего: {0} ч"
-  },
-  "libPricing": {
-    "message": "Оцениваем игр: {0}/{1} (выборка)…"
-  },
-  "libValueResult": {
-    "message": "Оценено {0}/{1} · в среднем {2} · итого ≈ {3} по ТЕКУЩИМ ценам для {4} игр (не то, что вы заплатили — Steam не раскрывает историю покупок)"
   },
   "libValueFailed": {
     "message": "Не удалось оценить ни одной игры из выборки (все бесплатные или недоступны в {0}?)."
@@ -629,9 +878,6 @@
   "mktVolume24": {
     "message": "Объём (24 ч): {0}"
   },
-  "mktNoOrderBookId": {
-    "message": "Не удалось найти на странице идентификатор книги заказов."
-  },
   "mktFetchingOrderBook": {
     "message": "Загружаем книгу заказов…"
   },
@@ -659,9 +905,6 @@
   "mktConvertFailed": {
     "message": "Не удалось конвертировать (нет курса)."
   },
-  "tradePriorOffers": {
-    "message": "Предыдущих предложений с этим партнёром в этом браузере: {0} · средняя разница в стоимости {1}%"
-  },
   "tradeNone": {
     "message": "{0}: (нет)"
   },
@@ -670,27 +913,6 @@
   },
   "discNoReplyBox": {
     "message": "На этой странице нет поля для ответа."
-  },
-  "changelog150Selling": {
-    "message": "Продажа из инвентаря теперь идёт в валюте вашего кошелька и показывает точную сумму после комиссии."
-  },
-  "changelog150Alerts": {
-    "message": "Уведомления о скидках из списка желаемого и о целевых ценах снова работают, вернулись исторический минимум и график цен."
-  },
-  "changelog150Country": {
-    "message": "Цены теперь соответствуют стране, которую показывает Steam; её можно изменить в настройках."
-  },
-  "changelogShortcuts": {
-    "message": "Новые сочетания клавиш: Alt+Shift+S — показать/скрыть панель, Alt+Shift+W — список желаемого. Изменить их можно на chrome://extensions/shortcuts."
-  },
-  "changelog150Wishlist": {
-    "message": "Новая панель списка желаемого рядом со списком Steam: сортировка и фильтры по цене, скидке и историческому минимуму, ценовые уведомления, экспорт в CSV."
-  },
-  "changelog150Market": {
-    "message": "Торговая площадка: быстрая и мгновенная продажа из инвентаря, проверка ваших лотов (самый дешёвый или перебит, снятие нескольких сразу) и график истории цен."
-  },
-  "changelog150Options": {
-    "message": "Обновлённая страница настроек с поиском и пресетами, последние уведомления во всплывающем окне значка и тихие часы по желанию."
   },
   "obStep1Title": {
     "message": "Откройте страницу игры"
@@ -857,15 +1079,6 @@
   "regionNote": {
     "message": "Пересчитано в {0} по сегодняшнему курсу. Покупать в магазине другого региона Steam обычно не разрешает."
   },
-  "quickSellBtn": {
-    "message": "Быстрая продажа"
-  },
-  "instantSellBtn": {
-    "message": "Мгновенная продажа"
-  },
-  "qsNoListings": {
-    "message": "Сейчас этот предмет никто не продаёт — некого опережать."
-  },
   "healthMissNote": {
     "message": "Steam Enhancer не нашёл своё место на этой странице ({0}). Возможно, Steam изменил её."
   },
@@ -911,17 +1124,11 @@
   "popupReport": {
     "message": "Сообщить о проблеме"
   },
-  "qsNoOrderBook": {
-    "message": "Не удалось прочитать книгу заказов: страница Market Beta её не содержит. Используйте быструю продажу или классическую торговую площадку (Exit Market Beta)."
-  },
   "keepNLabel": {
     "message": "Оставить каждого:"
   },
   "keepNTitle": {
-    "message": "Массовое выставление оставит столько копий каждого предмета"
-  },
-  "keepNNote": {
-    "message": "Оставляем по {0} каждого предмета."
+    "message": "Сколько копий каждого предмета оставить при выборе лишних"
   },
   "itadUnavailable": {
     "message": "IsThereAnyDeal сейчас не отвечает. Попробуйте позже."
@@ -992,18 +1199,6 @@
   "opt_showFloatingTools": {
     "message": "Показывать плавающие панели инструментов на перестроенных страницах (панель библиотеки, инструменты Market Beta)"
   },
-  "qsOrderBookCurrency": {
-    "message": "Книга заказов в другой валюте, чем ваш кошелёк, поэтому цена по ней не назначалась. Ничего не выставлено."
-  },
-  "qsNoBuyOrders": {
-    "message": "На этот предмет нет запросов на покупку (или для книги заказов нужно войти)."
-  },
-  "qsSelectionChanged": {
-    "message": "Выбранный предмет изменился. Ничего не выставлено; выберите предмет и попробуйте снова."
-  },
-  "perItemWord": {
-    "message": "за штуку"
-  },
   "ctxSearchItad": {
     "message": "Найти лучшую цену на IsThereAnyDeal"
   },
@@ -1013,62 +1208,26 @@
   "ctxSearchProtonDb": {
     "message": "Проверить рейтинг ProtonDB"
   },
-  "qsConfirm": {
-    "message": "⚠ Подтвердить: выставить"
-  },
-  "qsListed": {
-    "message": "Выставлено."
-  },
-  "qsListedConfirm": {
-    "message": "Выставлено — подтвердите в мобильном приложении Steam."
-  },
-  "qsFailed": {
-    "message": "Steam отклонил лот: {0}"
-  },
-  "cancelWord": {
-    "message": "Отмена"
-  },
   "myListingsTitle": {
     "message": "Мои лоты:"
   },
   "checkListingsBtn": {
     "message": "Проверить цены"
   },
-  "selectUndercutBtn": {
-    "message": "Выбрать перебитые"
-  },
-  "selectNoneBtn": {
-    "message": "Снять выбор"
-  },
-  "removeSelectedBtn": {
-    "message": "Снять выбранные"
-  },
   "myListingsSummary": {
-    "message": "Лотов: {0} · вы получите {1}"
+    "message": "Лотов на этой странице: {0} · вы получите {1}"
   },
   "checkingListings": {
     "message": "Проверка {0}/{1}…"
   },
   "listingsChecked": {
-    "message": "Проверено лотов: {0} · перебито: {1}"
+    "message": "Проверено {0} из {2} · перебито: {1}"
   },
   "listingLowest": {
     "message": "САМЫЙ ДЕШЁВЫЙ"
   },
   "listingUndercut": {
     "message": "ПЕРЕБИТ на {0}"
-  },
-  "noneSelectedListings": {
-    "message": "Сначала отметьте лоты, которые нужно снять."
-  },
-  "confirmRemoveListings": {
-    "message": "Снять с продажи лотов: {0}?"
-  },
-  "removingListings": {
-    "message": "Снято {0}/{1}…"
-  },
-  "removedListings": {
-    "message": "Снято {0} из {1}. Перезагрузите страницу, чтобы обновить список Steam."
   },
   "recentAlerts": {
     "message": "Последние уведомления"
@@ -1152,7 +1311,7 @@
     "message": "Ваш ключ Steam Web API (необязательно)"
   },
   "optSteamKeyHint": {
-    "message": "Только для «сколько друзей владеют игрой». Получите бесплатный ключ на [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey). Он остаётся в браузере и отправляется только на api.steampowered.com."
+    "message": "Для числа друзей с этой игрой, вашего прогресса достижений и всей библиотеки со временем игры. Получите бесплатный ключ на [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey). Он остаётся в браузере и отправляется только на api.steampowered.com."
   },
   "optDealThreshold": {
     "message": "Минимальная скидка для уведомлений (%)"
@@ -1191,7 +1350,7 @@
     "message": "Переключиться на набор «{0}»? Это изменит, какие функции включены."
   },
   "optBackupHint": {
-    "message": "Резервная копия содержит настройки, заметки, целевые цены, скрытые игры и истории, которые ведёт расширение. Импорт в другом браузере восстановит всё это."
+    "message": "Файл содержит настройки, заметки, целевые цены, скрытые игры и истории. API-ключи не включаются, если не отметить пункт. Импорт в другом браузере всё восстановит."
   },
   "optExport": {
     "message": "Экспорт копии"
@@ -1290,7 +1449,7 @@
     "message": "Разбивка обзоров (положительные / отрицательные)"
   },
   "opt_showLiveReviewFilters": {
-    "message": "Фильтр обзоров (часы в игре, длина)"
+    "message": "Фильтр обзоров (часы в игре, длина) по выборке обзоров"
   },
   "opt_showBestReview": {
     "message": "Фрагмент самого полезного обзора"
@@ -1326,7 +1485,7 @@
     "message": "Инструменты инвентаря"
   },
   "opt_enableQuickSell": {
-    "message": "Кнопки быстрой / мгновенной продажи"
+    "message": "Стол продаж: расчёт цены и комиссии"
   },
   "opt_showTileSortGroup": {
     "message": "Сортировка и группировка предметов"
@@ -1335,7 +1494,7 @@
     "message": "Сводка стоимости в обменах"
   },
   "opt_showTradeHistory": {
-    "message": "Запоминать обмены с партнёрами (в этом браузере)"
+    "message": "Запоминать просмотренные предложения по партнёрам (в этом браузере)"
   },
   "opt_showLibraryValue": {
     "message": "Оценка стоимости библиотеки (страница /games)"
@@ -1366,5 +1525,290 @@
   },
   "opt_showDeckBadge": {
     "message": "Совместимость со Steam Deck"
+  },
+  "stopWord": {
+    "message": "Стоп"
+  },
+  "continueWord": {
+    "message": "Продолжить"
+  },
+  "pricePageBtn": {
+    "message": "Цены на этой странице"
+  },
+  "pricingPage": {
+    "message": "Запрошено цен: {0} из {1}."
+  },
+  "selectSparesBtn": {
+    "message": "Выбрать лишние"
+  },
+  "steamBusy": {
+    "message": "Steam просит подождать. Повторите после {0}."
+  },
+  "invValueKnown": {
+    "message": "Известная стоимость {0} · с ценой {1} из {2}"
+  },
+  "removeOneBtn": {
+    "message": "Снять"
+  },
+  "confirmRemoveOne": {
+    "message": "Снять «{0}» ({1}) с продажи?"
+  },
+  "removedOne": {
+    "message": "Steam принял снятие «{0}». Обновите страницу, чтобы увидеть список."
+  },
+  "removeUnclear": {
+    "message": "Нет ясного ответа Steam о «{0}». Обновите страницу и проверьте."
+  },
+  "mktNoFees": {
+    "message": "На странице нет данных о комиссиях кошелька, сумма не рассчитана."
+  },
+  "deskTitle": {
+    "message": "Стол продаж"
+  },
+  "deskOpenBtn": {
+    "message": "Открыть стол продаж"
+  },
+  "deskOneBtn": {
+    "message": "Сколько я получу?"
+  },
+  "deskClose": {
+    "message": "Закрыть"
+  },
+  "deskIntro": {
+    "message": "Здесь только расчёт. Отсюда ничего не выставляется: скопируйте цену и продайте в окне Steam."
+  },
+  "deskNoWallet": {
+    "message": "На странице нет валюты и комиссий кошелька, расчёта нет. Обновите инвентарь, войдя в аккаунт."
+  },
+  "deskNotYours": {
+    "message": "Стол продаж работает только в вашем инвентаре."
+  },
+  "deskSkipped": {
+    "message": "Пропущено: {0}. Их нельзя продать или их уже нет в инвентаре."
+  },
+  "deskSelectionChanged": {
+    "message": "Открытый предмет изменился. Выберите его и повторите."
+  },
+  "deskUnknown": {
+    "message": "неизвестно"
+  },
+  "deskCopy": {
+    "message": "Копировать цену"
+  },
+  "deskCopied": {
+    "message": "Скопировано: {0}"
+  },
+  "deskCopyFailed": {
+    "message": "Браузер не разрешил копирование."
+  },
+  "deskRefresh": {
+    "message": "Обновить цену"
+  },
+  "deskCopyId": {
+    "message": "Экземпляр № {0}"
+  },
+  "deskHave": {
+    "message": "в стопке: {0}"
+  },
+  "deskQuantity": {
+    "message": "Количество"
+  },
+  "deskStart": {
+    "message": "Исходная цена"
+  },
+  "deskMatch": {
+    "message": "Самое дешёвое предложение"
+  },
+  "deskUnder": {
+    "message": "На шаг ниже самого дешёвого"
+  },
+  "deskTopBuyer": {
+    "message": "Самый высокий запрос на покупку"
+  },
+  "deskManual": {
+    "message": "Своя цена"
+  },
+  "deskBuyerPrice": {
+    "message": "Платит покупатель"
+  },
+  "deskFee": {
+    "message": "Комиссия"
+  },
+  "deskBuyerPays": {
+    "message": "Покупатель платит"
+  },
+  "deskYouGet": {
+    "message": "Вы получите"
+  },
+  "deskLowest": {
+    "message": "Дешевле всего"
+  },
+  "deskHighestBuy": {
+    "message": "Лучший запрос"
+  },
+  "deskUsual": {
+    "message": "Обычно (медиана)"
+  },
+  "deskAsking": {
+    "message": "Запрос к Steam…"
+  },
+  "deskFailed": {
+    "message": "Steam не дал цену. Повторите или введите свою."
+  },
+  "deskNoPrice": {
+    "message": "Нет цены, расчёта нет. Введите цену, например 1.25."
+  },
+  "deskBadQuantity": {
+    "message": "Количество: целое число от 1 до {0}."
+  },
+  "deskTooLow": {
+    "message": "Цена слишком мала, чтобы покрыть комиссии Steam."
+  },
+  "deskRounded": {
+    "message": "Steam не может взять ровно {0}; ближайшая цена ниже: {1}."
+  },
+  "deskBelowUsual": {
+    "message": "На {0}% ниже обычной цены"
+  },
+  "deskNoUsual": {
+    "message": "Нет обычной цены для сравнения"
+  },
+  "deskTotal": {
+    "message": "Вы получите {0} за все строки ({2})"
+  },
+  "deskTotalPartial": {
+    "message": "Частично: {0} за {1} из {2} строк. У остальных нет суммы."
+  },
+  "deskTotalNone": {
+    "message": "Итога пока нет."
+  },
+  "deskOld": {
+    "message": "Цене больше минуты"
+  },
+  "deskFresh": {
+    "message": "Цена проверена только что"
+  },
+  "tradeChanged": {
+    "message": "Предложение изменилось с момента просмотра"
+  },
+  "tradeSeen": {
+    "message": "Понятно"
+  },
+  "tradeAdded": {
+    "message": "добавлено: {0}"
+  },
+  "tradeRemoved": {
+    "message": "убрано: {0}"
+  },
+  "tradeSwapped": {
+    "message": "заменено другим экземпляром с тем же названием: {0}"
+  },
+  "tradeAmount": {
+    "message": "изменено количество: {0}, с {1} на {2}"
+  },
+  "tradeKnownValue": {
+    "message": "известная стоимость"
+  },
+  "tradeNoPrice": {
+    "message": "без цены: {0}"
+  },
+  "tradeUntradable": {
+    "message": "нельзя обменять: {0}"
+  },
+  "tradePartial": {
+    "message": "У части предметов нет цены, стороны нельзя сравнить."
+  },
+  "tradePriorCount": {
+    "message": "Ранее просмотрено предложений с этим партнёром: {0} (в этом браузере)."
+  },
+  "tradeFlagGiveOnly": {
+    "message": "Вы отдаёте предметы и ничего не получаете."
+  },
+  "tradeFlagSameName": {
+    "message": "С обеих сторон есть предмет с одинаковым названием. Это разные экземпляры, сравните их."
+  },
+  "tradeFlagOneForMany": {
+    "message": "Вы отдаёте ценный предмет за много дешёвых."
+  },
+  "holdKeep": {
+    "message": "Удерживайте…"
+  },
+  "obStartNow": {
+    "message": "Начать"
+  },
+  "obAddKey": {
+    "message": "Добавить бесплатный ключ цен"
+  },
+  "lowestSeen": {
+    "message": "Минимум, который вы видели здесь с {0}: {1}"
+  },
+  "targetPaused": {
+    "message": "Приостановлено: цель в {0}, а магазин показывает другую валюту. Введите её заново."
+  },
+  "libValueKnown": {
+    "message": "Известная стоимость {0} по текущим ценам · с ценой {1} из {2} игр"
+  },
+  "optIncludeKeys": {
+    "message": "Включить мои API-ключи в файл (их сможет прочитать любой, у кого он есть)"
+  },
+  "optExportedKeys": {
+    "message": "Экспортировано вместе с ключами. Храните файл в тайне."
+  },
+  "optCheckKey": {
+    "message": "Проверить ключ"
+  },
+  "optKeyChecking": {
+    "message": "Проверка…"
+  },
+  "optKeyWorks": {
+    "message": "Ключ работает."
+  },
+  "optKeyRejected": {
+    "message": "IsThereAnyDeal отклонил ключ."
+  },
+  "optKeyNoAnswer": {
+    "message": "Нет ясного ответа от IsThereAnyDeal. Попробуйте позже."
+  },
+  "optKeyMissing": {
+    "message": "Сначала вставьте ключ."
+  },
+  "popupNoAccess": {
+    "message": "Браузер не разрешает расширению работать на страницах Steam."
+  },
+  "popupGrant": {
+    "message": "Разрешить доступ к Steam"
+  },
+  "holdRelease": {
+    "message": "Теперь отпустите"
+  },
+  "tradeGiveMore": {
+    "message": "Вы отдаёте на {0} больше, чем получаете"
+  },
+  "tradeGetMore": {
+    "message": "Вы получаете на {0} больше, чем отдаёте"
+  },
+  "tradeEven": {
+    "message": "Известная стоимость сторон одинакова"
+  },
+  "deskHaveUnknown": {
+    "message": "размер стопки неизвестен"
+  },
+  "invPartLoaded": {
+    "message": "(Steam загрузил только {0} из {1} предметов)"
+  },
+  "removeNoPrice": {
+    "message": "Не удалось прочитать название или цену лота, поэтому отсюда он не снимается. Используйте кнопку Steam."
+  },
+  "libPlayed": {
+    "message": "Сыграно часов: {0} · ни разу не запускались: {1}"
+  },
+  "itadCredit": {
+    "message": "История цен и минимумы: IsThereAnyDeal"
+  },
+  "wlSortLabel": {
+    "message": "Сортировать"
+  },
+  "chartSpoken": {
+    "message": "График цены с {0} по {1}. Минимум {2} — {3}, последняя {4}."
   }
 }

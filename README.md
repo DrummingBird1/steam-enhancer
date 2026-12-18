@@ -9,15 +9,15 @@
 
 🗺 **Planned work: see [ROADMAP.md](ROADMAP.md).**
 
-**Steam Enhancer** is an all-in-one Chrome extension that adds the most-loved features of *Augmented Steam* and *Steam Inventory Helper* into one clean, original, Manifest V3 codebase — with no build step and no telemetry.
+**Steam Enhancer** is a browser extension for Chrome, Edge and Firefox that makes prices on Steam clear: price history, regional prices, a wishlist table, what you would receive after the market fee, and what changed in a trade offer. It shows and calculates; it never lists an item for sale or accepts a trade. Original code, no build step, no telemetry.
 
 > Unofficial. Not affiliated with Valve, Augmented Steam, or Steam Inventory Helper.
 >
 > Steam Enhancer is built with the help of AI and reviewed by the developer.
 
-Current version: **1.5.0** — see [`CHANGELOG.md`](CHANGELOG.md) or the [Releases page](https://github.com/DrummingBird1/steam-enhancer/releases) for the full history.
+Current version: **2.0.0** — see [`CHANGELOG.md`](CHANGELOG.md) or the [Releases page](https://github.com/DrummingBird1/steam-enhancer/releases) for the full history.
 
-There is no separate project website yet — this repository (and, once published, the Chrome Web Store listing) is the canonical home for the project.
+This repository is the canonical home for the project.
 
 > **Price features need a free IsThereAnyDeal API key** (lowest price, historical low, full price history, search/wishlist price tags, deal alerts). IsThereAnyDeal requires one for every app using their API. Register a free app at [isthereanydeal.com/apps/my/](https://isthereanydeal.com/apps/my/) and paste its key into **Options → Prices & keys**. Without it, those features show a short notice with a link to Options.
 
@@ -27,16 +27,18 @@ There is no separate project website yet — this repository (and, once publishe
 - 💸 **Lowest current price** across stores and **Steam's historical low** (via IsThereAnyDeal), with an optional second **display currency**
 - 📈 **Interactive price-history chart** — Steam's price over three years, hover for date and price, 3M / 1Y / All ranges, a line at the lowest price. Without an ITAD key it charts the prices you've seen on your own visits
 - 🌍 **Regional prices in your currency** — a dozen regions converted to one currency, cheapest first, each compared to your own price
-- 🔔 **Price alerts** — set a target right on the game page (shared with the wishlist) and get notified when it's hit
+- 🔔 **Price alerts** (opt-in, need the ITAD key) — set a target right on the game page (shared with the wishlist) and get notified when it's hit
 - 🎯 **Near-low alerts** (opt-in) when a wishlisted game is within X% of its historical low, per-game **mute**, and how long the current price has held and when it last dropped
 - 🎒 **Bundle check** — buying separately vs. the bundle price
 - 🎮 **Steam Deck status** (Verified / Playable / Unsupported) and 🐧 **ProtonDB rating**
 - 🏆 **Achievement stats** (count, easiest, rarest) and **your own progress** for games you own (with your Steam Web API key)
 - 📜 A **full achievements list** with global unlock percentages
 - 👥 **Players online now**, 👫 **friends who own it** (opt-in, your own Steam Web API key)
-- 📊 Review breakdown, **most-helpful review**, **possible review-bomb flag**, and a **live review filter** (playtime, length, recommended or not) — all of these work whatever language your Steam is in
+- 📊 Review breakdown, **most-helpful review**, **possible review-bomb flag**, and a **review filter** (playtime, length, recommended or not) over a sample of 100 reviews, listed beside Steam's own — all of these work whatever language your Steam is in
 - 🧩 Owned-DLC highlighting, owned items in packages, DRM / Early Access / Coming Soon badges, community tags
 - 🃏 Trading-card links, ⏱ HowLongToBeat, 🔗 SteamDB, SteamCharts, Barter.vg, SteamSpy, SteamGifts, SteamTrades
+- ⏱ **Price per hour**: from your own hours when you own the game (your Steam Web API key), otherwise from the reviewers' median playtime; it says which
+- ⚖️ **Recent and all-time reviews side by side**, with the difference
 - 📝 Private per-game notes
 
 ### Search, specials, sales
@@ -48,44 +50,50 @@ There is no separate project website yet — this repository (and, once publishe
 A panel above Steam's own wishlist, built from Steam's wishlist and store data — works on anyone's public wishlist:
 - 📋 One table: price, discount, historical low and how far above it you are, reviews, Steam Deck status, your alert price, date added
 - 🧮 Summary: total now vs. full price, how many are on sale, at their historical low, or at your alert price
-- 🔎 Search, 8 sort orders, filters (on sale, at historical low, at my target, max price)
+- 🔎 Search, 10 sort orders (including lowest price seen, with an IsThereAnyDeal key, and price per hour), filters (on sale, at historical low, at my target, max price, minimum discount)
+- 📉 **Cheaper since your last visit**: the games whose price dropped since you last opened the wishlist in this browser
 - 📤 Export what's shown to **CSV / JSON**, or copy it as a list
-- 🔔 Background check of the **whole wishlist** (up to 500 games) — each deal is announced once
+- 🔔 Background check of the **whole wishlist** (up to 500 games) — each deal is announced once, and several at once come as **one notification that lists them**
 
 ### Steam Community Market
-- 💰 **What you'd actually receive** after Steam's fees, on every listing (Steam's own fee rounding)
-- 📋 **My listings check** — each of your listings marked LOWEST or UNDERCUT by how much; select the undercut ones and remove them together
-- ✂️ Undercut calculator, 💹 buy-order helper (the real order book), 📈 price-history chart — also on Steam's new **Market Beta** item page (the order book is read by name, so no order-book id is needed)
+- 💰 **What you would receive** after Steam's fee, by the fee rules of the wallet on the page. Without them no net amount is shown
+- 📋 **My listings check**: each of your listings marked LOWEST or UNDERCUT by how much. Remove one at a time, after a question with its name and price
+- ✂️ Undercut calculator, 💹 order book helper, 📈 price-history chart, also on Steam's new **Market Beta** item page
 - 💱 Currency converter
+- 📒 **Market ledger**: the rows of your own market history that you open are summed per item and per month, with fees from your wallet's rules and a CSV export. Every row gets its year from the order of the rows; month names are read in English, German, Russian, Portuguese and Hebrew. Kept only in this browser; nothing is requested for it
 
 ### Inventory
-- ⚡ **Quick sell** (one cent under the cheapest listing) and **Instant sell** (to the highest buy order) for the selected item
-- ☑️ **Multi-select selling** and **list at median** — each item shows *buyer pays / you receive* in your wallet currency, and nothing is listed without your explicit confirm click Mass-list can **keep N copies** of every item.
-- 💎 Inventory value estimate with a value-over-time chart · 👯 duplicates · 🗂 sort by value, group by type, rarity breakdown
-- 📝 Private per-item notes (kept in your browser); value history per game
-- 🃏 Card-set progress, booster-pack creator, CS2 sticker prices and exact-item inspect links
+- 🧮 **Sell desk**: choose items, set quantity and price, and see what the buyer pays, the fee and what is left for you. It only calculates: you sell in Steam's own window. An item without a market price is "unknown", never a made-up amount
+- 💎 Inventory value that says how many items were really priced, with a chart over time · 👯 duplicates and spares · 🗂 sort by value, group by type, rarity breakdown
+- 📝 Private per-item notes (kept in your browser)
+- 🃏 Card-set progress, booster-pack creator, CS2 sticker market links and exact-item inspect links
 
 ### Trade offers
-- 📊 **Item-by-item value table** for both sides — including Steam items (cards, gems)
-- 🕓 Local trade history per partner (value gap across offers in this browser)
-- 🛡 SteamRep / Backpack.tf / SteamID.uk shortcuts, hold-to-confirm button
+- 📊 **Item-by-item values** for both sides, times the quantity; items without a price are counted separately
+- 🔍 **What changed since you looked**, including an item replaced by another copy with the same name
+- 🕓 How many earlier offers with the same partner you looked at in this browser
+- ⏳ Both sides **side by side**: items, known value and **trade hold days**, as the trade page reports them
+- 🛡 Hold-to-unlock on Steam's confirm button (a change in the offer locks it again), SteamRep / Backpack.tf / SteamID.uk shortcuts
 
 ### Profiles, library (`/games/`) and badges (`/badges/`)
 - Shortcuts to SteamDB calculator, SteamLadder, Backpack.tf, SteamRep; media shortcuts
-- Sort by playtime, unplayed filter, **library value estimate**; badge / XP summary
+- Sort by playtime, unplayed filter, **library value estimate**; all games and playtime with your own Steam Web API key; badge / XP summary
+- 📚 **Library insights** (your own Steam Web API key): a **backlog board** (never played, under an hour, played this year, finished, set aside) you can sort and mark, kept in this browser; most played, what to play next, CSV export
 
 ### Everywhere
 - 🔔 **Notification center** — every alert kept in the toolbar popup with an unread badge; click one to open the game; **quiet hours**
 - 🩺 **Report a problem**: a copy-only diagnostic (nothing is sent), and a note when a tool can't find its place after Steam changes a page
 - ♿ Keyboard focus, labelled dialogs, live status text and better contrast
-- ⚙️ **Settings page** with search, presets (Minimal / Deal hunter / Trader / Everything), saves as you go, full **backup & restore**, custom CSS
+- ⚙️ **Settings page** with search, presets (Minimal / Deal hunter / Trader / Everything), saves as you go, **backup & restore** (API keys are left out unless you ask), custom CSS
+- 🆕 After each update a **what's-new page** opens, and the toolbar popup shows a short summary until you close it
+- 🗜 **Compact mode** for smaller panels and toolbars
 - 🖱 Right-click lookups, floating **SE** badge, keyboard shortcuts (`Alt+Shift+S/W/D`)
 - 🌐 Prices follow the country Steam shows you (or your own choice); English, Hebrew (RTL), Russian, German, Portuguese (Brazil)
 
 ## Install
 
 ### From the Chrome Web Store
-*(Listing pending — see `store-assets/` for the submission package.)*
+[Steam Enhancer on the Chrome Web Store](https://chromewebstore.google.com/search/steam%20enhancer). The store may still offer an older version than this repository.
 
 ### Load unpacked (developer mode)
 1. Clone or download this repo.
@@ -96,7 +104,7 @@ A panel above Steam's own wishlist, built from Steam's wishlist and store data �
 
 ## Privacy
 
-Steam Enhancer **does not collect, transmit, or sell any personal data**. Settings live in Chrome's own storage (`storage.sync`, plus `storage.local` for custom CSS and the data the extension keeps for you) and never go to us. Network requests are made directly from your browser to:
+Steam Enhancer **does not collect, transmit, or sell any personal data**. Settings live in the browser's own storage and never go to us: switches in `storage.sync` (synced through your browser profile), and API keys, custom CSS, notes, targets and histories in `storage.local`, in this browser only (a key that a 1.x version had synced keeps its synced copy until you clear it or a later version removes it). Network requests are made directly from your browser to:
 
 - Steam (storefront, community, market, and the public wishlist / store-item Web APIs) — only when you're on a Steam page, or for the background checks you turn on
 - IsThereAnyDeal — only to look up prices for the games you're viewing (or have alerts on), using **your own free API key** (Options → Prices & keys); never baked into the extension
@@ -106,13 +114,13 @@ Steam Enhancer **does not collect, transmit, or sell any personal data**. Settin
 
 No analytics. Background alarms (all off by default, all toggleable in Options): an hourly wishlist / price-alert check and a two-hourly free-promo check — read-only lookups against Steam and ITAD, nothing sent about you beyond the app IDs being checked.
 
-Selling and removing market listings only ever happens on your own click, after a confirmation that shows exactly what the buyer pays and what you receive.
+The extension contains no request that lists an item for sale. The one change it can make on the market is removing one of your own listings, after you press Remove and confirm its name and price.
 
 Full privacy policy: [`store-assets/privacy-policy.md`](store-assets/privacy-policy.md).
 
 ## Development
 
-See [`CLAUDE.md`](CLAUDE.md) for a code-tour written for both humans and AI assistants.
+See [`CLAUDE.md`](CLAUDE.md) for a code-tour written for both humans and AI assistants. It describes 1.6.1; [`docs/PLAN-2.0.0.md`](docs/PLAN-2.0.0.md) lists what changed in the code since.
 
 ```
 src/
@@ -128,7 +136,9 @@ scripts/
   unit-test.js        Pure-logic tests (prices, fees, API parsers, wishlist, chart…) — no network, instant
   check-manifest.js   Manifest file references and i18n keys
   gen-locales.js      Regenerates all _locales/*/messages.json from one source table
-  package.js          Builds the Chrome Web Store ZIP into dist/
+  package.js          Builds the Chrome, Firefox and Edge packages into dist/
+  e2e/                Tests of the loaded extension in real browsers against a local stand-in for Steam
+  store-shots.js      Makes the store images from the extension itself, with invented games and items
 ```
 
 No build step — edit a file and click "reload" in `chrome://extensions/`. Run `node scripts/smoke-test.js` to sanity-check the live endpoints/selectors this extension depends on, and `node scripts/unit-test.js` for the pure-logic tests. CI runs the unit tests and checks on every pull request.

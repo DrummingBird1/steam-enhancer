@@ -1,94 +1,86 @@
-# Chrome Web Store listing — Steam Enhancer
+# Store listing: Steam Enhancer (English)
 
-## Short description (132 char max)
-The all-in-one Steam upgrade: price history, wishlist dashboard, market & inventory tools, regional prices, Steam Deck info.
+Used for the Chrome Web Store, Firefox Add-ons (AMO) and Microsoft Edge Add-ons. What differs between the stores is at the end.
+
+## Name
+Steam Enhancer
+
+## Short description (132 characters max)
+Clear Steam prices: price history, regional prices, a wishlist table, what you get after market fees, and trade offer changes.
 
 ## Detailed description
 
-**Steam Enhancer** brings together the most-loved features of the popular Steam browser extensions into one clean, fast, ad-free Manifest V3 extension: price history and alerts, a wishlist dashboard, market and inventory selling tools, trade-offer values, and more. No telemetry, no account.
+The full text, ready to paste into Chrome, Edge and AMO as it is (plain text, no Markdown), is [`descriptions/en.txt`](descriptions/en.txt). Every language has its own file in [`descriptions/`](descriptions); `node scripts/check-descriptions.js` checks that each locale has one, with all links and no Markdown.
 
-### Prices
-• Lowest current price across stores and Steam's historical low (powered by IsThereAnyDeal — needs a free API key that you register at isthereanydeal.com/apps/my/ and paste into Options; IsThereAnyDeal requires this of every app that uses their API)
-• Interactive price-history chart: three years of Steam prices, hover for date and price, 3M / 1Y / All
-• Regional prices converted into your currency, cheapest first, compared with your own price
-• Price alerts set right on the game page or the wishlist, checked in the background
-• Bundle check: buying separately vs. the bundle price
-• Historical-low tag on every search result
-• Optional alert when a wishlisted game is near its historical low; mute alerts game by game
-• How long the current price has held and when it last dropped
+## Store form fields
 
-### Store pages
-• Steam Deck compatibility and ProtonDB rating
-• Your own achievement progress (with your own Steam Web API key), achievement stats, live player count
-• Review breakdown, most-helpful review, possible review-bomb flag, live review filter — in any Steam language
-• Owned-DLC highlighting, trading-card links, private per-game notes, HowLongToBeat and SteamDB shortcuts
-• Full list of achievements with global unlock percentages
+The same addresses in every store and language:
 
-### Wishlist dashboard
-• One table for your whole wishlist: price, discount, historical low, reviews, Steam Deck status, alert price
-• Totals: cost now vs. full price, games on sale, at their historical low or at your target
-• Search, sort, filter; export to CSV or JSON
-• Hourly background check of the whole wishlist, each deal announced once
+| Field | Chrome Web Store | Edge Add-ons | Firefox (AMO) | URL |
+|---|---|---|---|---|
+| Website | Homepage URL | Website | Homepage | https://solvaris-website.pages.dev/projects/steam-enhancer/ |
+| Support | Support URL | Support website | Support site | https://github.com/DrummingBird1/steam-enhancer/issues |
+| Privacy policy | Privacy policy URL (Privacy practices tab) | Privacy policy URL | Privacy policy (paste the text of `privacy-policy.md`) | https://github.com/DrummingBird1/steam-enhancer/blob/main/store-assets/privacy-policy.md |
 
-### Market and inventory
-• What you actually receive after Steam's fees, on every listing
-• Quick sell (one cent under the cheapest listing) and Instant sell (to the highest buy order)
-• Check your active listings: see which are the cheapest and which were undercut, and remove several at once
-• Multi-select selling and list-at-median, always in your wallet currency with a "buyer pays / you receive" preview — nothing is listed without your explicit confirm click
-• Mass-list can keep a number of copies of each item
-• Inventory value with a value-over-time chart, duplicates, sort by value, rarity breakdown
-• Private notes per inventory item, kept in your browser
-• Market price-history chart, buy-order helper, currency converter
-• Works on Steam's new Market Beta pages: undercut, buy-order helper and instant sell from the order book
+The description text itself also carries these, plus the Solvaris site and Ko-fi, Buy Me a Coffee and Patreon.
 
-### Trade offers
-• Item-by-item value table for both sides, including Steam items such as trading cards
-• Local trade history per partner, kept only in your browser
-
-### And more
-• Notification center in the toolbar popup with quiet hours
-• Settings page with search, presets (Minimal, Deal hunter, Trader, Everything) and full backup and restore
-• "Report a problem": a copy-only diagnostic (nothing is sent) and a note when a tool can't find its place after Steam changes a page
-• Better keyboard focus, dialogs and contrast
-• Highlight owned, wishlisted and ignored games; hide the ones you don't want to see
-• Library value estimate, badge summary, profile shortcuts
-• English, Hebrew (RTL), Russian, German and Portuguese (Brazil)
-
-### Privacy first
-Steam Enhancer **does not collect, transmit, or sell any personal data**. There is no analytics, no remote server, no account required. Everything is stored in your own browser.
-
-### Open source
-Steam Enhancer is MIT-licensed and developed openly on GitHub: https://github.com/DrummingBird1/steam-enhancer
-
----
-
-**Disclaimer:** Steam Enhancer is an unofficial enhancement tool. It is not affiliated with, endorsed by, or sponsored by Valve Corporation, Augmented Steam, or Steam Inventory Helper. "Steam" is a trademark of Valve Corporation.
-
-Steam Enhancer is built with the help of AI and reviewed by the developer.
-
-Translated listings (Hebrew, German, Portuguese-Brazil, Russian): see the `listing/` folder.
+## What's new in 2.0.0
+• Quick sell, instant sell and selling many items at once are gone. The new sell desk only calculates, and you sell in Steam's own window. The old buttons could list at a wrong price when a price was missing, or list a whole stack
+• Trade offers show what changed since you looked, and items without a price are no longer counted as zero
+• API keys stay in this browser and are left out of backups unless you ask. Price targets remember their currency
 
 ## Category
-Productivity / Shopping
+Chrome: Shopping (the current category is Productivity; changing it is the owner's decision). Firefox: Shopping. Edge: Shopping.
 
-## Languages
-English (default), Hebrew, German, Portuguese (Brazil), Russian — see `listing/`
-
-## Single-purpose description (Chrome Web Store form)
-Steam Enhancer adds price-history, wishlist, market and inventory utilities to the Steam Store and Steam Community websites.
+## Single purpose (Chrome form)
+Show clear price information on Steam's own pages: price history and comparison in the store and wishlist, fees on the market, and values and changes in trade offers.
 
 ## Permission justifications
 
-| Permission | Why we need it |
+| Permission | Why |
 |---|---|
-| `storage` | Keep your settings (synced through your Chrome profile) and the data the extension builds for you — notes, alert prices, histories — plus a cache of price/API responses, all in your own browser. |
-| `alarms` | Schedule the optional background checks (wishlist deals, price alerts, free promos) and the cache cleanup. |
-| `contextMenus` | Right-click on any selected text to look it up on IsThereAnyDeal, SteamDB, or ProtonDB (opens in a new tab). |
-| `notifications` | Show desktop alerts when a wishlisted game hits your discount threshold or price target (only when you turn those features on). |
-| Host: `*.steampowered.com`, `*.steamcommunity.com` | The whole point of the extension: read and add to Steam pages, and call Steam's own store, wishlist and market endpoints with your existing Steam session. |
-| Host: `api.steampowered.com` | Public Steam Web API endpoints for player counts, achievement percentages, wishlists and store details; and, only with your own key, the friends / your-achievements lookups. |
-| Host: `api.isthereanydeal.com` | Look up cross-store prices, historical lows and price history, using your own free API key. |
-| Host: `*.protondb.com` | Fetch the public Steam Deck / Linux compatibility rating for the game you're viewing. |
-| Host: `open.er-api.com` | Exchange rates for regional prices, the display currency and the currency converter. |
+| `storage` | Keeps settings (synced through the browser profile), and, in this browser only, API keys the user pastes, notes, alert targets, histories and a cache of answers. |
+| `alarms` | Runs the optional background checks (wishlist deals, price alerts, free promotions) and cleans the cache. |
+| `contextMenus` | Right-click on selected text to look it up on IsThereAnyDeal, SteamDB or ProtonDB in a new tab. |
+| `notifications` | Desktop alerts for deals and price targets, only after the user turns them on. |
+| `*.steampowered.com`, `*.steamcommunity.com` | The pages the extension adds information to, and Steam's own store, wishlist and market data for them. |
+| `api.steampowered.com` | Public Steam Web API: wishlist, store details, player counts, achievements. With the user's own key: friends who own a game, own achievements and library. |
+| `api.isthereanydeal.com` | Cross-store prices, historical lows and price history, with the user's own key. |
+| `*.protondb.com` | The public Linux / Steam Deck rating of the game on the page. |
+| `open.er-api.com` | Exchange rates for regional prices, display currency and the currency converter. |
 
-Links to other sites (SteamDB, HowLongToBeat, Barter.vg, …) are plain links opened by you; the extension makes no requests to them.
+Remote code: none. All scripts are in the package.
+
+## Data disclosure (the same answers in every store)
+
+The extension has no server and the developer receives nothing. Data goes from the browser straight to the services above, only for the features described.
+
+| Question | Answer |
+|---|---|
+| Personally identifiable information, health, location, personal communications | Not collected |
+| Financial and payment information | Not collected. Market prices and the wallet's currency are read from the page to calculate, and stay in the browser |
+| Authentication information | API keys the user pastes are stored in this browser and sent only to the service that issued them (IsThereAnyDeal or Steam) |
+| Web history / browsing activity | The number of the Steam game being viewed is sent to IsThereAnyDeal (with a key) and ProtonDB to get its price and rating |
+| Sold to third parties, used for unrelated purposes or for credit decisions | No |
+
+Firefox declares `browsingActivity` as required in the manifest.
+
+## Notes for reviewers
+
+No build step, no minified code and no remote code: the package is the source, as in the public repository.
+
+To test without an account: open any game page on store.steampowered.com and a public wishlist. The panel shows regional prices (turn on in Options), the Steam Deck status and the ProtonDB rating. Cross-store prices and the long chart need a free IsThereAnyDeal key.
+
+To test the inventory, market and trade parts you need a signed-in Steam account. **Nothing has to be sold or traded**: in your own inventory choose "Select items", tick an item and press "Open sell desk". It only calculates. The extension contains no request that lists an item for sale (`scripts/check-manifest.js` fails if one appears). The one change it can make on the market is removing one of your own listings, after you press Remove and confirm its name and price.
+
+`src/content/page-bridge.js` runs in the page's own context to read Steam's inventory and wallet objects. It accepts a fixed list of named operations and evaluates nothing.
+
+## Differences between stores
+
+| | Chrome | Firefox (AMO) | Edge |
+|---|---|---|---|
+| Package | `steam-enhancer-chrome-vX.Y.Z.zip` | `steam-enhancer-firefox-vX.Y.Z.zip` | `steam-enhancer-edge-vX.Y.Z.zip` |
+| Short text | Short description above | Summary: same text | Short description: same text |
+| Long text | `descriptions/<locale>.txt` | Same file (plain text shows as is) | Same file |
+| Extra image | Promo tiles 440×280 and 1400×560 | none | Logo 300×300, same promo tiles |
+| Tested on | Chromium | Firefox desktop. Android is not declared | Edge |

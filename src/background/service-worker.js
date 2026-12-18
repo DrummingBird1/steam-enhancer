@@ -4,6 +4,12 @@ import '../lib/itad.js';
 import '../lib/alerts.js';
 import '../lib/market.js';
 import '../lib/steamdata.js';
+import '../lib/playtime.js';
+import '../lib/review-sample.js';
+import '../lib/targets.js';
+import '../lib/migrate.js';
+import '../lib/health.js';
+import { createScheduler } from './scheduler.js';
 
 const SE = globalThis.SteamEnhancer;
 const SETTINGS_KEY = 'se_settings_v1';
@@ -25,11 +31,28 @@ async function cacheGet(key) {
   if (!e || (e.expires && e.expires < Date.now())) return null;
   return e.value;
 }
+// The cache shares local storage's 10 MB with your notes, targets and histories. When a write finds it full, the
+// cache gives way: expired answers go, then the older half, and the write is tried once more. Your own data is
+// never what is removed.
 async function cachePut(key, value, ttlMin) {
-  await chrome.storage.local.set({
-    [CACHE_PREFIX + key]: { value, expires: Date.now() + (ttlMin || 60) * 60_000 }
-  });
+  const entry = { [CACHE_PREFIX + key]: { value, expires: Date.now() + (ttlMin || 60) * 60_000 } };
+  // Leave room for your own data: past 8 MB in use (where the browser can say), the cache makes room first. At
+  // most once in ten minutes, so a store that is full of your own data doesn't empty the cache on every answer.
+  if (Date.now() - lastRoomCheck > 10 * 60_000) {
+    lastRoomCheck = Date.now();
+    let used = 0;
+    try { used = await chrome.storage.local.getBytesInUse(null); } catch { /* not in this browser */ }
+    if (used > 8 * 1024 * 1024) await cachePrune({ keep: 0.5 });
+  }
+  try {
+    await chrome.storage.local.set(entry);
+  } catch (e) {
+    if (!/quota/i.test(String(e?.message || e))) throw e;
+    await cachePrune({ keep: 0.5 });
+    await chrome.storage.local.set(entry);
+  }
 }
+let lastRoomCheck = 0;
 async function cacheClear() {
   const all = await localGet(null);
   const keys = Object.keys(all).filter((k) => k.startsWith(CACHE_PREFIX));
@@ -37,23 +60,28 @@ async function cacheClear() {
 }
 // Run from an alarm, not on every write: drop expired entries, then the
 // soonest-expiring ones if we're still over the cap.
-async function cachePrune() {
+async function cachePrune({ keep = 1 } = {}) {
   const all = await localGet(null);
   const now = Date.now();
   const entries = Object.entries(all).filter(([k]) => k.startsWith(CACHE_PREFIX));
   const expired = entries.filter(([, e]) => !e?.expires || e.expires < now).map(([k]) => k);
   let live = entries.filter(([k]) => !expired.includes(k));
   const overflow = [];
-  if (live.length > CACHE_MAX_ENTRIES) {
+  const max = Math.min(CACHE_MAX_ENTRIES, Math.floor(live.length * keep));
+  if (live.length > max) {
     live.sort((a, b) => a[1].expires - b[1].expires);
-    overflow.push(...live.slice(0, live.length - CACHE_MAX_ENTRIES).map(([k]) => k));
+    overflow.push(...live.slice(0, live.length - max).map(([k]) => k));
   }
   if (expired.length || overflow.length) await chrome.storage.local.remove([...expired, ...overflow]);
 }
 
+const LOCAL_SETTINGS_KEY = 'se_settings_local_v1';
 async function getSettings() {
-  return new Promise((res) => chrome.storage.sync.get([SETTINGS_KEY], (d) => res(d[SETTINGS_KEY] || {})));
+  const [sync, local] = await Promise.all([chrome.storage.sync.get([SETTINGS_KEY]), localGet([LOCAL_SETTINGS_KEY])]);
+  const { sync: synced, local: own } = SE.migrate.splitSettings(sync[SETTINGS_KEY], local[LOCAL_SETTINGS_KEY]);
+  return { ...synced, ...own };
 }
+const migrate = () => SE.migrate.run({ sync: chrome.storage.sync, local: chrome.storage.local }).catch((e) => console.warn('[SE] migration failed; it runs again next time', e));
 // Same rule as SE.effectiveCountry in currency.js: Options override, else the
 // country Steam last reported to a content script, else 'us'.
 async function getCountry(settings) {
@@ -79,11 +107,9 @@ async function withItadKey(url) {
   return `${url}${sep}key=${encodeURIComponent(key)}`;
 }
 
-// Per-endpoint pacing. Requests matching a rule run one at a time, at least
-// `gapMs` apart, across every tab. The market endpoints are the strict ones —
-// Steam answers 429 after a couple dozen quick priceoverview calls and then
-// blocks them for a while — so a 429 pauses that lane for a minute instead of
-// letting every queued request fail too.
+// Per-endpoint pacing (see scheduler.js). Requests matching a rule run one at a time, at least `gapMs` apart,
+// across every tab. The market endpoints are the strict ones: Steam answers 429 after a couple dozen quick
+// priceoverview calls and then blocks them for a while.
 const RATE_RULES = [
   { lane: 'scm-market', gapMs: 2500, match: /^https:\/\/steamcommunity\.com\/market\/(priceoverview|pricehistory|itemordershistogram|orderbook)/ },
   { lane: 'store-appdetails', gapMs: 1500, match: /^https:\/\/store\.steampowered\.com\/api\/appdetails/ },
@@ -91,24 +117,13 @@ const RATE_RULES = [
   // One call per friend for "owned by friends": spread out, up to 100 of them.
   { lane: 'steam-owned', gapMs: 250, match: /^https:\/\/api\.steampowered\.com\/IPlayerService\/GetOwnedGames/ }
 ];
-const RATE_LIMIT_PAUSE_MS = 60_000;
-const lanes = new Map();
-
-function paced(url, run) {
-  const rule = RATE_RULES.find((r) => r.match.test(url));
-  if (!rule) return run();
-  let lane = lanes.get(rule.lane);
-  if (!lane) lanes.set(rule.lane, (lane = { next: 0, tail: Promise.resolve() }));
-  const result = lane.tail.then(async () => {
-    const wait = lane.next - Date.now();
-    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-    const resp = await run();
-    lane.next = Date.now() + (resp.status === 429 ? RATE_LIMIT_PAUSE_MS : rule.gapMs);
-    return resp;
-  });
-  lane.tail = result.catch(() => {});
-  return result;
-}
+// storage.session outlives the worker but not the browser, which is how long a pause should last.
+const PAUSE_KEY = 'se_paused';
+const scheduler = createScheduler({
+  rules: RATE_RULES,
+  load: async () => (await chrome.storage.session.get([PAUSE_KEY]))[PAUSE_KEY],
+  save: (v) => chrome.storage.session.set({ [PAUSE_KEY]: v })
+});
 
 // The user's Steam cookies go only to Steam's own hosts, decided by the
 // parsed hostname over https — not a substring of the URL, which another
@@ -121,27 +136,19 @@ function sendsSteamCookies(url) {
     STEAM_COOKIE_HOSTS.some((h) => u.hostname === h || u.hostname.endsWith(`.${h}`));
 }
 
-// Identical cacheable requests already on their way share one fetch (e.g. two
-// tabs, or a list page that shows the same game twice).
-const inflight = new Map();
+// Requests of one service wait for each other, so one that never ends would hold up all the rest.
+const FETCH_TIMEOUT_MS = 20_000;
 
-function doFetchJson(req) {
-  if (!req.cacheKey) return fetchJsonUncached(req);
-  if (inflight.has(req.cacheKey)) return inflight.get(req.cacheKey);
-  const p = fetchJsonUncached(req).finally(() => inflight.delete(req.cacheKey));
-  inflight.set(req.cacheKey, p);
-  return p;
-}
-
-// A response can be cut down before it is cached (`reduce` in the request):
-// the order book is hundreds of rows and only a few numbers are used.
 const REDUCERS = {
   orderbook: (d) => SE.marketMath.orderBookSummary(d),
-  ownedgames: (d) => SE.steamData.ownedAppIds(d)
+  ownedgames: (d) => SE.steamData.ownedAppIds(d),
+  library: (d) => SE.steamData.library(d),
+  reviewSample: (d) => SE.reviewSample.reduce(d)
 };
 
-async function fetchJsonUncached({ url, method = 'GET', headers, body, cacheKey, ttl, reduce }) {
-  if (cacheKey) {
+// `fresh` skips the cache and never shares an answer that was already on its way. `group` is the page that asked.
+async function doFetchJson({ url, method = 'GET', headers, body, cacheKey, ttl, reduce, fresh, priority }, group = null) {
+  if (cacheKey && !fresh) {
     const cached = await cacheGet(cacheKey);
     if (cached !== null) return { ok: true, data: cached, cached: true };
   }
@@ -150,28 +157,51 @@ async function fetchJsonUncached({ url, method = 'GET', headers, body, cacheKey,
     if (!keyedUrl) return { ok: false, needsItadKey: true, error: 'No IsThereAnyDeal API key configured (Options → Prices & keys)' };
     url = keyedUrl;
   }
-  return paced(url, async () => {
-    try {
-      const resp = await fetch(url, {
-        method, headers, body,
-        credentials: sendsSteamCookies(url) ? 'include' : 'omit'
-      });
-      const ct = resp.headers.get('content-type') || '';
-      let data = ct.includes('application/json') ? await resp.json() : await resp.text();
-      if (resp.ok && REDUCERS[reduce]) data = REDUCERS[reduce](data);
-      if (resp.ok && cacheKey && data != null) await cachePut(cacheKey, data, ttl);
-      return { ok: resp.ok, status: resp.status, data, rateLimited: resp.status === 429 };
-    } catch (e) {
-      return { ok: false, error: String(e) };
+  return scheduler.submit({
+    url, group, key: cacheKey && !fresh ? cacheKey : null, priority,
+    run: async () => {
+      try {
+        const resp = await fetch(url, {
+          method, headers, body,
+          signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+          credentials: sendsSteamCookies(url) ? 'include' : 'omit'
+        });
+        const ct = resp.headers.get('content-type') || '';
+        let data = ct.includes('application/json') ? await resp.json() : await resp.text();
+        // Everything cached here is JSON. A web page instead (a login or error page) is no answer: caching it
+        // would hide the real one for as long as it lasts.
+        if (resp.ok && cacheKey && typeof data === 'string') {
+          noteNotJson(url);
+          return { ok: false, status: resp.status, notJson: true, error: 'a page instead of data' };
+        }
+        if (resp.ok && REDUCERS[reduce]) data = REDUCERS[reduce](data);
+        // A full store must not turn a good answer into a failure.
+        if (resp.ok && cacheKey && data != null) await cachePut(cacheKey, data, ttl).catch((e) => console.warn('[SE] not cached', e));
+        return { ok: resp.ok, status: resp.status, data, rateLimited: resp.status === 429, retryAfter: resp.headers.get('retry-after') };
+      } catch (e) {
+        return { ok: false, error: String(e) };
+      }
     }
   });
 }
+
+// For the problem report: which service answered with a page, never the address asked for.
+async function noteNotJson(url) {
+  const list = (await localGet([SE.health.KEY]))[SE.health.KEY];
+  await chrome.storage.local.set({ [SE.health.KEY]: SE.health.addMiss(list, { feature: 'page-instead-of-data', page: new URL(url).hostname, ts: Date.now() }) });
+}
+
+// One id per open page. Firefox has no documentId, so there it is the tab and frame.
+const pageOf = (sender) => sender?.documentId || (sender?.tab ? `${sender.tab.id}/${sender.frameId}` : null);
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   (async () => {
     try {
       if (msg?.type === 'fetchJson') {
-        sendResponse(await doFetchJson(msg));
+        sendResponse(await doFetchJson(msg, pageOf(sender)));
+      } else if (msg?.type === 'pageGone') {
+        scheduler.cancel(pageOf(sender));
+        sendResponse({ ok: true });
       } else if (msg?.type === 'clearCache') {
         await cacheClear();
         sendResponse({ ok: true });
@@ -253,19 +283,43 @@ const appNotificationId = (appid) => `se-app-${appid}-${Date.now()}-${notifySeq+
 chrome.notifications.onClicked.addListener((id) => {
   const m = id.match(/^se-app-(\d+)-/);
   if (m) chrome.tabs.create({ url: `https://store.steampowered.com/app/${m[1]}/` });
+  else if (id.startsWith('se-wishlist-digest-')) chrome.tabs.create({ url: 'https://store.steampowered.com/wishlist/' });
   chrome.notifications.clear(id);
 });
 
 // Alarms survive restarts in practice, but Chrome doesn't promise it — so
-// (re)create them on every startup as well as on install. create() with an
-// existing name just replaces it.
-function ensureAlarms() {
-  chrome.alarms.create('se-wishlist-poll', { periodInMinutes: 60 });
-  chrome.alarms.create('se-freepromo-poll', { periodInMinutes: 120 });
-  chrome.alarms.create('se-pricealert-poll', { periodInMinutes: 60 });
-  chrome.alarms.create('se-cache-prune', { periodInMinutes: 60 * 6 });
+// check them on every startup as well as on install, and create only the
+// missing ones. Creating one that exists restarts its clock: done on every
+// start, a browser used for less than an hour at a time never polled.
+const ALARMS = { 'se-wishlist-poll': 60, 'se-freepromo-poll': 120, 'se-pricealert-poll': 60, 'se-cache-prune': 60 * 6 };
+// "2.0.10" > "2.0.9"; a downgrade (going back to an older version) is not an update to tell about.
+function newerVersion(a, b) {
+  const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+  return false;
 }
-chrome.runtime.onStartup.addListener(ensureAlarms);
+function ensureAlarms() {
+  for (const [name, periodInMinutes] of Object.entries(ALARMS)) {
+    chrome.alarms.get(name, (a) => { if (!a || a.periodInMinutes !== periodInMinutes) chrome.alarms.create(name, { periodInMinutes, delayInMinutes: 1 }); });
+  }
+}
+chrome.runtime.onStartup.addListener(() => { ensureAlarms(); migrate(); openPendingWhatsNew(); });
+let openingWhatsNew = null;
+function openPendingWhatsNew() {
+  // One at a time: browser start and the first window come together.
+  openingWhatsNew = (openingWhatsNew || Promise.resolve()).then(openPendingOnce, openPendingOnce);
+  return openingWhatsNew;
+}
+async function openPendingOnce() {
+  const q = (await localGet(['se_whatsnew_pending'])).se_whatsnew_pending;
+  if (typeof q !== 'string') return;
+  // Taken off first, so browser start and the first window can't both open it; put back if there is no window yet.
+  await chrome.storage.local.remove('se_whatsnew_pending');
+  try {
+    await chrome.tabs.create({ url: chrome.runtime.getURL(`src/whatsnew/whatsnew.html${q}`) });
+  } catch { await chrome.storage.local.set({ se_whatsnew_pending: q }); }
+}
+chrome.windows?.onCreated.addListener(() => { openPendingWhatsNew(); });
 
 chrome.runtime.onInstalled.addListener(async (details) => {
   chrome.contextMenus.removeAll(() => {
@@ -286,16 +340,28 @@ chrome.runtime.onInstalled.addListener(async (details) => {
     });
   });
   ensureAlarms();
+  // A failed migration must not keep the what's-new page from opening.
+  try { await migrate(); } catch (e) { console.warn('[SE] migrate', e); }
   // The pre-1.5.0 single-object cache is dead weight now.
   chrome.storage.local.remove([LEGACY_CACHE_KEY, 'se_cache_v1']);
 
   const v = chrome.runtime.getManifest().version;
-  if (details.reason === 'install') {
-    // First-ever install: show the onboarding tour, not a changelog (there's
-    // nothing to "change" yet from the user's perspective).
-    chrome.storage.local.set({ se_last_seen_version: v, se_show_onboarding: true });
-  } else if (details.reason === 'update') {
-    chrome.storage.local.set({ se_last_seen_version: v, se_show_changelog: true });
+  // An update applied at browser start can come before there is a window to open a tab in: then the page waits
+  // for the first window instead of being lost.
+  const page = (q) => chrome.tabs.create({ url: chrome.runtime.getURL(`src/whatsnew/whatsnew.html${q}`) })
+    .catch(() => chrome.storage.local.set({ se_whatsnew_pending: q }));
+  // Chrome also says "install" when it loads an unpacked copy again at start-up; the data already kept tells a
+  // real first install (nothing stored) from that.
+  const seen = details.reason === 'install' ? (await chrome.storage.local.get('se_last_seen_version')).se_last_seen_version : null;
+  if (details.reason === 'install' && !seen) {
+    // First install: a welcome page, and the short tour on the first Steam page.
+    await chrome.storage.local.set({ se_last_seen_version: v, se_show_onboarding: true });
+    page('?welcome');
+  } else if (details.reason === 'update' && details.previousVersion && newerVersion(v, details.previousVersion)) {
+    // Every update, a patch too, opens the what's-new page, and the popup shows a short summary until closed.
+    // A reload of the same version during development opens nothing.
+    await chrome.storage.local.set({ se_last_seen_version: v, se_show_changelog: false, se_update_summary: { version: v, from: details.previousVersion, open: true } });
+    page(`?from=${encodeURIComponent(details.previousVersion)}`);
   }
 });
 
@@ -337,6 +403,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 async function bestDealsFor(appids, country, { nondeals, withLows = false }) {
   const lookups = await Promise.all(appids.map(async (appid) => {
     const r = await doFetchJson({
+      priority: 'background',
       url: `https://api.isthereanydeal.com/games/lookup/v1?appid=${encodeURIComponent(appid)}`,
       cacheKey: `itadlookup:${appid}`, ttl: 60 * 24
     });
@@ -351,6 +418,7 @@ async function bestDealsFor(appids, country, { nondeals, withLows = false }) {
   for (let i = 0; i < resolved.length; i += 200) {
     const chunk = resolved.slice(i, i + 200);
     const prices = await doFetchJson({
+      priority: 'background',
       url: `https://api.isthereanydeal.com/games/prices/v3?country=${encodeURIComponent(country)}&capacity=4&nondeals=${nondeals}`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -362,6 +430,7 @@ async function bestDealsFor(appids, country, { nondeals, withLows = false }) {
     if (!prices?.ok) continue;
     // Steam's historical low, for the near-low alert (one more batched call).
     const lows = withLows ? await doFetchJson({
+      priority: 'background',
       url: `https://api.isthereanydeal.com/games/storelow/v2?country=${encodeURIComponent(country)}&shops=61`,
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -409,13 +478,18 @@ async function handleWishlistPoll() {
       if (!deal || !(deal.cut >= threshold)) { delete seen[appid]; continue; }
       if (deal.cut > (seen[appid] || 0)) fresh.push([appid, deal]);
     }
-    // Deepest cuts first; at most 3 notifications per run, the rest wait for the next one.
+    // Deepest cuts first. One game: its own notification (a click opens it). More: one digest that lists them,
+    // instead of a notification each (a click opens the wishlist, where the table shows them all).
     fresh.sort((a, b) => b[1].cut - a[1].cut);
-    for (const [appid, deal] of fresh.slice(0, 3)) {
+    if (fresh.length === 1) {
+      const [appid, deal] = fresh[0];
       notify(appNotificationId(appid), t('notifWishlistDeal', deal.cut),
         withGameName(deal.title, `${deal.shop || 'Steam'}: ${money(deal.price, deal.currency)}`));
-      seen[appid] = deal.cut;
+    } else if (fresh.length > 1) {
+      notify(`se-wishlist-digest-${Date.now()}`, t('notifWishlistDigest', fresh.length), SE.alerts.digest(
+        fresh.map(([, d]) => ({ title: d.title, cut: d.cut, price: money(d.price, d.currency) })), 3, (n) => t('notifAndMore', n)));
     }
+    for (const [appid, deal] of fresh) seen[appid] = deal.cut;
     chrome.storage.local.set({ [SEEN_KEY]: seen });
 
     // Near the historical low (opt-in): games under the deal threshold whose
@@ -426,7 +500,7 @@ async function handleWishlistPoll() {
       const nearSeen = (await localGet([NEAR_KEY]))[NEAR_KEY] || {};
       const freshNear = [];
       for (const [appid, deal] of deals) {
-        const near = !muted[appid] && deal && !(deal.cut >= threshold) && deal.low
+        const near = !muted[appid] && deal && !(deal.cut >= threshold) && deal.low && deal.low.currency === deal.currency
           && SE.alerts.nearLow(deal.price, deal.low.price, nearPct);
         if (!near) { delete nearSeen[appid]; continue; }
         if (SE.alerts.shouldAnnounceNear(nearSeen[appid], deal.price)) freshNear.push([appid, deal]);
@@ -453,6 +527,7 @@ async function handleFreePromoPoll() {
   try {
     const country = await getCountry(settings);
     const r = await doFetchJson({
+      priority: 'background',
       url: `https://store.steampowered.com/api/featuredcategories?cc=${country}&l=english`,
       cacheKey: `featured:${country}`, ttl: 60
     });
@@ -463,13 +538,12 @@ async function handleFreePromoPoll() {
     const SEEN_KEY = 'se_seen_free_promos';
     const seen = new Set((await localGet([SEEN_KEY]))[SEEN_KEY] || []);
     let notified = 0;
+    // Three at a time; the rest stay unseen and come on the next run, not marked seen without a word.
     for (const item of freebies) {
-      if (seen.has(item.id)) continue;
+      if (seen.has(item.id) || notified >= 3) continue;
       seen.add(item.id);
-      if (notified < 3) {
-        notify(appNotificationId(item.id), t('notifFreePromo'), item.name);
-        notified++;
-      }
+      notify(appNotificationId(item.id), t('notifFreePromo'), item.name);
+      notified++;
     }
     chrome.storage.local.set({ [SEEN_KEY]: [...seen].slice(-300) });
   } catch (e) {
@@ -487,7 +561,7 @@ async function handlePriceAlertPoll() {
   if (!settings.notifyStorePriceAlerts) return;
   try {
     const targets = (await localGet(['se_wishlist_targets'])).se_wishlist_targets || {};
-    const appids = Object.keys(targets).filter((a) => Number(targets[a]) > 0).slice(0, MAX_POLLED_APPS);
+    const appids = Object.keys(targets).filter((a) => SE.targets.read(targets[a])).slice(0, MAX_POLLED_APPS);
     if (!appids.length) return;
 
     const country = await getCountry(settings);
@@ -496,17 +570,22 @@ async function handlePriceAlertPoll() {
     const muted = (await localGet([MUTED_KEY]))[MUTED_KEY] || {};
     const NOTIFIED_KEY = 'se_price_alert_notified';
     const notifiedState = (await localGet([NOTIFIED_KEY]))[NOTIFIED_KEY] || {};
+    const adopt = {}; // targets from before 2.0.0 get the currency they are first compared in
     let sent = 0;
 
     for (const [appid, deal] of deals) {
       if (deal?.price == null || muted[appid]) continue;
-      const target = Number(targets[appid]);
-      if (deal.price <= target) {
+      const target = SE.targets.read(targets[appid]);
+      const state = SE.targets.check(target, deal.price, deal.currency);
+      // Another currency (the store country changed): paused, and the store page and wishlist say so.
+      if (state === 'otherCurrency' || state === 'unknown') continue;
+      if (!target.currency) adopt[appid] = { amount: target.amount, currency: deal.currency };
+      if (state === 'hit') {
         if (!notifiedState[appid]) {
           // Over this run's cap: leave it un-flagged so the next run reports it.
           if (sent >= 3) continue;
           notify(appNotificationId(appid), t('notifPriceAlert'),
-            withGameName(deal.title, t('notifPriceAlertMsg', money(deal.price, deal.currency), deal.shop || 'Steam', target)));
+            withGameName(deal.title, t('notifPriceAlertMsg', money(deal.price, deal.currency), deal.shop || 'Steam', money(target.amount, deal.currency))));
           sent++;
         }
         notifiedState[appid] = true;
@@ -515,6 +594,12 @@ async function handlePriceAlertPoll() {
       }
     }
     chrome.storage.local.set({ [NOTIFIED_KEY]: notifiedState });
+    if (Object.keys(adopt).length) {
+      // Read again: a target may have been changed while the prices were on their way.
+      const now = (await localGet([SE.targets.KEY]))[SE.targets.KEY] || {};
+      for (const [a, t2] of Object.entries(adopt)) { const c = SE.targets.read(now[a]); if (c && !c.currency && c.amount === t2.amount) now[a] = t2; }
+      await chrome.storage.local.set({ [SE.targets.KEY]: now });
+    }
   } catch (e) {
     console.warn('[SE] price-alert poll failed', e);
   }

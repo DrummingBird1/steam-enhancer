@@ -2,6 +2,15 @@
   'use strict';
   const SE = global.SteamEnhancer || (global.SteamEnhancer = {});
 
+  // What a bundle's games cost one by one, or null unless every one of them has a price in the page's currency: a sum
+  // with a game missing would call a good bundle a bad one.
+  SE.prices = {
+    sumSeparately(prices, expected, currency) {
+      if (!currency || prices.length !== expected || prices.some((p) => !p || !Number.isFinite(p.price) || p.currency !== currency)) return null;
+      return prices.reduce((a, p) => a + p.price, 0);
+    }
+  };
+
   // Resolve a Steam appid → an ITAD price summary (current low + Steam's own
   // historical low). Returns null on any failure, or the string 'needsItadKey'
   // specifically when no IsThereAnyDeal API key is configured (Options → Region),
@@ -34,6 +43,9 @@
       return null;
     }
   };
+
+  // IsThereAnyDeal asks for a visible link wherever its data is shown.
+  SE.itadCredit = (slug) => SE.el('a', { href: slug ? `${SE.itad.SITE}game/${encodeURIComponent(slug)}/info/` : SE.itad.SITE, target: '_blank', rel: 'noopener', class: 'se-link' }, SE.t('itadCredit'));
 
   // Batched variant for list pages (search/wishlist): resolves many appids'
   // ITAD ids in parallel (each cached 24h individually, so repeat visits are

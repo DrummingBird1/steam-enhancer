@@ -68,7 +68,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 button.danger { background: linear-gradient(to bottom, #ad4848 5%, #7a3434 95%); }
 button.ghost { background: #22394d; font-weight: 400; padding: 6px 10px; }
 
-footer { color: #6c7480; font-size: 12px; text-align: center; padding: 8px 24px 24px; }
+footer { color: #8f98a0; font-size: 12px; text-align: center; padding: 8px 24px 24px; }
 footer p { margin: 2px 0; }
 footer h2 { margin: 0 0 6px; font-size: 13px; color: #66c0f4; }
 footer .support { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-bottom: 14px; font-size: 13px; }
@@ -80,3 +80,8 @@ footer .support { display: flex; flex-wrap: wrap; justify-content: center; gap: 
 }
 
 .report-box textarea.report { white-space: pre-wrap; min-height: 12em; }
+
+/* Keyboard shortcuts */
+.shortcuts { list-style: none; padding: 0; margin: 0 0 8px; }
+.shortcuts li { margin: 4px 0; }
+.shortcuts kbd { display: inline-block; min-width: 7em; padding: 1px 6px; border: 1px solid var(--line, #3d5a73); border-radius: 4px; font: 12px ui-monospace, monospace; text-align: center; }

@@ -109,10 +109,11 @@
     // Prices come back in `currency` (a Steam currency id). Defaults to the
     // user's wallet currency, so values line up with what the market charges
     // and pays out — see SE.walletCurrency in currency.js.
-    async marketPriceOverview(appid, market_hash_name, country = 'US', currency) {
+    // `fresh` skips the 30-minute cache (a price someone is about to act on).
+    async marketPriceOverview(appid, market_hash_name, country = 'US', currency, { fresh = false, priority } = {}) {
       if (currency == null) currency = (await SE.walletCurrency()).id;
       const url = `https://steamcommunity.com/market/priceoverview/?appid=${encodeURIComponent(appid)}&country=${encodeURIComponent(country)}&currency=${encodeURIComponent(currency)}&market_hash_name=${encodeURIComponent(market_hash_name)}`;
-      return SE.bg({ type: 'fetchJson', url, cacheKey: `mkt:${appid}:${market_hash_name}:${currency}`, ttl: 30 });
+      return SE.bg({ type: 'fetchJson', url, cacheKey: `mkt:${appid}:${market_hash_name}:${currency}`, ttl: 30, fresh, priority });
     },
 
     // Order-book depth for a single listing (Valve's own market page calls this
@@ -129,12 +130,12 @@
     // order-book id, so it works on the Beta page and the classic one alike;
     // `currency` is the session's wallet currency — callers that move money
     // must check it against SE.walletCurrency() before using the cents.
-    async orderBook(appid, market_hash_name) {
+    async orderBook(appid, market_hash_name, { fresh = false, priority } = {}) {
       const qp = encodeURIComponent(JSON.stringify([Number(appid), market_hash_name]));
       return SE.bg({
         type: 'fetchJson',
         url: `https://steamcommunity.com/market/orderbook?q=Load&qp=${qp}`,
-        cacheKey: `orderbook:${appid}:${market_hash_name}`, ttl: 2, reduce: 'orderbook'
+        cacheKey: `orderbook:${appid}:${market_hash_name}`, ttl: 2, reduce: 'orderbook', fresh, priority
       });
     },
 
@@ -208,6 +209,17 @@
       });
     },
 
+    // One page (100) of a game's reviews, most helpful first, all languages: the same JSON the store page's own
+    // review section loads. Reduced in the service worker to SE.reviewSample.reduce ({ h, n, list }). Used for
+    // price per hour, the review filter and the most helpful review.
+    async reviewSample(appid) {
+      return SE.bg({
+        type: 'fetchJson',
+        url: `https://store.steampowered.com/ajaxappreviews/${encodeURIComponent(appid)}?filter=all&cursor=*&language=all&purchase_type=all&review_type=all&num_per_page=100`,
+        cacheKey: `revsample:${appid}`, ttl: 60 * 6, reduce: 'reviewSample'
+      });
+    },
+
     // Monthly/daily recommendation-count rollups Steam uses for its own review
     // graph. Verified live: { results: { rollups: [...], recent: [...] } },
     // each point has { date, recommendations_up, recommendations_down }.
@@ -242,6 +254,14 @@
         type: 'fetchJson',
         url: `https://api.steampowered.com/ISteamUser/ResolveVanityURL/v1/?key=${encodeURIComponent(key)}&vanityurl=${encodeURIComponent(vanity)}`,
         cacheKey: `vanity:${vanity}`, ttl: 60 * 24 * 7
+      });
+    },
+    // A whole library with playtime, for the library page. Same call as ownedGames, kept in another form.
+    async library(steamid64, key) {
+      return SE.bg({
+        type: 'fetchJson',
+        url: `https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/?key=${encodeURIComponent(key)}&steamid=${encodeURIComponent(steamid64)}&include_played_free_games=true&include_appinfo=true`,
+        cacheKey: `library2:${steamid64}`, ttl: 60, reduce: 'library'
       });
     },
     async ownedGames(steamid64, key) {

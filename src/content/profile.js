@@ -18,6 +18,13 @@
     const vanityMatch = profileLink.match(/\/id\/([^/]+)/);
     return steamIdMatch?.[1] || vanityMatch?.[1] || null;
   }
+  // The numeric id, which other sites need: a vanity name in its place opened someone else's page or none at all.
+  function numericId() {
+    const fromUrl = resolveId();
+    if (/^7656\d{13}$/.test(fromUrl || '')) return fromUrl;
+    const script = SE.$$('script:not([src])').map((s) => s.textContent.match(/g_rgProfileData\s*=\s*\{[^;]*?"steamid":"(7656\d{13})"/)?.[1]).find(Boolean);
+    return script || null; // a [data-steamid] elsewhere on the page can be a friend or a commenter
+  }
 
   function panelBody() {
     let body = SE.$('#se-profile-panel-body');
@@ -35,7 +42,7 @@
   }
 
   function addProfileLinks() {
-    const id = resolveId();
+    const id = numericId();
     const body = panelBody();
     if (!id || !body) return;
     body.appendChild(SE.el('div', { class: 'se-row' },
@@ -64,8 +71,10 @@
     const daysAgo = Math.round((Date.now() - snap.ts) / 86400000);
     body.appendChild(SE.el('div', { class: 'se-row' },
       SE.el('span', { class: 'se-label' }, SE.t('libraryLastSeen')),
-      `${snap.gameCount} ${SE.t('gamesWord')} · ${Math.round(snap.totalMinutes / 60).toLocaleString()} ${SE.t('hoursTotal')}`,
-      snap.value != null ? ` · ≈ ${snap.value.toFixed(2)} ${SE.t('atCurrentPrices')}` : '',
+      `${snap.gameCount} ${SE.t('gamesWord')}`,
+      // The new library page has no hours to read, so there may be none.
+      Number.isFinite(snap.totalMinutes) ? ` · ${Math.round(snap.totalMinutes / 60).toLocaleString()} ${SE.t('hoursTotal')}` : '',
+      snap.known ? ` · ${SE.t('libValueKnown', SE.formatMoney(snap.known.value, snap.known.currency), snap.known.priced, snap.known.total)}` : '',
       daysAgo > 0 ? SE.el('span', { class: 'se-muted' }, ` (${daysAgo}d ago)`) : ''
     ));
   }
@@ -79,7 +88,7 @@
     const id = resolveId();
     const body = panelBody();
     if (!id || !body) return;
-    const base = `https://steamcommunity.com/profiles/${id}`;
+    const base = `https://steamcommunity.com/${/^7656\d{13}$/.test(id) ? 'profiles' : 'id'}/${id}`;
     body.appendChild(SE.el('div', { class: 'se-row' },
       SE.el('span', { class: 'se-label' }, SE.t('mediaLabel')),
       SE.el('a', { href: `${base}/screenshots/`, target: '_blank', rel: 'noopener', class: 'se-link' }, 'Screenshots'),

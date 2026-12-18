@@ -67,12 +67,13 @@
   // The text of the report. Whatever is in here, the user reads before copying.
   function diagnostics({ version, userAgent, language, settings, defaults, misses, now }) {
     const ua = String(userAgent || '');
-    const chrome = (ua.match(/Chrome\/([\d.]+)/) || [])[1] || 'unknown';
+    const b = [['Edge', /Edg\/([\d.]+)/], ['Firefox', /Firefox\/([\d.]+)/], ['Chrome', /Chrome\/([\d.]+)/]].find(([, re]) => re.test(ua));
+    const browser = b ? `${b[0]} ${ua.match(b[1])[1]}` : 'Unknown browser';
     const os = (ua.match(/Windows|Macintosh|CrOS|Linux|Android/) || ['unknown'])[0];
     const changed = changedFromDefaults(settings, defaults);
     const lines = [
       `Steam Enhancer ${version}`,
-      `Chrome ${chrome} on ${os}`,
+      `${browser} on ${os}`,
       `UI language: ${language || 'unknown'}`,
       `IsThereAnyDeal key set: ${settings && settings.itadApiKey ? 'yes' : 'no'}`,
       `Steam Web API key set: ${settings && settings.steamWebApiKey ? 'yes' : 'no'}`,
@@ -80,7 +81,7 @@
     ];
     const list = Array.isArray(misses) ? misses : [];
     if (list.length) {
-      lines.push('Recent problems (a tool could not find its place on the page):');
+      lines.push('Recent problems (a tool could not find its place on the page, or a service sent a page instead of data):');
       for (const m of list) {
         const day = new Date(m.ts || now || 0).toISOString().slice(0, 10);
         lines.push(`- ${m.feature} on ${m.page}${m.count > 1 ? ` (x${m.count})` : ''}, last ${day}`);

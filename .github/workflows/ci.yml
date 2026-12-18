@@ -23,6 +23,9 @@ jobs:
       - name: Manifest and i18n consistency
         run: node scripts/check-manifest.js
 
+      - name: Store descriptions (one per locale, links, no Markdown)
+        run: node scripts/check-descriptions.js
+
       - name: Locale files match scripts/gen-locales.js
         run: |
           node scripts/gen-locales.js

@@ -1,0 +1,67 @@
+#!/usr/bin/env node
+// Store descriptions (store-assets/descriptions/<locale>.txt): one per locale in _locales, every required link,
+// no Markdown (Chrome and Edge show plain text), within the stores' length limits, and the expected sections.
+// Exits 1 on the first run with any problem.
+'use strict';
+const fs = require('fs');
+const path = require('path');
+
+const root = path.join(__dirname, '..');
+const dir = path.join(root, 'store-assets', 'descriptions');
+const version = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8')).version;
+
+const LINKS = [
+  'https://solvaris-website.pages.dev/projects/steam-enhancer/',
+  'https://solvaris-website.pages.dev/',
+  'https://github.com/DrummingBird1/steam-enhancer/blob/main/store-assets/privacy-policy.md',
+  'https://github.com/DrummingBird1/steam-enhancer/issues',
+  'https://ko-fi.com/solvaris1',
+  'https://buymeacoffee.com/solvaris',
+  'https://www.patreon.com/c/Solvaris',
+];
+const MARKDOWN = [
+  [/^\s{0,3}#{1,6}\s/m, 'a # heading'],
+  [/\*\*|__/, 'bold markers'],
+  [/\[[^\]\n]*\]\([^)\n]*\)/, 'a [text](link)'],
+  [/`/, 'a backtick'],
+  [/^\s*[-*+]\s/m, 'a Markdown list item (use •)'],
+  [/^\s*>/m, 'a quote'],
+  [/^\s*(-{3,}|\*{3,})\s*$/m, 'a rule line'],
+];
+const PRIVATE = [
+  [/[\w.+-]+@[\w-]+\.[a-z]{2,}/i, 'an email address'],
+  [/\b[A-Z]:[\\/]/, 'a drive path'],
+  [/\\Users\\|\/Users\//i, 'a user folder'],
+];
+// Edge: 250 to 10,000 characters. Chrome allows 16,000; AMO more. The tightest one wins.
+const MIN = 250, MAX = 10000;
+const SECTIONS = ['🔒', '🆕', '🔗'];
+
+const problems = [];
+const locales = fs.readdirSync(path.join(root, '_locales')).filter((d) => fs.statSync(path.join(root, '_locales', d)).isDirectory());
+for (const loc of locales) {
+  const file = path.join(dir, `${loc}.txt`);
+  if (!fs.existsSync(file)) { problems.push(`${loc}: no store-assets/descriptions/${loc}.txt`); continue; }
+  const text = fs.readFileSync(file, 'utf8');
+  const say = (m) => problems.push(`${loc}: ${m}`);
+  for (const l of LINKS) if (!text.includes(l)) say(`missing link ${l}`);
+  for (const [re, what] of MARKDOWN) if (re.test(text)) say(`Markdown: ${what}`);
+  for (const [re, what] of PRIVATE) if (re.test(text)) say(`private detail: ${what}`);
+  const n = [...text].length;
+  if (n < MIN || n > MAX) say(`${n} characters (stores take ${MIN} to ${MAX})`);
+  for (const s of SECTIONS) if (!text.includes(`\n${s} `)) say(`no ${s} section`);
+  if (!text.includes(version)) say(`"new in" does not name version ${version}`);
+  const news = text.split(/\n🆕 [^\n]*\n/)[1]?.split(/\n\n/)[0] || '';
+  const lines = news.split('\n').filter((l) => l.startsWith('• ')).length;
+  if (lines < 3 || lines > 5) say(`"new in" has ${lines} lines (3 to 5)`);
+  if (/^\s*$/.test(text.split('\n')[0])) say('does not open with a sentence');
+}
+for (const f of fs.readdirSync(dir)) {
+  if (!locales.includes(f.replace(/\.txt$/, ''))) problems.push(`${f}: no such locale in _locales`);
+}
+
+if (problems.length) {
+  for (const p of problems) console.error(`FAIL  ${p}`);
+  process.exit(1);
+}
+console.log(`OK  store descriptions: ${locales.length} locales (${locales.join(', ')}), ${LINKS.length} links each, no Markdown.`);

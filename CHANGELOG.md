@@ -5,6 +5,128 @@ All notable changes to Steam Enhancer are documented here. Versions follow the
 
 ## [Unreleased]
 
+## [2.0.0] — Clear Deal
+
+Steam Enhancer now shows and calculates; it no longer lists anything for sale.
+What was checked and how is in `docs/PLAN-2.0.0.md`. Nothing was checked in a
+signed-in Steam account yet; `docs/TESTING-2.0.0.md` is the list for that.
+
+### Removed
+- **Quick sell, instant sell, selling several items at once and list-at-median.**
+  With a missing market price they could use 0.03, and one click could list a
+  whole stack. The extension no longer contains any request that lists an item.
+- Removing a whole selection of listings at once.
+- The "what's new" box on Steam pages: the what's-new page replaces it.
+
+### Added
+- **Sell desk** (inventory): the cheapest listing, the highest buy order, what
+  the buyer would pay, the fee and what you would receive, with the quantity in
+  plain sight (1, not the whole stack). You sell in Steam's own window.
+- **Trade offers: what changed since you looked**, including an item replaced by
+  another copy with the same name. A change locks Steam's button again.
+- **Firefox and Edge packages** next to the Chrome one, from the same commit.
+- A new icon: an S drawn as a price step line, with a plus. Simpler drawings at
+  16 and 32 px keep it sharp in the toolbar.
+- The library page counts all games and playtime with your own Steam Web API key.
+- The popup says when the browser has taken away access to Steam, and offers to
+  allow it again.
+- Prices and lows from IsThereAnyDeal carry a visible link to it.
+- **What's new after every update.** Each update, a patch too, opens a page
+  from the package with what is new, changed and fixed, and the toolbar popup
+  shows a short summary until you close it. A first install opens a welcome
+  page. The popup, the settings and that page link to the project page and
+  to Ko-fi, Buy Me a Coffee and Patreon.
+- **Wishlist: cheaper since your last visit**, kept in this browser, and a
+  minimum discount filter.
+- **Market ledger**: the rows of your own market history that you open are
+  summed per item and per month, with fees from your wallet's rules and a CSV
+  export. Kept in this browser; nothing is requested for it.
+- **Library insights** with your own Steam Web API key: backlog, most played,
+  what to play next and a CSV export.
+- Trade offers show both sides side by side: items, known value and how many
+  days Steam would hold them.
+- Compact mode (Settings, Advanced).
+- **Price per hour** on store pages: from your own hours when you own the game
+  (your Steam Web API key), otherwise from the median playtime of the
+  reviewers in one page of Steam's reviews. It says which. The wishlist can
+  sort by it for games whose page you opened, and by the lowest price seen.
+- **Recent and all-time reviews side by side** on store pages, with the
+  difference when it is 5 points or more.
+- **Wishlist deal digest**: several new deals in one check make one
+  notification that lists them, instead of one per game.
+- **Backlog board** in the library insights: never played, under an hour,
+  played this year, finished and set aside. Sort it, and mark a game finished
+  or set aside; the marks stay in this browser and go into the CSV.
+- **Keyboard shortcuts** in Settings: the current ones, and a button to change
+  them. Their names are now translated.
+- The market ledger dates every row: the year comes from the order of the
+  rows (newest first), and month names are read in English, German, Russian,
+  Portuguese and Hebrew.
+
+### Changed
+- **API keys stay in this browser.** They are copied to local storage on
+  update, and a backup leaves them out unless you tick the box for it. A key
+  that 1.x had already put in synced storage stays there for now, so another
+  computer that has not updated yet keeps its keys; clearing the key removes
+  that copy, and a later version removes it for good.
+- **Price targets remember their currency.** A target in another currency than
+  the store's is paused and says so, instead of being compared as a bare number.
+- Market prices, game prices, IsThereAnyDeal and friends' libraries each have a
+  queue with a pause between requests. When one of them asks to slow down, its
+  queue waits, also after the extension restarts, and the page says until when. Tile prices in the inventory load only when you ask for them.
+- Inventory value is the sum of the prices Steam gave ("priced 37 of 412"), not
+  an estimate from 25 items.
+- My listings: one press removes one listing, after a question with its name and
+  price.
+- The hold button works with mouse, touch, Space and Enter, and opens Steam's
+  button only when you let go.
+- The Ko-fi link (popup, settings, what's-new page, README) points to
+  `https://ko-fi.com/solvaris1`, the same page as the Solvaris site.
+- Store pictures: the English set moved to `store-assets/localized/en/`, next to
+  the other four languages; the icon and the Edge logo stay in `store-assets/`.
+
+### Fixed
+- Market item pages: the tools ask about the right item again. Steam now puts a
+  short code in the address of an item page instead of its name; the name is
+  now read from the page itself.
+- The trade summary sits above both sides of the trade again, as it did on
+  Steam's older trade page.
+- Wishlist, price-target and free-game checks and cache clean-up run on time.
+  Every browser start used to restart their clocks, so a browser used for less
+  than an hour at a time never checked.
+- When local storage gets full, old cached answers make room. Your notes,
+  targets and histories are no longer the ones that fail to save.
+- Several store tabs opened at once no longer overwrite each other's price
+  history or hours played.
+- Going back to an older version no longer opens the what's-new page, and a
+  what's-new page due at browser start waits for the first window instead of
+  being lost. Restoring a backup no longer brings back a closed update summary.
+- More than three free games at once: the rest are announced on the next check
+  instead of being skipped.
+- The review filter and the most helpful review work again. Steam now draws its
+  review section with React, and the old review cards are gone. Both now use a
+  sample of 100 reviews (the same data that section loads) and show their
+  results next to it, without changing Steam's own list. Price per hour uses
+  the same sample.
+- The extension's internal page events no longer carry any settings.
+- The undercut tool no longer takes your own listing or buy order for the lowest
+  listing.
+- A bundle is compared with separate prices only when every game has a price in
+  the same currency. Deals in different currencies are no longer compared.
+- A request that never ends is dropped after 20 seconds, so it can't hold up the
+  others.
+- The hold button is there as soon as the trade page opens.
+- An item without a market price is "unknown" and gets no amount. In trade
+  offers it counts as "no price", and values are multiplied by the quantity.
+- Fees follow the wallet on the page (lowest price, price step, fee rates).
+  Without them no net amount is shown.
+- A web page that arrives where data was expected (a sign-in page, for example)
+  is no longer remembered as an answer.
+- Filtering and sorting a large inventory no longer searches the whole list for
+  every tile.
+- Contrast, underlined links, and names for the chart, the sort menu and the
+  report text for screen readers.
+
 ## [1.6.1] — Solvaris and support links
 
 - "More from Solvaris" link in the popup and on the options page, and Ko-fi,

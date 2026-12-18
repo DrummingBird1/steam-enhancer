@@ -1,0 +1,59 @@
+{
+  "sync": {
+    "se_settings_v1": {
+      "countryOverride": "de",
+      "itadApiKey": "itad-example",
+      "steamWebApiKey": "steam-example",
+      "enableQuickSell": false,
+      "notifyStorePriceAlerts": true,
+      "wishlistDealThreshold": 40
+    }
+  },
+  "local": {
+    "se_wishlist_targets": {
+      "620": 9.99,
+      "400": 5
+    },
+    "se_notes_v1": {
+      "620": "a note"
+    },
+    "se_blocklist_v1": [
+      "10"
+    ],
+    "se_settings_local_v1": {
+      "customCss": ".x{color:red}"
+    },
+    "se_price_history_v1": {
+      "620": {
+        "price": 9.99,
+        "currency": "EUR",
+        "ts": 1750000000000,
+        "series": [
+          [
+            1750000000000,
+            9.99
+          ]
+        ]
+      }
+    },
+    "se_trade_history_v1": {
+      "76561190000000002": [
+        {
+          "ts": 1750000000000,
+          "yourCount": 1,
+          "theirCount": 2,
+          "yourVal": 3,
+          "theirVal": 4
+        }
+      ]
+    },
+    "se_alert_history": [
+      {
+        "title": "t",
+        "message": "m",
+        "ts": 1750000000000,
+        "read": false
+      }
+    ]
+  }
+}

@@ -1,7 +1,6 @@
-// Pure Steam Community Market helpers for Market Pro (quick/instant sell,
-// my-listings check). Integer cents of the wallet currency throughout; "buyer"
-// prices are what the market shows, "receive" what the seller gets after fees
-// (see SE.marketFees in utils.js). No DOM, no chrome.* — unit-tested.
+// Pure Steam Community Market helpers (my-listings check, parsing). Integer
+// cents of the wallet currency throughout; "buyer" prices are what the market
+// shows, "receive" what the seller gets after fees (see wallet-rules.js). No DOM, no chrome.* — unit-tested.
 (function (global) {
   'use strict';
   const SE = global.SteamEnhancer || (global.SteamEnhancer = {});
@@ -9,20 +8,6 @@
   const cents = (v) => (v == null || !Number.isFinite(v) ? null : Math.round(v * 100));
 
   SE.marketMath = {
-    // Quick sell: one cent under the cheapest listing, never below the 3-cent
-    // market minimum. null if there's no listing to undercut.
-    quickSellBuyerCents(lowestBuyerCents) {
-      if (!Number.isFinite(lowestBuyerCents) || lowestBuyerCents <= 0) return null;
-      return Math.max(3, lowestBuyerCents - 1);
-    },
-
-    // Instant sell: list at exactly the highest buy order, which Steam fills
-    // immediately. null if nobody has a buy order up.
-    instantSellBuyerCents(highestBuyOrderCents) {
-      const c = Number(highestBuyOrderCents);
-      return Number.isFinite(c) && c >= 3 ? c : null;
-    },
-
     // My listing vs the market's cheapest: 'lowest' when mine is (one of) the
     // cheapest, 'undercut' when someone lists below me, by `byCents`.
     listingStatus(myBuyerCents, lowestBuyerCents) {
@@ -47,8 +32,8 @@
       return m ? m[1] : null;
     },
 
-    // Mass-list with "keep N of each": which items, and how many of each
-    // stack, to list so that `keep` copies of every item name stay in the
+    // Choosing spare copies with "keep N of each": which items, and how many of each
+    // stack, are spare so that `keep` copies of every item name stay in the
     // inventory. items: [{ market_hash_name, amount, … }]. The copies held back
     // come from the first stacks seen. Returns [{ item, amount }], amount > 0.
     selectForListing(items, keep) {
@@ -107,6 +92,23 @@
       return { appid: m[1], name };
     },
 
-    cents
+    cents,
+
+    // The item of a market page, from the data Steam puts in the page (<script id="valve-ssr-data">). Today's item
+    // pages swap the address for a short code (/market/listings/730/G18F91F3004), so the name in the address is no
+    // longer the item's market name. → { appid, name, code } (code: the short one in the address) or null.
+    itemFromPageData(text) {
+      let data;
+      try { data = JSON.parse(text); } catch { return null; }
+      for (const part of Array.isArray(data?.loaderData) ? data.loaderData : []) {
+        let o = part;
+        if (typeof part === 'string') { try { o = JSON.parse(part); } catch { continue; } }
+        const name = o?.initialSelectedBucketID;
+        const appid = o?.appid ?? o?.listingQuery?.appid;
+        const code = typeof o?.listingQuery?.strItemName === 'string' ? o.listingQuery.strItemName : null;
+        if (typeof name === 'string' && name && appid != null && /^\d+$/.test(String(appid))) return { appid: String(appid), name, code };
+      }
+      return null;
+    }
   };
 })(globalThis);

@@ -12,7 +12,17 @@
     body.appendChild(row);
     const sum = await SE.priceSummary(appid, SE.ctx.country);
     row.innerHTML = '';
-    if (sum === 'needsItadKey') { row.appendChild(itadKeyNotice()); return; }
+    if (sum === 'needsItadKey') {
+      // Works without a key: the lowest price this browser has seen on its own visits. Not the historical low.
+      const cur = SE.detectSteamCurrency();
+      const series = cur ? (await SE.priceHistory.get(appid, cur))?.series || [] : [];
+      if (series.length) {
+        const low = series.reduce((a, b) => (b[1] < a[1] ? b : a));
+        row.appendChild(SE.el('div', null, SE.t('lowestSeen', new Date(series[0][0]).toISOString().slice(0, 10), SE.formatMoney(low[1], cur))));
+      }
+      row.appendChild(itadKeyNotice());
+      return;
+    }
     if (sum === 'unavailable') { row.appendChild(SE.el('span', { class: 'se-muted' }, SE.t('itadUnavailable'))); return; }
     if (!sum) { row.appendChild(SE.el('span', { class: 'se-muted' }, SE.t('noDealData'))); return; }
     // "Lowest current price" and "Historical low" are separate settings.
@@ -20,7 +30,7 @@
     if (cur) {
       const dispRow = SE.el('div', null,
         SE.el('span', { class: 'se-label' }, SE.t('lowestNow')),
-        SE.el('a', { href: cur.url, target: '_blank', rel: 'noopener', class: 'se-link' },
+        SE.el(cur.url ? 'a' : 'span', cur.url ? { href: cur.url, target: '_blank', rel: 'noopener', class: 'se-link' } : null,
           `${SE.formatMoney(cur.price, cur.currency || 'USD')} @ ${cur.shop}` + (cur.cut ? ` (-${cur.cut}%)` : ''))
       );
       row.appendChild(dispRow);
@@ -62,6 +72,8 @@
     const regions = SE.currency.parseRegionList(settings?.regionalCountries, REGIONS);
     for (const cc of [...new Set([mine, ...regions])]) {
       const r = await SE.api.appDetails(appid, cc);
+      // A refused request is not "not sold there": say so instead of showing a table with holes in it.
+      if (r?.rateLimited) { out.textContent = SE.t('steamBusy', new Date(r.retryAt || Date.now() + 60_000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })); return; }
       const po = r?.data?.[appid]?.data?.price_overview;
       if (!po || !Number.isFinite(po.final)) { rows.push({ cc, amount: null }); continue; }
       const local = po.final / 100;
@@ -118,6 +130,7 @@
 
     body.appendChild(SE.el('div', { class: 'se-row se-label' }, SE.t('priceHistoryLabel')));
     body.appendChild(SE.priceChart(points, { currency, note }));
+    if (!note) body.appendChild(SE.el('div', { class: 'se-row se-muted' }, SE.itadCredit(game.slug)));
     if (stats) {
       const day = (t) => new Date(t).toISOString().slice(0, 10);
       const text = stats.dropIsCurrent ? SE.t('priceStatsDropped', day(stats.lastDropAt), stats.lastDropDaysAgo)
@@ -136,7 +149,7 @@
   async function addBundleSavings(appid, settings) {
     const bundleBoxes = SE.$$('.game_area_purchase_bundle, .game_area_purchase_game[data-ds-bundleid], .bundle_base_page_content');
     if (!bundleBoxes.length) return;
-    const country = SE.ctx.country;
+    const country = SE.ctx.country, pageCurrency = SE.detectSteamCurrency();
 
     for (const box of bundleBoxes.slice(0, 2)) {
       const bundlePriceEl = box.querySelector('.discount_final_price, .price, .game_purchase_price');
@@ -146,20 +159,21 @@
       const subIds = SE.$$('[data-ds-appid]', box)
         .map(el => el.getAttribute('data-ds-appid'))
         .filter((id, i, arr) => id && arr.indexOf(id) === i);
-      if (subIds.length < 2) continue;
+      if (subIds.length < 2 || subIds.length > 12) continue;
 
-      let sum = 0, resolved = 0;
-      for (const id of subIds.slice(0, 12)) {
-        const r = await SE.api.appDetails(id, country);
-        const po = r?.data?.[id]?.data?.price_overview;
-        if (po?.final) { sum += po.final / 100; resolved++; }
+      const prices = [];
+      for (const id of subIds) {
+        const po = (await SE.api.appDetails(id, country))?.data?.[id]?.data?.price_overview;
+        prices.push(po ? { price: po.final / 100, currency: po.currency } : null);
+        if (!po) break;
       }
-      if (resolved < 2) continue;
+      const sum = SE.prices.sumSeparately(prices, subIds.length, pageCurrency);
+      if (sum == null) continue;
 
       const diff = sum - bundlePrice;
       panelBody()?.appendChild(SE.el('div', { class: 'se-row' },
         SE.el('span', { class: 'se-label' }, SE.t('bundleMath')),
-        `${resolved} ${SE.t('itemsSeparately')} ≈ ${sum.toFixed(2)} ${SE.t('vsBundle')} ${bundlePrice.toFixed(2)} — `,
+        `${subIds.length} ${SE.t('itemsSeparately')} ≈ ${sum.toFixed(2)} ${SE.t('vsBundle')} ${bundlePrice.toFixed(2)} — `,
         diff > 0.01
           ? SE.tag(`${SE.t('saveWord')} ${diff.toFixed(2)} ${SE.t('inBundle')}`, 'good')
           : SE.tag(SE.t('bundleNotCheaper'), 'ignored')
@@ -176,17 +190,59 @@
     const body = panelBody(); if (!body) return;
     const targets = await new Promise((r) => chrome.storage.local.get(['se_wishlist_targets'], (d) => r(d.se_wishlist_targets || {})));
     const input = SE.el('input', { type: 'number', step: '0.01', min: '0', class: 'se-input', style: { width: '90px' }, placeholder: 'e.g. 9.99' });
-    input.value = targets[appid] != null ? String(targets[appid]) : '';
+    // The hourly check asks for the prices of your country in Options, if you set one. The target has to be in that
+    // currency, not in the one this page happens to show.
+    const chosen = String(SE.ctx.settings.countryOverride || '').trim();
+    const cur = (!chosen && SE.detectSteamCurrency()) || SE.currency.forCountry(SE.ctx.country);
+    const note = SE.el('span', { class: 'se-desk-warn' });
+    const show = (t) => { note.textContent = t?.currency && t.currency !== cur ? ` ${SE.t('targetPaused', t.currency)}` : ''; };
+    const saved = SE.targets.read(targets[appid]);
+    input.value = saved ? String(saved.amount) : '';
+    show(saved);
     input.addEventListener('change', async () => {
       const v = parseFloat(input.value);
       const all = await new Promise((r) => chrome.storage.local.get(['se_wishlist_targets'], (d) => r(d.se_wishlist_targets || {})));
-      if (isFinite(v) && v > 0) all[appid] = v; else delete all[appid];
+      const next = SE.targets.make(v, cur);
+      if (next) all[appid] = next; else delete all[appid];
+      show(next);
       chrome.storage.local.set({ se_wishlist_targets: all });
     });
     body.appendChild(SE.el('div', { class: 'se-row' },
-      SE.el('span', { class: 'se-label' }, SE.t('alertMeAt')), input,
-      SE.el('span', { class: 'se-muted' }, ` (${SE.t('alertCheckedHourly')})`)
+      SE.el('span', { class: 'se-label' }, SE.t('alertMeAt')), input, ` ${cur}`,
+      SE.el('span', { class: 'se-muted' }, ` (${SE.t('alertCheckedHourly')})`), note,
+      SE.ctx.settings.itadApiKey ? null : SE.el('div', null, itadKeyNotice())
     ));
+  }
+
+  // Price per hour: your own hours when you own it (your Steam Web API key), else the median playtime of the
+  // reviewers in one page of Steam's reviews. Says which. Kept per game for the wishlist's sort.
+  async function addPricePerHour(appid, settings) {
+    if (SE.$('#se-per-hour')) return;
+    // The first way to buy the game itself (not a demo), else the first price on the page, as trackPriceDrop reads it.
+    const priceEl = SE.$('.game_area_purchase_game:not(.demo_above_purchase) .discount_final_price, .game_area_purchase_game:not(.demo_above_purchase) .game_purchase_price')
+      || SE.$('.game_purchase_price, .discount_final_price');
+    const price = priceEl ? SE.parsePrice(priceEl.textContent) : null;
+    if (price == null) return;
+    let entry = null;
+    const owned = SE.ctx?.colls?.owned?.has?.(Number(appid)) || SE.ctx?.colls?.owned?.has?.(String(appid));
+    if (owned && settings.steamWebApiKey) {
+      const me = await SE.storePage.ownSteamId(settings.steamWebApiKey);
+      const lib = me ? await SE.api.library(me, settings.steamWebApiKey) : null;
+      const g = lib?.ok ? (lib.data?.games || []).find((x) => String(x[0]) === String(appid)) : null;
+      if (g && g[2] >= 30) entry = { h: Math.round((g[2] / 60) * 10) / 10, src: 'own', n: 1 };
+    }
+    if (!entry) {
+      const r = await SE.api.reviewSample(appid);
+      if (r?.ok && r.data?.h) entry = { h: r.data.h, n: r.data.n, src: 'reviews' };
+    }
+    const per = entry ? SE.playtime.perHour(price, entry.h) : null;
+    const cur = SE.detectSteamCurrency();
+    if (per == null) return;
+    const where = entry.src === 'own' ? SE.t('perHourOwn', entry.h) : SE.t('perHourReviews', entry.h, entry.n);
+    panelBody()?.appendChild(SE.el('div', { class: 'se-row', id: 'se-per-hour' },
+      SE.el('span', { class: 'se-label' }, SE.t('perHour')),
+      SE.el('strong', null, cur ? SE.formatMoney(per, cur) : per.toFixed(2)), ' ', SE.el('span', { class: 'se-muted' }, where)));
+    await SE.updateLocal(SE.playtime.KEY, (box) => SE.playtime.remember(box, appid, entry)).catch((e) => SE.warn('hours not saved', e));
   }
 
   async function trackPriceDrop(appid) {
@@ -203,5 +259,5 @@
     }
   }
 
-  Object.assign(SE.storePage.panels, { addPriceBox, addRegionalPricing, addPriceChart, addBundleSavings, addStorePriceAlert, trackPriceDrop });
+  Object.assign(SE.storePage.panels, { addPricePerHour, addPriceBox, addRegionalPricing, addPriceChart, addBundleSavings, addStorePriceAlert, trackPriceDrop });
 })();
