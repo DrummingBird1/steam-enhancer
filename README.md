@@ -136,7 +136,7 @@ scripts/
   unit-test.js        Pure-logic tests (prices, fees, API parsers, wishlist, chart…) — no network, instant
   check-manifest.js   Manifest file references and i18n keys
   gen-locales.js      Regenerates all _locales/*/messages.json from one source table
-  package.js          Builds the Chrome, Firefox and Edge packages into dist/
+  package.js          Builds the Chrome, Firefox and Edge packages into dist/<browser>/
   e2e/                Tests of the loaded extension in real browsers against a local stand-in for Steam
   store-shots.js      Makes the store images from the extension itself, with invented games and items
 ```

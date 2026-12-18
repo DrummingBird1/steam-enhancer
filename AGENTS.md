@@ -13,7 +13,7 @@ node scripts/check-manifest.js     # manifest file refs + every i18n key used in
 node scripts/check-descriptions.js # store-assets/descriptions: one per locale, all links, no Markdown
 node scripts/gen-locales.js        # regenerate _locales/*/messages.json (then `git diff _locales/` must be what you intended)
 node scripts/smoke-test.js         # live, read-only requests to public Steam endpoints (network)
-node scripts/package.js            # builds dist/steam-enhancer-vX.Y.Z.zip (dist/ is git-ignored)
+node scripts/package.js            # builds dist/{chrome,edge,firefox}/steam-enhancer-<browser>-vX.Y.Z.zip + dist/SHA256SUMS (git-ignored)
 ```
 
 CI (`.github/workflows/ci.yml`) runs the first four on every PR. All must pass before merge.
@@ -42,6 +42,7 @@ Everything tracked is world-readable. Never commit local paths (`C:\Users\…`),
 - Don't push, merge, tag, publish a GitHub release or delete branches unless the maintainer asked for exactly that.
 - Commit messages: short imperative subject, body says *why*. One concern per PR; update `CHANGELOG.md` under `[Unreleased]`.
 - Release (maintainer-driven): bump `version` in `manifest.json` only → CHANGELOG section → `node scripts/package.js` → merge PR → tag `vX.Y.Z` → GitHub release with the ZIP → Chrome Web Store upload (human step). Store texts live in `store-assets/` (EN + `listing/{he,de,ru,pt_BR}.md`).
+- Layout: every store asset (screenshots and promo images per language, logos, icon sources, descriptions, listing texts, privacy policy) lives in `store-assets/`; `icons/` stays where it is because the extension loads it. `dist/` holds only the packages that get uploaded, one folder per browser (`dist/chrome/`, `dist/edge/`, `dist/firefox/`) plus `dist/SHA256SUMS`, nothing else. Older packages and replaced assets move to `archive/<version>/` in the project root (git-ignored): never deleted, never overwritten.
 
 ## Where things stand
 
