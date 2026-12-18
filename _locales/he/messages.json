@@ -1,4 +1,208 @@
 {
+  "whatsNewLink": {
+    "message": "מה חדש"
+  },
+  "wnTitle": {
+    "message": "מה חדש ב-Steam Enhancer {0}"
+  },
+  "wnWelcomeTitle": {
+    "message": "ברוכים הבאים ל-Steam Enhancer"
+  },
+  "wnUpdatedFrom": {
+    "message": "עודכן מ-{0}"
+  },
+  "wnWelcomeBody": {
+    "message": "פתחו דף כלשהו ב-Steam: הכלים מופיעים מעצמם. מחירים מחנויות אחרות דורשים מפתח חינמי, שאפשר להוסיף בהגדרות בכל זמן."
+  },
+  "wnOpenSettings": {
+    "message": "פתיחת ההגדרות"
+  },
+  "wnNewHeading": {
+    "message": "חדש"
+  },
+  "wnChangedHeading": {
+    "message": "השתנה"
+  },
+  "wnFixedHeading": {
+    "message": "תוקן"
+  },
+  "wnFullHistory": {
+    "message": "היסטוריית הגרסאות המלאה"
+  },
+  "wnNewDesk": {
+    "message": "שולחן מכירה במלאי: כמה הקונה משלם, העמלה וכמה תקבלו, החל מכמות 1. הוא רק מחשב; מוכרים בחלון של Steam."
+  },
+  "wnNewTrade": {
+    "message": "הצעות טרייד מראות מה השתנה מאז שהסתכלתם, גם פריט שהוחלף בעותק אחר עם אותו שם, ושינוי נועל שוב את כפתור האישור."
+  },
+  "wnNewWishlist": {
+    "message": "רשימת משאלות: מה הוזל מאז הביקור הקודם, וסינון לפי הנחה מינימלית."
+  },
+  "wnNewLedger": {
+    "message": "יומן שוק: השורות של היסטוריית השוק שלכם שפתחתם מסוכמות לפי פריט ולפי חודש, עם עמלות וייצוא CSV. נשמר רק בדפדפן הזה."
+  },
+  "wnNewLibrary": {
+    "message": "תובנות ספרייה עם מפתח Steam משלכם: משחקים שמחכים, הכי משוחקים, מה לשחק הבא וייצוא CSV."
+  },
+  "wnNewHold": {
+    "message": "הצעות טרייד מראות כמה ימים Steam יעכב את הפריטים."
+  },
+  "wnNewCompact": {
+    "message": "מצב קומפקטי לחלוניות וסרגלים קטנים יותר (הגדרות, מתקדם)."
+  },
+  "wnNewBrowsers": {
+    "message": "חבילות ל-Firefox ול-Edge לצד Chrome."
+  },
+  "wnChangedKeys": {
+    "message": "מפתחות API נשארים בדפדפן הזה ולא נכנסים לגיבוי אלא אם מסמנים."
+  },
+  "wnChangedTargets": {
+    "message": "מחירי יעד זוכרים את המטבע, ויעד במטבע אחר מושהה במקום להיות מושווה כמספר."
+  },
+  "wnChangedPacing": {
+    "message": "בקשות לשירותים העמוסים ממתינות זו לזו, ונעצרות כש-Steam מבקש להאט."
+  },
+  "wnChangedValue": {
+    "message": "שווי המלאי והספרייה הוא סכום של מחירים אמיתיים (\"תומחרו 37 מתוך 412\"), לא הערכה."
+  },
+  "wnFixedUnknown": {
+    "message": "פריט בלי מחיר שוק מוצג כ\"לא ידוע\" ולא מקבל סכום."
+  },
+  "wnFixedFees": {
+    "message": "העמלות לפי הארנק שבעמוד. בלי הנתונים שלו לא מוצג סכום נטו."
+  },
+  "wnFixedUndercut": {
+    "message": "כלי העקיפה כבר לא מתבלבל עם ההצעה או הזמנת הקנייה שלכם."
+  },
+  "popupUpdated": {
+    "message": "עודכן לגרסה {0}"
+  },
+  "popupCloseSummary": {
+    "message": "סגירת תקציר העדכון"
+  },
+  "popupSum1": {
+    "message": "שולחן מכירה: רואים כמה תקבלו לפני שמוכרים. התוסף לא מציע שום דבר למכירה."
+  },
+  "popupSum2": {
+    "message": "הצעות טרייד: מה השתנה מאז שהסתכלתם, וימי עיכוב."
+  },
+  "popupSum3": {
+    "message": "מה הוזל ברשימת המשאלות מאז הביקור הקודם, יומן שוק, תובנות ספרייה."
+  },
+  "popupSum4": {
+    "message": "מפתחות API נשארים עכשיו בדפדפן הזה."
+  },
+  "wlMinDiscount": {
+    "message": "הנחה מינ׳ %"
+  },
+  "wlDropsTitle": {
+    "message": "{0} הוזלו מאז הביקור ב-{1}:"
+  },
+  "wlDropsNone": {
+    "message": "שום דבר לא הוזל מאז הביקור ב-{0}."
+  },
+  "libInsights": {
+    "message": "תובנות"
+  },
+  "libHours": {
+    "message": "{0} ש׳"
+  },
+  "libNeverPlayed": {
+    "message": "לא שוחק"
+  },
+  "libAndMore": {
+    "message": "ועוד {0}"
+  },
+  "libNeverN": {
+    "message": "לא שוחקו: {0}"
+  },
+  "libUnderHourN": {
+    "message": "פחות משעה: {0}"
+  },
+  "libThisYearN": {
+    "message": "שוחקו השנה: {0}"
+  },
+  "libBacklog": {
+    "message": "משחקים שמחכים"
+  },
+  "libMostPlayed": {
+    "message": "הכי משוחקים"
+  },
+  "libPlayNext": {
+    "message": "מה לשחק הבא"
+  },
+  "libPlayNextHint": {
+    "message": "משחקים עם פחות משעה, אלה שנגעתם בהם לאחרונה קודם."
+  },
+  "closeWord": {
+    "message": "סגירה"
+  },
+  "ledgerTitle": {
+    "message": "יומן שוק"
+  },
+  "ledgerSummary": {
+    "message": "{0} שורות מההיסטוריה שלכם נראו בדפדפן הזה · נקנה {1} · נמכר {2} · עמלות {3} · תוצאה {4}"
+  },
+  "ledgerHint": {
+    "message": "נספרות רק שורות שפתחתם בלשונית \"היסטוריית השוק שלי\" של Steam. \"נמכר\" הוא מה שהקונים שילמו; העמלות לפי השיעור הרגיל של הארנק הזה."
+  },
+  "ledgerOtherCurrency": {
+    "message": "שורות ב-{0} נשמרות אבל לא נכנסות לסכומים האלה."
+  },
+  "ledgerForget": {
+    "message": "מחיקת היומן"
+  },
+  "ledgerForgetConfirm": {
+    "message": "למחוק את יומן השוק שנשמר בדפדפן הזה? ההיסטוריה שלכם ב-Steam לא משתנה."
+  },
+  "ledgerDetails": {
+    "message": "לפי חודש ולפי פריט"
+  },
+  "ledgerByMonth": {
+    "message": "לפי חודש"
+  },
+  "ledgerByItem": {
+    "message": "לפי פריט"
+  },
+  "ledgerMonth": {
+    "message": "חודש"
+  },
+  "ledgerItem": {
+    "message": "פריט"
+  },
+  "ledgerBought": {
+    "message": "נקנה"
+  },
+  "ledgerSold": {
+    "message": "נמכר"
+  },
+  "ledgerFees": {
+    "message": "עמלות"
+  },
+  "ledgerNet": {
+    "message": "תוצאה"
+  },
+  "tradeNoHold": {
+    "message": "אין עיכוב טרייד"
+  },
+  "tradeHoldTitle": {
+    "message": "עיכוב טרייד"
+  },
+  "tradeHoldMine": {
+    "message": "הפריטים שלכם: {0} ימים"
+  },
+  "tradeHoldTheirs": {
+    "message": "הפריטים שלהם: {0} ימים"
+  },
+  "opt_showMarketLedger": {
+    "message": "יומן שוק מהיסטוריית השוק שלכם (בדפדפן הזה)"
+  },
+  "opt_showLibraryInsights": {
+    "message": "תובנות ספרייה (דורש מפתח Steam Web API משלכם)"
+  },
+  "opt_compactMode": {
+    "message": "מצב קומפקטי: חלוניות וסרגלים קטנים יותר בדפי Steam"
+  },
   "extName": {
     "message": "Steam Enhancer"
   },
@@ -467,14 +671,8 @@
   "fabTitle": {
     "message": "הגדרות Steam Enhancer"
   },
-  "gotIt": {
-    "message": "הבנתי"
-  },
   "welcomeTitle": {
     "message": "ברוכים הבאים ל-Steam Enhancer"
-  },
-  "thanksForUpdating": {
-    "message": "תודה על העדכון!"
   },
   "netWord": {
     "message": "תקבל"
@@ -1414,15 +1612,6 @@
   },
   "holdKeep": {
     "message": "להמשיך להחזיק…"
-  },
-  "changelog200Desk": {
-    "message": "שולחן המכירה החדש מראה כמה הקונה משלם ובדיוק כמה תקבלו, כולל הכמות. הוא רק מחשב: המכירה המהירה, המיידית והמרובה הוסרו, כי פריט בלי מחיר היה עלול להימכר בזול מדי. מוכרים בחלון של Steam."
-  },
-  "changelog200Trade": {
-    "message": "הצעות טרייד: תקבלו הודעה כשפריט נוסף, הוסר או הוחלף בעותק אחר, ופריט בלי מחיר כבר לא נספר כאפס."
-  },
-  "changelog200Keys": {
-    "message": "מפתחות API נשמרים עכשיו רק בדפדפן הזה ולא מסתנכרנים. ייתכן שתצטרכו להזין אותם שוב במחשבים אחרים. מחירי היעד זוכרים עכשיו את המטבע."
   },
   "obStartNow": {
     "message": "להתחיל עכשיו"

@@ -61,7 +61,10 @@ function answer({ host, path: p, query: q, body }, state) {
     }
     if (p.startsWith('/ISteamUserStats/GetNumberOfCurrentPlayers')) return { response: { player_count: 3184, result: 1 } };
     if (p.startsWith('/ISteamUser/ResolveVanityURL')) return { response: { steamid: '76561190000000001', success: 1 } };
-    if (p.startsWith('/IPlayerService/GetOwnedGames')) return { response: { game_count: 3, games: [{ appid: 900010, playtime_forever: 600 }, { appid: 900020, playtime_forever: 0 }, { appid: 900030, playtime_forever: 60 }] } };
+    if (p.startsWith('/IPlayerService/GetOwnedGames')) {
+      const recent = Math.floor(Date.now() / 1000) - 86400;
+      return { response: { game_count: 3, games: [{ appid: 900010, name: 'Lantern Keep', playtime_forever: 600, rtime_last_played: recent }, { appid: 900020, name: 'Orbit Gardeners', playtime_forever: 0, rtime_last_played: 0 }, { appid: 900030, name: 'Rustline Courier', playtime_forever: 60, rtime_last_played: 1600000000 }] } };
+    }
   }
   if (host === 'www.protondb.com') return { tier: 'platinum', total: 318, confidence: 'strong' };
   if (host === 'open.er-api.com') {

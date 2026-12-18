@@ -67,10 +67,34 @@ async function renderAlerts() {
   if (A.unreadCount(list)) chrome.runtime.sendMessage({ type: 'alertsMarkRead' });
 }
 
+// After an update: a short summary until it is closed. The link to the what's-new page stays below.
+const openWhatsNew = (e) => { e.preventDefault(); chrome.tabs.create({ url: chrome.runtime.getURL('src/whatsnew/whatsnew.html') }); };
+document.querySelectorAll('.whatsnew-link').forEach((a) => a.addEventListener('click', openWhatsNew));
+async function renderUpdate() {
+  const u = (await chrome.storage.local.get(['se_update_summary'])).se_update_summary;
+  if (!u?.open || u.version !== chrome.runtime.getManifest().version) return;
+  document.getElementById('update-title').textContent = (chrome.i18n.getMessage('popupUpdated') || 'v{0}').replace('{0}', u.version);
+  const ul = document.getElementById('update-lines');
+  for (const k of ['popupSum1', 'popupSum2', 'popupSum3', 'popupSum4']) {
+    const text = chrome.i18n.getMessage(k);
+    if (text) ul.appendChild(Object.assign(document.createElement('li'), { textContent: text }));
+  }
+  document.getElementById('update').hidden = false;
+  document.getElementById('update-close').addEventListener('click', async () => {
+    await chrome.storage.local.set({ se_update_summary: { ...u, open: false } });
+    document.getElementById('update').hidden = true;
+    document.getElementById('whatsnew').focus();
+  });
+}
+
 function localize() {
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     const msg = chrome.i18n.getMessage(el.dataset.i18n);
     if (msg) el.textContent = msg;
+  });
+  document.querySelectorAll('[data-i18n-label]').forEach((el) => {
+    const msg = chrome.i18n.getMessage(el.dataset.i18nLabel);
+    if (msg) el.setAttribute('aria-label', msg);
   });
   const ui = chrome.i18n.getUILanguage?.() || '';
   if (/^he|^ar|^fa/.test(ui)) document.documentElement.dir = 'rtl';
@@ -80,6 +104,7 @@ function localize() {
 document.getElementById('version').textContent = 'v' + chrome.runtime.getManifest().version;
 localize();
 load();
+renderUpdate();
 renderAlerts();
 
 // Firefox (and Chrome's site-access menu) can switch off access to Steam; then nothing works and nothing says why.

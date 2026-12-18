@@ -64,16 +64,26 @@ const data = JSON.parse(fs.readFileSync(fs.existsSync(fixture) ? fixture : path.
     assert.strictEqual(one.local.se_schema, 2);
     console.log(`  OK  ${version} to ${one.v}: settings, keys, targets and everything else are still there`);
 
+    // The rule for every extension: a what's-new tab on each update, a summary in the popup, four links.
+    const tab = b.ctx.pages().find((x) => x.url().includes('/src/whatsnew/whatsnew.html'));
+    assert.ok(tab, `no what's-new tab: ${b.ctx.pages().map((x) => x.url()).join(' ')}`);
+    assert.ok(tab.url().endsWith(`from=${encodeURIComponent(version)}`), tab.url());
+    await tab.waitForSelector('#new li');
+    assert.ok((await tab.locator('h1').innerText()).includes(one.v));
+    assert.strictEqual(one.local.se_update_summary.open, true);
+    const pop = await b.ctx.newPage();
+    await pop.goto(`chrome-extension://${b.id}/src/popup/popup.html`);
+    await pop.locator('#update').waitFor({ state: 'visible', timeout: 3000 });
+    const hrefs = await pop.$$eval('a[href]', (as) => as.map((a) => a.href));
+    for (const u of ['solvaris-website.pages.dev', 'ko-fi.com', 'buymeacoffee.com', 'patreon.com']) assert.ok(hrefs.some((h) => h.includes(u)), u);
+    await pop.close();
     const p = await b.ctx.newPage();
     const errors = [];
     p.on('pageerror', (e) => errors.push(e.message));
     await p.goto('https://store.steampowered.com/app/900010/');
-    await p.waitForSelector('#se-changelog-modal', { timeout: 15000 });
-    assert.ok((await p.locator('#se-changelog-modal').innerText()).includes(one.v));
-    await p.keyboard.press('Escape');
-    assert.strictEqual(await p.locator('#se-changelog-modal').count(), 0);
     await p.waitForSelector('#se-panel');
-    console.log('  OK  "what\'s new" appears once and the game page works');
+    assert.strictEqual(await p.locator('#se-changelog-modal').count(), 0);
+    console.log('  OK  a what\'s-new tab opens, the popup shows the summary and the links, and the game page works');
     const before = (await read(b)).local;
     await b.close();
 

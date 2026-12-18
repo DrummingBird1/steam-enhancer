@@ -250,6 +250,16 @@ const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)'
     assert.ok(await p.evaluate(() => document.querySelector('#trade_confirmbtn').inert), 'still unlocked after the change');
     assert.strictEqual(await p.evaluate(() => window.confirmed || 0), 0, 'the extension pressed Steam\'s button');
   });
+  await t('trade hold days come from the page; without them nothing is said', async (p) => {
+    s.state.hold = { mine: 0, theirs: 15 };
+    await open(p, TRADE, '#se-trade-hold:not([hidden])');
+    assert.match(await p.locator('#se-trade-hold').innerText(), /Trade hold[\s\S]*their items: 15 days/i);
+    s.state.hold = null;
+    await p.reload();
+    await p.waitForSelector('#se-trade-summary');
+    await p.waitForTimeout(500);
+    assert.ok(await p.locator('#se-trade-hold').isHidden());
+  });
   await t('letting go early keeps it locked', async (p) => {
     await open(p, TRADE, '.se-hold-overlay');
     await p.locator('.se-hold-overlay').focus();
@@ -261,6 +271,19 @@ const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)'
   });
 
   console.log('My listings');
+  await t('market ledger: your own history summed, with fees from the wallet, and kept after a reload', async (p) => {
+    s.state.history = [{ sign: '+', price: '$1.00', date: '2 Dec', name: 'Demo Supply Case' }, { sign: '-', price: '$2.30', date: '9 Dec', name: 'Demo Supply Case' },
+      { sign: '', price: '$5.00', date: '9 Dec', name: 'Demo Knife | Rare' }];
+    await open(p, MARKET, '#se-ledger');
+    const text = await p.locator('#se-ledger').innerText();
+    assert.match(text, /2 rows[\s\S]*bought \$1\.00 · sold \$2\.30 · fees \$0\.30 · result \+\$1\.00/);
+    assert.strictEqual(await p.locator('[id^="history_row_"] .se-market-net').count(), 0, 'a history row got a net amount');
+    s.state.history = [];
+    await p.reload();
+    await p.waitForSelector('#se-ledger');
+    assert.match(await p.locator('#se-ledger').innerText(), /2 rows/);
+    s.state.history = null;
+  });
   await t('one press removes one listing, after a question with its name and price', async (p) => {
     s.state.listings = [{ id: '7001', hash: CASE, buyer: '1.15', receive: '1.00' }, { id: '7002', hash: RIFLE, buyer: '9.00', receive: '7.83' }];
     s.state.prices = { [CASE]: { low: 110, median: 115 }, [RIFLE]: { low: 900, median: 900 } };
@@ -346,6 +369,35 @@ const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)'
     await open(p, 'https://steamcommunity.com/id/demo/games', '#se-library-toolbar');
     assert.match(await p.locator('#se-library-toolbar').innerText(), /3 games[\s\S]*11 hours played · 1 never played/);
   });
+  await t('library insights: backlog, most played and what to play next from your own key', async (p) => {
+    await keys({ steamWebApiKey: 'e2e' });
+    await open(p, 'https://steamcommunity.com/id/demo/games', '#se-library-insights-btn');
+    await p.click('#se-library-insights-btn');
+    const text = await p.locator('#se-library-insights').innerText();
+    assert.match(text, /Never played: 1/);
+    assert.match(text, /Under 1 hour: 0/);
+    assert.match(text, /Played this year: 1/);
+    assert.match(text, /Most played[\s\S]*Lantern Keep[\s\S]*Rustline Courier/i);
+    assert.match(text, /What to play next[\s\S]*Orbit Gardeners/i);
+    assert.ok(await p.evaluate(() => document.activeElement.closest('#se-library-insights') !== null), 'focus did not move into the panel');
+    await p.keyboard.press('Enter');
+    assert.strictEqual(await p.locator('#se-library-insights').count(), 0);
+  });
+  await t('wishlist: what got cheaper since the last visit, and a minimum discount', async (p) => {
+    await b.worker.evaluate(() => chrome.storage.local.set({ se_wl_seen_v1: { '76561190000000001': { currency: 'USD', ts: Date.now() - 7 * 86400000, prices: { 900010: 1999, 900030: 2999 } } } }));
+    await open(p, WISH, '.se-wl-drops:not([hidden])');
+    const drops = await p.locator('.se-wl-drops').innerText();
+    assert.match(drops, /1 cheaper since/);
+    assert.match(drops, /Lantern Keep[\s\S]*\$19\.99 → \$11\.99/);
+    assert.doesNotMatch(drops, /Rustline/);
+    const seen = await b.worker.evaluate(() => chrome.storage.local.get('se_wl_seen_v1'));
+    assert.strictEqual(seen.se_wl_seen_v1['76561190000000001'].prices['900010'], 1199);
+    await p.fill('input[aria-label="Min. discount %"]', '50');
+    await p.waitForFunction(() => document.querySelectorAll('.se-wl-table tbody tr, .se-wl-table tr:not(:first-child)').length <= 3, null, { timeout: 3000 });
+    const names = await p.locator('.se-wl-table').innerText();
+    assert.match(names, /Orbit Gardeners/);
+    assert.doesNotMatch(names, /Lantern Keep/);
+  });
   await t('library without a key: only the games on the page, and no playtime', async (p) => {
     await open(p, 'https://steamcommunity.com/id/demo/games', '#se-library-toolbar');
     const text = await p.locator('#se-library-toolbar').innerText();
@@ -368,6 +420,41 @@ const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)'
     await p.click('#grant');
     await p.locator('#access').waitFor({ state: 'hidden', timeout: 3000 });
   });
+  await t('first install opened a welcome page', async () => {
+    assert.ok(b.ctx.pages().some((x) => /\/src\/whatsnew\/whatsnew\.html\?welcome/.test(x.url())), b.ctx.pages().map((x) => x.url()).join(' '));
+  });
+  await t('popup after an update: a short summary that can be closed, and the what\'s-new link stays', async (p) => {
+    await b.worker.evaluate((v) => chrome.storage.local.set({ se_update_summary: { version: v, from: '1.6.1', open: true } }), await b.worker.evaluate(() => chrome.runtime.getManifest().version));
+    await p.goto(`chrome-extension://${b.id}/src/popup/popup.html`);
+    await p.locator('#update').waitFor({ state: 'visible', timeout: 3000 });
+    assert.ok((await p.locator('#update-lines li').count()) >= 3);
+    await p.click('#update-close');
+    assert.ok(await p.locator('#update').isHidden());
+    assert.ok(await p.evaluate(() => document.activeElement.id === 'whatsnew'));
+    assert.strictEqual((await b.worker.evaluate(() => chrome.storage.local.get('se_update_summary'))).se_update_summary.open, false);
+    await p.reload();
+    await p.waitForTimeout(300);
+    assert.ok(await p.locator('#update').isHidden());
+    assert.ok(await p.locator('#whatsnew').isVisible());
+  });
+  for (const [where, page] of [['popup', 'src/popup/popup.html'], ['settings', 'src/options/options.html'], ['what\'s-new page', 'src/whatsnew/whatsnew.html']]) {
+    await t(`the ${where} links to the Solvaris page, Ko-fi, Buy Me a Coffee and Patreon`, async (p) => {
+      await p.goto(`chrome-extension://${b.id}/${page}`);
+      const hrefs = await p.$$eval('a[href]', (as) => as.map((a) => a.href));
+      for (const u of ['https://solvaris-website.pages.dev/projects/steam-enhancer/', 'https://ko-fi.com/idanlights', 'https://buymeacoffee.com/solvaris', 'https://www.patreon.com/c/Solvaris']) assert.ok(hrefs.includes(u), `${u} missing`);
+    });
+  }
+  await t('the what\'s-new page lists what is new, changed and fixed, in the package', async (p) => {
+    await p.goto(`chrome-extension://${b.id}/src/whatsnew/whatsnew.html?from=1.6.1`);
+    assert.match(await p.locator('h1').innerText(), /What's new in Steam Enhancer \d/);
+    assert.match(await p.locator('#subtitle').innerText(), /updated from 1\.6\.1/);
+    for (const id of ['new', 'changed', 'fixed']) assert.ok((await p.locator(`#${id} li`).count()) >= 3, id);
+  });
+  await t('compact mode is a setting and changes Steam pages', async (p) => {
+    await b.worker.evaluate(() => chrome.storage.sync.set({ se_settings_v1: { compactMode: true } }));
+    await open(p, APP, '#se-panel');
+    assert.ok(await p.evaluate(() => document.documentElement.classList.contains('se-compact')));
+  });
   await t('popup with access: no such message', async (p) => {
     await p.goto(`chrome-extension://${b.id}/src/popup/popup.html`);
     await p.waitForTimeout(400);
@@ -380,6 +467,9 @@ const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)'
     for (const [name, go, sel] of [['sell desk', (p) => { s.state.prices[CASE] = { low: 115, median: 300 }; return desk(p, ['103', '104']).then(() => settled(p)); }, '#se-desk'], ['trade summary', (p) => open(p, TRADE, '.se-hold-overlay'), '#se-trade-summary'],
       ['game page panel', async (p) => { await regional(); await keys({ itadApiKey: 'e2e' }); await open(p, APP, '#se-panel svg'); await p.locator('.se-region-table').waitFor({ timeout: 60000 }); }, '#se-panel'],
       ['wishlist panel', async (p) => { await keys({ itadApiKey: 'e2e' }); await open(p, WISH, '.se-wl-credit'); }, '#se-wl-panel'],
+      ['library insights', async (p) => { await keys({ steamWebApiKey: 'e2e' }); await open(p, 'https://steamcommunity.com/id/demo/games', '#se-library-insights-btn'); await p.click('#se-library-insights-btn'); }, '#se-library-insights'],
+      ['market ledger', async (p) => { s.state.history = [{ sign: '+', price: '$1.00', date: '2 Dec', name: 'Demo Supply Case' }, { sign: '-', price: '$2.30', date: '9 Dec', name: 'Demo Supply Case' }]; await open(p, MARKET, '#se-ledger'); await p.click('#se-ledger summary'); }, '#se-ledger'],
+      ['what\'s-new page', async (p) => { await p.goto(`chrome-extension://${b.id}/src/whatsnew/whatsnew.html?from=1.6.1`); await p.waitForTimeout(300); }, 'body'],
       ['options page', async (p) => { await p.goto(`chrome-extension://${b.id}/src/options/options.html`); await p.waitForTimeout(500); }, 'body'],
       ['popup', async (p) => { await p.goto(`chrome-extension://${b.id}/src/popup/popup.html`); await p.waitForTimeout(500); }, 'body']]) {
       await t(`axe: no serious problem in the ${name}`, async (p) => {

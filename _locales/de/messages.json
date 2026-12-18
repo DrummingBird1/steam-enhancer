@@ -1,4 +1,208 @@
 {
+  "whatsNewLink": {
+    "message": "Neuigkeiten"
+  },
+  "wnTitle": {
+    "message": "Neu in Steam Enhancer {0}"
+  },
+  "wnWelcomeTitle": {
+    "message": "Willkommen bei Steam Enhancer"
+  },
+  "wnUpdatedFrom": {
+    "message": "aktualisiert von {0}"
+  },
+  "wnWelcomeBody": {
+    "message": "Öffne eine beliebige Steam-Seite: Die Werkzeuge erscheinen von selbst. Preise anderer Shops brauchen einen kostenlosen Schlüssel, den du jederzeit in den Einstellungen eintragen kannst."
+  },
+  "wnOpenSettings": {
+    "message": "Einstellungen öffnen"
+  },
+  "wnNewHeading": {
+    "message": "Neu"
+  },
+  "wnChangedHeading": {
+    "message": "Geändert"
+  },
+  "wnFixedHeading": {
+    "message": "Behoben"
+  },
+  "wnFullHistory": {
+    "message": "Vollständiger Versionsverlauf"
+  },
+  "wnNewDesk": {
+    "message": "Verkaufstisch im Inventar: was der Käufer zahlt, die Gebühr und was du erhältst, ab Anzahl 1. Er rechnet nur; verkauft wird in Steams eigenem Fenster."
+  },
+  "wnNewTrade": {
+    "message": "Tauschangebote zeigen, was sich seit deinem Blick geändert hat, auch ein gegen ein gleichnamiges Exemplar getauschter Gegenstand, und eine Änderung sperrt den Bestätigen-Knopf wieder."
+  },
+  "wnNewWishlist": {
+    "message": "Wunschliste: was seit deinem letzten Besuch billiger wurde, und ein Filter für Mindestrabatt."
+  },
+  "wnNewLedger": {
+    "message": "Marktbuch: Die Zeilen deines eigenen Marktverlaufs, die du öffnest, werden pro Gegenstand und Monat summiert, mit Gebühren und CSV-Export. Nur in diesem Browser gespeichert."
+  },
+  "wnNewLibrary": {
+    "message": "Bibliothek-Einblicke mit deinem eigenen Steam-Schlüssel: Rückstau, meistgespielt, was als Nächstes und CSV-Export."
+  },
+  "wnNewHold": {
+    "message": "Tauschangebote zeigen, wie viele Tage Steam die Gegenstände zurückhalten würde."
+  },
+  "wnNewCompact": {
+    "message": "Kompaktmodus für kleinere Panels und Werkzeugleisten (Einstellungen, Erweitert)."
+  },
+  "wnNewBrowsers": {
+    "message": "Pakete für Firefox und Edge neben Chrome."
+  },
+  "wnChangedKeys": {
+    "message": "API-Schlüssel bleiben in diesem Browser und sind nur in Sicherungen, wenn du es ankreuzt."
+  },
+  "wnChangedTargets": {
+    "message": "Alarmpreise merken sich ihre Währung; einer in anderer Währung wird pausiert statt als bloße Zahl verglichen."
+  },
+  "wnChangedPacing": {
+    "message": "Anfragen an die ausgelasteten Dienste warten aufeinander und pausieren, wenn Steam um Verlangsamung bittet."
+  },
+  "wnChangedValue": {
+    "message": "Inventar- und Bibliothekswert sind Summen echter Preise („37 von 412 mit Preis“), keine Schätzung."
+  },
+  "wnFixedUnknown": {
+    "message": "Ein Gegenstand ohne Marktpreis ist „unbekannt“ und bekommt keinen Betrag."
+  },
+  "wnFixedFees": {
+    "message": "Gebühren folgen der Geldbörse auf der Seite. Ohne ihre Daten wird kein Nettobetrag gezeigt."
+  },
+  "wnFixedUndercut": {
+    "message": "Das Unterbieten-Werkzeug hält dein eigenes Angebot oder deinen Kaufauftrag nicht mehr für das günstigste."
+  },
+  "popupUpdated": {
+    "message": "Aktualisiert auf {0}"
+  },
+  "popupCloseSummary": {
+    "message": "Update-Zusammenfassung schließen"
+  },
+  "popupSum1": {
+    "message": "Verkaufstisch: sieh vor dem Verkauf, was du erhältst. Die Erweiterung bietet nichts an."
+  },
+  "popupSum2": {
+    "message": "Tauschangebote: Änderungen seit deinem Blick und Haltetage."
+  },
+  "popupSum3": {
+    "message": "Wunschlisten-Preissenkungen seit dem letzten Besuch, Marktbuch, Bibliothek-Einblicke."
+  },
+  "popupSum4": {
+    "message": "API-Schlüssel bleiben jetzt in diesem Browser."
+  },
+  "wlMinDiscount": {
+    "message": "Min. Rabatt %"
+  },
+  "wlDropsTitle": {
+    "message": "{0} billiger seit deinem Besuch am {1}:"
+  },
+  "wlDropsNone": {
+    "message": "Seit deinem Besuch am {0} wurde nichts billiger."
+  },
+  "libInsights": {
+    "message": "Einblicke"
+  },
+  "libHours": {
+    "message": "{0} Std."
+  },
+  "libNeverPlayed": {
+    "message": "nie gespielt"
+  },
+  "libAndMore": {
+    "message": "und {0} weitere"
+  },
+  "libNeverN": {
+    "message": "Nie gespielt: {0}"
+  },
+  "libUnderHourN": {
+    "message": "Unter 1 Stunde: {0}"
+  },
+  "libThisYearN": {
+    "message": "Dieses Jahr gespielt: {0}"
+  },
+  "libBacklog": {
+    "message": "Rückstau"
+  },
+  "libMostPlayed": {
+    "message": "Meistgespielt"
+  },
+  "libPlayNext": {
+    "message": "Was als Nächstes"
+  },
+  "libPlayNextHint": {
+    "message": "Spiele unter einer Stunde, zuletzt angefasste zuerst."
+  },
+  "closeWord": {
+    "message": "Schließen"
+  },
+  "ledgerTitle": {
+    "message": "Marktbuch"
+  },
+  "ledgerSummary": {
+    "message": "{0} Zeilen deines Verlaufs in diesem Browser · gekauft {1} · verkauft {2} · Gebühren {3} · Ergebnis {4}"
+  },
+  "ledgerHint": {
+    "message": "Es zählen nur Zeilen, die du in Steams Reiter „Mein Marktverlauf“ geöffnet hast. „Verkauft“ ist, was Käufer zahlten; Gebühren mit dem Standardsatz dieser Geldbörse."
+  },
+  "ledgerOtherCurrency": {
+    "message": "Zeilen in {0} bleiben gespeichert, zählen aber nicht zu diesen Summen."
+  },
+  "ledgerForget": {
+    "message": "Marktbuch vergessen"
+  },
+  "ledgerForgetConfirm": {
+    "message": "Das in diesem Browser gespeicherte Marktbuch löschen? Dein Verlauf bei Steam bleibt unberührt."
+  },
+  "ledgerDetails": {
+    "message": "Nach Monat und Gegenstand"
+  },
+  "ledgerByMonth": {
+    "message": "Nach Monat"
+  },
+  "ledgerByItem": {
+    "message": "Nach Gegenstand"
+  },
+  "ledgerMonth": {
+    "message": "Monat"
+  },
+  "ledgerItem": {
+    "message": "Gegenstand"
+  },
+  "ledgerBought": {
+    "message": "Gekauft"
+  },
+  "ledgerSold": {
+    "message": "Verkauft"
+  },
+  "ledgerFees": {
+    "message": "Gebühren"
+  },
+  "ledgerNet": {
+    "message": "Ergebnis"
+  },
+  "tradeNoHold": {
+    "message": "Keine Handelssperre"
+  },
+  "tradeHoldTitle": {
+    "message": "Handelssperre"
+  },
+  "tradeHoldMine": {
+    "message": "deine Gegenstände: {0} Tage"
+  },
+  "tradeHoldTheirs": {
+    "message": "ihre Gegenstände: {0} Tage"
+  },
+  "opt_showMarketLedger": {
+    "message": "Marktbuch aus deinem Marktverlauf (dieser Browser)"
+  },
+  "opt_showLibraryInsights": {
+    "message": "Bibliothek-Einblicke (braucht deinen Steam-Web-API-Schlüssel)"
+  },
+  "opt_compactMode": {
+    "message": "Kompaktmodus: kleinere Panels und Leisten auf Steam-Seiten"
+  },
   "extName": {
     "message": "Steam Enhancer"
   },
@@ -467,14 +671,8 @@
   "fabTitle": {
     "message": "Steam Enhancer-Einstellungen"
   },
-  "gotIt": {
-    "message": "Verstanden"
-  },
   "welcomeTitle": {
     "message": "Willkommen bei Steam Enhancer"
-  },
-  "thanksForUpdating": {
-    "message": "Danke fürs Aktualisieren!"
   },
   "netWord": {
     "message": "du erhältst"
@@ -1414,15 +1612,6 @@
   },
   "holdKeep": {
     "message": "Weiter halten…"
-  },
-  "changelog200Desk": {
-    "message": "Der neue Verkaufstisch zeigt, was der Käufer zahlt und was du genau erhältst, samt Anzahl. Er rechnet nur: Schnell-, Sofort- und Massenverkauf sind entfernt, weil ein Gegenstand ohne Preis viel zu billig angeboten werden konnte. Verkaufe in Steams eigenem Fenster."
-  },
-  "changelog200Trade": {
-    "message": "Tauschangebote: Du siehst, wenn etwas hinzugefügt, entfernt oder durch ein anderes Exemplar ersetzt wird; ohne Preis zählt nicht mehr als null."
-  },
-  "changelog200Keys": {
-    "message": "API-Schlüssel bleiben jetzt nur in diesem Browser und werden nicht synchronisiert. Auf anderen Computern musst du sie evtl. neu eingeben. Alarmpreise merken sich ihre Währung."
   },
   "obStartNow": {
     "message": "Jetzt loslegen"

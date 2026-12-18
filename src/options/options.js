@@ -34,11 +34,11 @@ const SECTIONS = [
   {
     id: 'market', title: 'optSecMarket', items: toggles(
       'enableMarketTools', 'showBuyOrderHelper', 'enableInventoryTools', 'enableQuickSell', 'showTileSortGroup',
-      'enableTradeOfferTools', 'showTradeHistory')
+      'enableTradeOfferTools', 'showTradeHistory', 'showMarketLedger')
   },
   {
     id: 'community', title: 'optSecCommunity', items: [
-      ...toggles('showLibraryValue', 'showBadgeTracker', 'showMediaShortcuts', 'showFriendsOwnership'),
+      ...toggles('showLibraryValue', 'showLibraryInsights', 'showBadgeTracker', 'showMediaShortcuts', 'showFriendsOwnership'),
       { type: 'text', key: 'steamWebApiKey', label: 'optSteamKey', hint: 'optSteamKeyHint', secret: true },
       { type: 'number', key: 'friendsToCheck', label: 'optFriendsToCheck', hint: 'optFriendsToCheckHint', min: 5, max: 100 }
     ]
@@ -54,7 +54,7 @@ const SECTIONS = [
   },
   {
     id: 'advanced', title: 'optSecAdvanced', items: [
-      ...toggles('showFab', 'showFloatingTools'),
+      ...toggles('showFab', 'showFloatingTools', 'compactMode'),
       { type: 'textarea', key: 'customCss', label: 'optCustomCss', hint: 'optCustomCssHint' }
     ]
   },

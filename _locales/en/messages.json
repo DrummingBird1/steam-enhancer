@@ -1,4 +1,208 @@
 {
+  "whatsNewLink": {
+    "message": "What's new"
+  },
+  "wnTitle": {
+    "message": "What's new in Steam Enhancer {0}"
+  },
+  "wnWelcomeTitle": {
+    "message": "Welcome to Steam Enhancer"
+  },
+  "wnUpdatedFrom": {
+    "message": "updated from {0}"
+  },
+  "wnWelcomeBody": {
+    "message": "Open any Steam page: the tools appear by themselves. Prices from other stores need a free key, which you can add in the settings at any time."
+  },
+  "wnOpenSettings": {
+    "message": "Open settings"
+  },
+  "wnNewHeading": {
+    "message": "New"
+  },
+  "wnChangedHeading": {
+    "message": "Changed"
+  },
+  "wnFixedHeading": {
+    "message": "Fixed"
+  },
+  "wnFullHistory": {
+    "message": "Full version history"
+  },
+  "wnNewDesk": {
+    "message": "Sell desk in the inventory: what the buyer pays, the fee and what you receive, starting at quantity 1. It only calculates; you sell in Steam's own window."
+  },
+  "wnNewTrade": {
+    "message": "Trade offers show what changed since you looked, also an item swapped for another copy with the same name, and a change locks the accept button again."
+  },
+  "wnNewWishlist": {
+    "message": "Wishlist: what got cheaper since your last visit, and a minimum discount filter."
+  },
+  "wnNewLedger": {
+    "message": "Market ledger: the rows of your own market history that you open are summed per item and per month, with fees and a CSV export. Kept only in this browser."
+  },
+  "wnNewLibrary": {
+    "message": "Library insights with your own Steam key: backlog, most played, what to play next and a CSV export."
+  },
+  "wnNewHold": {
+    "message": "Trade offers show how many days Steam would hold the items."
+  },
+  "wnNewCompact": {
+    "message": "Compact mode for smaller panels and toolbars (Settings, Advanced)."
+  },
+  "wnNewBrowsers": {
+    "message": "Packages for Firefox and Edge next to Chrome."
+  },
+  "wnChangedKeys": {
+    "message": "API keys stay in this browser and are left out of backups unless you tick the box for it."
+  },
+  "wnChangedTargets": {
+    "message": "Price targets remember their currency, and one in another currency is paused instead of compared as a bare number."
+  },
+  "wnChangedPacing": {
+    "message": "Requests to the busy services wait between each other, and pause when Steam asks to slow down."
+  },
+  "wnChangedValue": {
+    "message": "Inventory and library value are sums of real prices (\"priced 37 of 412\"), not estimates."
+  },
+  "wnFixedUnknown": {
+    "message": "An item without a market price is \"unknown\" and gets no amount."
+  },
+  "wnFixedFees": {
+    "message": "Fees follow the wallet on the page. Without its data no net amount is shown."
+  },
+  "wnFixedUndercut": {
+    "message": "The undercut tool no longer takes your own listing or buy order for the lowest listing."
+  },
+  "popupUpdated": {
+    "message": "Updated to {0}"
+  },
+  "popupCloseSummary": {
+    "message": "Close the update summary"
+  },
+  "popupSum1": {
+    "message": "Sell desk: see what you receive before you sell. Nothing is listed from the extension."
+  },
+  "popupSum2": {
+    "message": "Trade offers: changes since you looked, and hold days."
+  },
+  "popupSum3": {
+    "message": "Wishlist drops since your last visit, market ledger, library insights."
+  },
+  "popupSum4": {
+    "message": "API keys now stay in this browser."
+  },
+  "wlMinDiscount": {
+    "message": "Min. discount %"
+  },
+  "wlDropsTitle": {
+    "message": "{0} cheaper since your visit on {1}:"
+  },
+  "wlDropsNone": {
+    "message": "Nothing got cheaper since your visit on {0}."
+  },
+  "libInsights": {
+    "message": "Insights"
+  },
+  "libHours": {
+    "message": "{0} h"
+  },
+  "libNeverPlayed": {
+    "message": "never played"
+  },
+  "libAndMore": {
+    "message": "and {0} more"
+  },
+  "libNeverN": {
+    "message": "Never played: {0}"
+  },
+  "libUnderHourN": {
+    "message": "Under 1 hour: {0}"
+  },
+  "libThisYearN": {
+    "message": "Played this year: {0}"
+  },
+  "libBacklog": {
+    "message": "Backlog"
+  },
+  "libMostPlayed": {
+    "message": "Most played"
+  },
+  "libPlayNext": {
+    "message": "What to play next"
+  },
+  "libPlayNextHint": {
+    "message": "Games with under an hour, the ones you touched most recently first."
+  },
+  "closeWord": {
+    "message": "Close"
+  },
+  "ledgerTitle": {
+    "message": "Market ledger"
+  },
+  "ledgerSummary": {
+    "message": "{0} rows of your history seen in this browser · bought {1} · sold {2} · fees {3} · result {4}"
+  },
+  "ledgerHint": {
+    "message": "Only rows you opened on Steam's \"My market history\" tab count. Sold is what buyers paid; fees use this wallet's default rate."
+  },
+  "ledgerOtherCurrency": {
+    "message": "Rows in {0} are kept but not added to these totals."
+  },
+  "ledgerForget": {
+    "message": "Forget the ledger"
+  },
+  "ledgerForgetConfirm": {
+    "message": "Delete the market ledger kept in this browser? Your history on Steam is not touched."
+  },
+  "ledgerDetails": {
+    "message": "By month and by item"
+  },
+  "ledgerByMonth": {
+    "message": "By month"
+  },
+  "ledgerByItem": {
+    "message": "By item"
+  },
+  "ledgerMonth": {
+    "message": "Month"
+  },
+  "ledgerItem": {
+    "message": "Item"
+  },
+  "ledgerBought": {
+    "message": "Bought"
+  },
+  "ledgerSold": {
+    "message": "Sold"
+  },
+  "ledgerFees": {
+    "message": "Fees"
+  },
+  "ledgerNet": {
+    "message": "Result"
+  },
+  "tradeNoHold": {
+    "message": "No trade hold"
+  },
+  "tradeHoldTitle": {
+    "message": "Trade hold"
+  },
+  "tradeHoldMine": {
+    "message": "your items: {0} days"
+  },
+  "tradeHoldTheirs": {
+    "message": "their items: {0} days"
+  },
+  "opt_showMarketLedger": {
+    "message": "Market ledger from your own market history (this browser)"
+  },
+  "opt_showLibraryInsights": {
+    "message": "Library insights (needs your Steam Web API key)"
+  },
+  "opt_compactMode": {
+    "message": "Compact mode: smaller panels and toolbars on Steam pages"
+  },
   "extName": {
     "message": "Steam Enhancer"
   },
@@ -467,14 +671,8 @@
   "fabTitle": {
     "message": "Steam Enhancer settings"
   },
-  "gotIt": {
-    "message": "Got it"
-  },
   "welcomeTitle": {
     "message": "Welcome to Steam Enhancer"
-  },
-  "thanksForUpdating": {
-    "message": "Thanks for updating!"
   },
   "netWord": {
     "message": "you get"
@@ -1414,15 +1612,6 @@
   },
   "holdKeep": {
     "message": "Keep holding…"
-  },
-  "changelog200Desk": {
-    "message": "The new sell desk shows what the buyer pays and exactly what you receive, with the quantity. It only calculates: quick, instant and mass selling were removed because an item without a price could be listed far too cheaply. Sell in Steam's own window."
-  },
-  "changelog200Trade": {
-    "message": "Trade offers: you are told when an item is added, removed or swapped for another copy, and an item without a price is no longer counted as zero."
-  },
-  "changelog200Keys": {
-    "message": "API keys are now kept only in this browser, not synced. On your other computers you may need to enter them again. Price targets now remember their currency."
   },
   "obStartNow": {
     "message": "Start now"

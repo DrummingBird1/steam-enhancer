@@ -137,11 +137,32 @@
       });
     },
 
-    filterRows(rows, { text = '', onSale = false, atLow = false, atTarget = false, maxPrice = null } = {}) {
+    // What to remember of this visit, to say next time what got cheaper. Prices in cents, one currency.
+    snapshot(rows, currency, now = Date.now()) {
+      const prices = {};
+      for (const r of rows || []) if (r.price != null) prices[r.appid] = Math.round(r.price * 100);
+      return { currency: currency || null, ts: now, prices };
+    },
+
+    // Games cheaper now than at the last visit, biggest drop first. Nothing when the currency changed in between.
+    drops(prev, rows, currency) {
+      if (!prev?.prices || !currency || prev.currency !== currency) return [];
+      const out = [];
+      for (const r of rows || []) {
+        const was = prev.prices[r.appid];
+        if (r.price == null || !Number.isFinite(was)) continue;
+        const now = Math.round(r.price * 100);
+        if (now < was) out.push({ appid: r.appid, name: r.name, url: r.url, was: was / 100, now: now / 100, pct: Math.round((1 - now / was) * 100) });
+      }
+      return out.sort((a, b) => b.pct - a.pct || a.name.localeCompare(b.name));
+    },
+
+    filterRows(rows, { text = '', onSale = false, atLow = false, atTarget = false, maxPrice = null, minDiscount = 0 } = {}) {
       const q = text.trim().toLowerCase();
       return rows.filter((r) =>
         (!q || r.name.toLowerCase().includes(q)) &&
         (!onSale || r.discount > 0) &&
+        (!minDiscount || r.discount >= minDiscount) &&
         (!atLow || r.atLow) &&
         (!atTarget || r.atTarget) &&
         (maxPrice == null || (r.price != null && r.price <= maxPrice)));

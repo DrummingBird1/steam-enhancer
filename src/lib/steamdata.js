@@ -24,7 +24,9 @@
       return {
         appids: mine.map((g) => String(g.appid)),
         minutes: mine.reduce((a, g) => a + (Number(g.playtime_forever) || 0), 0),
-        unplayed: mine.filter((g) => !(Number(g.playtime_forever) > 0)).length
+        unplayed: mine.filter((g) => !(Number(g.playtime_forever) > 0)).length,
+        // For the insights: [appid, name, minutes, last played], no icons or per-platform times.
+        games: mine.map((g) => [String(g.appid), String(g.name || '').slice(0, 120), Number(g.playtime_forever) || 0, Number(g.rtime_last_played) || 0])
       };
     }
   };

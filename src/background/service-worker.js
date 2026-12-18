@@ -300,12 +300,16 @@ chrome.runtime.onInstalled.addListener(async (details) => {
   chrome.storage.local.remove([LEGACY_CACHE_KEY, 'se_cache_v1']);
 
   const v = chrome.runtime.getManifest().version;
+  const page = (q) => chrome.tabs.create({ url: chrome.runtime.getURL(`src/whatsnew/whatsnew.html${q}`) }).catch(() => {});
   if (details.reason === 'install') {
-    // First-ever install: show the onboarding tour, not a changelog (there's
-    // nothing to "change" yet from the user's perspective).
-    chrome.storage.local.set({ se_last_seen_version: v, se_show_onboarding: true });
-  } else if (details.reason === 'update') {
-    chrome.storage.local.set({ se_last_seen_version: v, se_show_changelog: true });
+    // First install: a welcome page, and the short tour on the first Steam page.
+    await chrome.storage.local.set({ se_last_seen_version: v, se_show_onboarding: true });
+    page('?welcome');
+  } else if (details.reason === 'update' && details.previousVersion && details.previousVersion !== v) {
+    // Every update, a patch too, opens the what's-new page, and the popup shows a short summary until closed.
+    // A reload of the same version during development opens nothing.
+    await chrome.storage.local.set({ se_last_seen_version: v, se_show_changelog: false, se_update_summary: { version: v, from: details.previousVersion, open: true } });
+    page(`?from=${encodeURIComponent(details.previousVersion)}`);
   }
 });
 

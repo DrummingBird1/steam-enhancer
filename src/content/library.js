@@ -80,10 +80,64 @@
       SE.ctx?.settings.showLibraryValue
         ? SE.el('button', { class: 'se-btn', id: 'se-library-value', onclick: () => estimateLibraryValue(all ? ids : reactGameIds()) }, SE.t('estimateLibraryValue'))
         : null,
+      all?.games && SE.ctx?.settings.showLibraryInsights !== false ? SE.el('button', { class: 'se-btn', id: 'se-library-insights-btn', 'aria-expanded': 'false', onclick: () => toggleInsights(all) }, SE.t('libInsights')) : null,
       SE.el('span', { id: 'se-library-out', class: 'se-muted', role: 'status', 'aria-live': 'polite' }, '')
     );
     document.body.appendChild(bar);
     SE.safe('lib:snapshot', () => saveSnapshot({ gameCount: ids.length, totalMinutes: all ? all.minutes : null }));
+  }
+
+  // Backlog, most played, what to play next and export, from your own key's answer. A panel of its own beside
+  // Steam's list (never inside its React tree).
+  function toggleInsights(all) {
+    const btn = SE.$('#se-library-insights-btn');
+    const open = SE.$('#se-library-insights');
+    if (open) { open.remove(); btn.setAttribute('aria-expanded', 'false'); btn.focus(); return; }
+    const L = SE.libraryStats;
+    const games = L.fromRows(all.games);
+    const b = L.backlog(games);
+    const hours = (m) => SE.t('libHours', (m / 60).toFixed(m < 600 ? 1 : 0));
+    const list = SE.el('ul', { class: 'se-lib-list' });
+    const show = (rows, title) => {
+      list.textContent = '';
+      list.setAttribute('aria-label', title);
+      for (const g of rows.slice(0, 50)) {
+        list.append(SE.el('li', null, SE.el('a', { href: `https://store.steampowered.com/app/${g.appid}/`, target: '_blank', rel: 'noopener' }, g.name), ' ',
+          SE.el('span', { class: 'se-muted' }, g.minutes ? hours(g.minutes) : SE.t('libNeverPlayed'))));
+      }
+      if (rows.length > 50) list.append(SE.el('li', { class: 'se-muted' }, SE.t('libAndMore', rows.length - 50)));
+    };
+    const bucket = (which, label, n) => SE.el('button', { class: 'se-btn se-btn-quiet', onclick: () => show(L.filter(games, which), SE.t(label, n)) }, SE.t(label, n));
+    const top = L.top(games, 10);
+    const max = top[0]?.minutes || 1;
+    const panel = SE.el('section', { id: 'se-library-insights', class: 'se-panel se-library-insights', dir: SE.uiDir(), 'aria-label': SE.t('libInsights') },
+      SE.el('div', { class: 'se-panel-h' }, SE.t('libInsights'),
+        SE.el('button', { class: 'se-btn se-btn-quiet se-close', 'aria-label': SE.t('closeWord'), onclick: () => toggleInsights(all) }, '×')),
+      SE.el('h3', null, SE.t('libBacklog')),
+      SE.el('div', { class: 'se-toolbar' }, bucket('never', 'libNeverN', b.never), bucket('underHour', 'libUnderHourN', b.underHour), bucket('thisYear', 'libThisYearN', b.thisYear),
+        SE.el('button', { class: 'se-btn', onclick: () => download('steam-library.csv', L.toCsv(games)) }, SE.t('exportCsv'))),
+      list,
+      SE.el('h3', null, SE.t('libMostPlayed')),
+      SE.el('ol', { class: 'se-lib-bars' }, ...top.map((g) => SE.el('li', null,
+        SE.el('span', { class: 'se-lib-bar-name' }, g.name),
+        SE.el('span', { class: 'se-lib-bar', 'aria-hidden': 'true' }, SE.el('span', { style: { width: `${Math.max(2, Math.round((g.minutes / max) * 100))}%` } })),
+        SE.el('span', { class: 'se-lib-bar-val' }, hours(g.minutes))))),
+      SE.el('h3', null, SE.t('libPlayNext')),
+      SE.el('p', { class: 'se-muted' }, SE.t('libPlayNextHint')),
+      SE.el('ul', { class: 'se-lib-list' }, ...L.playNext(games, 10).map((g) => SE.el('li', null,
+        SE.el('a', { href: `https://store.steampowered.com/app/${g.appid}/`, target: '_blank', rel: 'noopener' }, g.name), ' ',
+        SE.el('span', { class: 'se-muted' }, g.minutes ? hours(g.minutes) : SE.t('libNeverPlayed')))))
+    );
+    show(L.filter(games, 'never'), SE.t('libNeverN', b.never));
+    document.body.appendChild(panel);
+    btn.setAttribute('aria-expanded', 'true');
+    panel.querySelector('.se-close').focus();
+  }
+  function download(name, content) {
+    const url = URL.createObjectURL(new Blob([content], { type: 'text/csv' }));
+    const a = SE.el('a', { href: url, download: name });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   const SNAPSHOT_KEY = 'se_library_snapshot_v1';

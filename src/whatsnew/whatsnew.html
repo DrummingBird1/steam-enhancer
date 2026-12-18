@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Steam Enhancer</title>
+  <link rel="stylesheet" href="whatsnew.css" />
+</head>
+<body>
+  <main>
+    <header>
+      <img src="../../icons/icon128.png" alt="" width="56" height="56" />
+      <div>
+        <h1 id="title">Steam Enhancer</h1>
+        <p id="subtitle"></p>
+      </div>
+    </header>
+
+    <section id="welcome" hidden>
+      <p data-i18n="wnWelcomeBody">Open any Steam page: the tools appear by themselves. Prices from other stores need a free key, which you can add in the settings at any time.</p>
+      <p><button id="open-options" data-i18n="wnOpenSettings">Open settings</button></p>
+    </section>
+
+    <div id="notes">
+      <section>
+        <h2 data-i18n="wnNewHeading">New</h2>
+        <ul id="new"></ul>
+      </section>
+      <section>
+        <h2 data-i18n="wnChangedHeading">Changed</h2>
+        <ul id="changed"></ul>
+      </section>
+      <section>
+        <h2 data-i18n="wnFixedHeading">Fixed</h2>
+        <ul id="fixed"></ul>
+      </section>
+    </div>
+
+    <p><a href="https://github.com/DrummingBird1/steam-enhancer/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" data-i18n="wnFullHistory">Full version history</a></p>
+
+    <footer>
+      <h2 data-i18n="supportProject">Support this project</h2>
+      <p class="support">
+        <a id="site-link" href="https://solvaris-website.pages.dev/projects/steam-enhancer/" target="_blank" rel="noopener noreferrer" data-i18n="moreFromSolvaris">More from Solvaris</a>
+        <a href="https://ko-fi.com/idanlights" target="_blank" rel="noopener noreferrer">Ko-fi</a>
+        <a href="https://buymeacoffee.com/solvaris" target="_blank" rel="noopener noreferrer">Buy Me a Coffee</a>
+        <a href="https://www.patreon.com/c/Solvaris" target="_blank" rel="noopener noreferrer">Patreon</a>
+      </p>
+      <p class="muted" data-i18n="optFooterUnofficial">Steam Enhancer is an unofficial enhancement tool. Not affiliated with Valve or Steam.</p>
+    </footer>
+  </main>
+  <script src="whatsnew.js"></script>
+</body>
+</html>

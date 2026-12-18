@@ -56,6 +56,7 @@
     // Hebrew/Arabic/Persian UI: our own panels read right to left (CSS keys
     // off this class); Steam's page itself is left as it is.
     document.documentElement.classList.toggle('se-ui-rtl', SE.uiDir() === 'rtl');
+    document.documentElement.classList.toggle('se-compact', !!settings.compactMode);
     // Pages with g_rgWalletInfo (inventory, market home…) record the wallet
     // currency; the Market Beta item page has none and relies on it.
     if (location.hostname === 'steamcommunity.com') SE.safe('wallet', () => SE.walletCurrency());
@@ -141,37 +142,8 @@
     focusEl?.focus();
   }
 
-  // Changelog modal — shown once after install/update.
-  async function maybeShowChangelog() {
-    const d = await new Promise((r) => chrome.storage.local.get(['se_show_changelog'], r));
-    if (!d.se_show_changelog) return;
-    // The flag stays set until a page that can show it (1.4.x cleared it on
-    // whatever Steam page came first, and showed it only on the front page).
-    if (!modalAllowedHere()) return;
-    chrome.storage.local.set({ se_show_changelog: false });
-    if (document.getElementById('se-changelog-modal')) return;
-    const v = chrome.runtime.getManifest().version;
-    const modal = SE.el('div', { id: 'se-changelog-modal', class: 'se-modal' },
-      SE.el('div', { class: 'se-modal-box', dir: SE.uiDir() },
-        SE.el('div', { class: 'se-modal-h' }, `Steam Enhancer v${v}`),
-        SE.el('div', { class: 'se-modal-body' },
-          SE.el('p', null, SE.t('thanksForUpdating')),
-          SE.el('ul', null,
-            SE.el('li', null, SE.t('changelog200Desk')),
-            SE.el('li', null, SE.t('changelog200Trade')),
-            SE.el('li', null, SE.t('changelog200Keys'))
-          )
-        ),
-        SE.el('div', { class: 'se-modal-foot' },
-          SE.el('button', { class: 'se-btn', onclick: () => closeModal(modal) }, SE.t('gotIt'))
-        )
-      )
-    );
-    openModal(modal, modal.querySelector('.se-modal-foot .se-btn'));
-  }
-
   // First-run onboarding tour — shown once, on the store front page, right
-  // after a fresh install (not on updates — those get the changelog modal).
+  // after a fresh install. Updates open the what's-new page instead (service worker).
   async function maybeShowOnboarding() {
     const d = await new Promise((r) => chrome.storage.local.get(['se_show_onboarding'], r));
     if (!d.se_show_onboarding) return;
@@ -207,6 +179,6 @@
   }
 
   ready()
-    .then(() => { injectGlobalBadge(); maybeShowChangelog(); maybeShowOnboarding(); watchNavigation(); })
+    .then(() => { injectGlobalBadge(); maybeShowOnboarding(); watchNavigation(); })
     .catch((e) => SE.err('init failed', e));
 })();

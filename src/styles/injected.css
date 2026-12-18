@@ -303,3 +303,35 @@
 .se-trade-changed ul { margin: 4px 0 8px; padding-inline-start: 20px; }
 @media (prefers-reduced-motion: reduce) { .se-hold-overlay.se-holding::before { transition: none; } }
 .se-btn-quiet { background: #2a3f5a; }
+
+/* 2.0.0: wishlist drops, library insights, market ledger, trade hold, compact mode */
+.se-wl-drops { margin: 6px 0; padding: 6px 10px; border-inline-start: 3px solid #a4d007; background: #1d2b3a; }
+.se-wl-drops ul { margin: 4px 0 0; padding-inline-start: 18px; }
+.se-wl-drops a { color: #8fd0f7; }
+.se-library-insights {
+  position: fixed; left: 16px; bottom: 64px; z-index: 9999; width: min(560px, calc(100vw - 32px)); max-height: 70vh; overflow: auto;
+  background: #16202d; border: 1px solid #2a475e; border-radius: 4px; padding: 10px 14px; box-shadow: 0 4px 14px rgba(0,0,0,.5);
+}
+.se-library-insights .se-panel-h { display: flex; justify-content: space-between; align-items: center; }
+.se-library-insights h3, .se-ledger h3 { margin: 10px 0 4px; font-size: 12px; color: #66c0f4; text-transform: uppercase; letter-spacing: .4px; }
+.se-lib-list { margin: 4px 0; padding-inline-start: 18px; max-height: 160px; overflow: auto; }
+.se-lib-list a, .se-ledger a { color: #8fd0f7; }
+.se-lib-bars { list-style: none; margin: 0; padding: 0; }
+.se-lib-bars li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) auto; gap: 8px; align-items: center; margin: 3px 0; font-size: 12px; }
+.se-lib-bar-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.se-lib-bar { display: block; height: 8px; background: #22394d; border-radius: 2px; }
+.se-lib-bar > span { display: block; height: 100%; background: #66c0f4; border-radius: 2px; }
+.se-lib-bar-val { color: #a8b4bf; white-space: nowrap; }
+.se-ledger { margin: 8px 0; }
+.se-ledger-sum { font-weight: 600; }
+.se-ledger-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 6px; }
+.se-ledger-table th, .se-ledger-table td { padding: 3px 6px; border-bottom: 1px solid #22394d; text-align: start; }
+.se-ledger-table thead th { color: #a8b4bf; font-weight: 600; }
+.se-ledger summary { cursor: pointer; color: #8fd0f7; margin: 4px 0; }
+.se-good { color: #a4d007; }
+.se-bad { color: #ff8f8f; }
+#se-trade-hold { margin: 4px 0; }
+.se-compact .se-panel { padding: 4px 8px !important; font-size: 12px; }
+.se-compact .se-toolbar { gap: 4px !important; padding: 2px 4px !important; }
+.se-compact .se-btn { padding: 1px 6px !important; font-size: 11px !important; }
+.se-compact .se-panel-h { font-size: 12px; margin-bottom: 2px; }

@@ -98,7 +98,11 @@ async function firefox(port) {
       assert.strictEqual(o[1].se_settings_local_v1.itadApiKey, data.sync.se_settings_v1.itadApiKey);
       assert.strictEqual(o[1].se_wishlist_targets['620'].amount, 9.99);
       assert.deepStrictEqual(o[1].se_notes_v1, data.local.se_notes_v1);
-      assert.strictEqual(o[1].se_show_changelog, true);
+      assert.strictEqual(o[1].se_update_summary.open, true);
+      assert.strictEqual(o[1].se_update_summary.from, '1.6.1');
+      // A what's-new tab was opened by the update.
+      const urls = JSON.stringify((await f.cmd('browsingContext.getTree')).contexts.map((c) => c.url));
+      assert.ok(/\/src\/whatsnew\/whatsnew\.html\?from=1\.6\.1/.test(urls), urls);
     });
     await inExt('browser.storage.sync.clear().then(() => browser.storage.local.clear()).then(() => 1)');
   } else { await install(ext); await wait(2000); }

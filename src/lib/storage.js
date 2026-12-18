@@ -68,6 +68,11 @@
     // Steam rebuilt in React (library bar, Market Beta panel).
     showFab: true,
     showFloatingTools: true,
+    // v2.0.0: your own market history summed per item and month (this browser), the library insights panel
+    // (needs steamWebApiKey), and smaller panels and toolbars on Steam pages.
+    showMarketLedger: true,
+    showLibraryInsights: true,
+    compactMode: false,
     // v1.6.0: how many friends "owned by friends" checks (5–100).
     friendsToCheck: 30,
     // v1.6.0: also alert when a wishlisted game's price is within this many

@@ -119,7 +119,7 @@
     },
     {
       "matches": ["https://steamcommunity.com/market/*"],
-      "js": ["src/content/market.js"],
+      "js": ["src/lib/ledger.js", "src/content/market.js"],
       "run_at": "document_idle"
     },
     {
@@ -145,7 +145,7 @@
         "https://steamcommunity.com/id/*/games*",
         "https://steamcommunity.com/profiles/*/games*"
       ],
-      "js": ["src/content/library.js"],
+      "js": ["src/lib/library-stats.js", "src/content/library.js"],
       "run_at": "document_idle"
     },
     {

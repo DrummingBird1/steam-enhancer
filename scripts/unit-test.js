@@ -20,7 +20,7 @@ const vm = require('vm');
 const sandbox = { console };
 sandbox.window = sandbox;
 vm.createContext(sandbox);
-for (const file of ['targets.js', 'migrate.js', 'utils.js', 'currency.js', 'itad.js', 'prices.js', 'wishlist.js', 'chart.js', 'market.js', 'alerts.js', 'health.js', 'steamdata.js', 'wallet-rules.js', 'sell-calc.js', 'trade-summary.js']) {
+for (const file of ['targets.js', 'migrate.js', 'utils.js', 'currency.js', 'itad.js', 'prices.js', 'wishlist.js', 'chart.js', 'market.js', 'alerts.js', 'health.js', 'steamdata.js', 'wallet-rules.js', 'sell-calc.js', 'trade-summary.js', 'ledger.js', 'library-stats.js']) {
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'lib', file), 'utf8');
   vm.runInContext(src, sandbox, { filename: file });
 }
@@ -638,10 +638,98 @@ t('a key you deleted does not come back from an old synced copy', () => {
   assert.ok(!('itadApiKey' in r.sync));
 });
 t('own library: ids, playtime and never played; no list is not an empty library', () => {
-  const L = (b) => { const r = SE.steamData.library(b); return r && plainObj({ ...r, appids: [...r.appids] }); };
-  assert.deepStrictEqual(L({ response: { games: [{ appid: 10, playtime_forever: 90 }, { appid: 20, playtime_forever: 0 }, { appid: 30 }] } }), { appids: ['10', '20', '30'], minutes: 90, unplayed: 2 });
+  const L = (b) => { const r = SE.steamData.library(b); return r && plainObj({ ...r, appids: [...r.appids], games: r.games.map((g) => [...g]) }); };
+  assert.deepStrictEqual(L({ response: { games: [{ appid: 10, playtime_forever: 90, name: 'A', rtime_last_played: 5, img_icon_url: 'x' }, { appid: 20, playtime_forever: 0 }, { appid: 30 }] } }),
+    { appids: ['10', '20', '30'], minutes: 90, unplayed: 2, games: [['10', 'A', 90, 5], ['20', '', 0, 0], ['30', '', 0, 0]] });
   assert.strictEqual(L({ response: {} }), null);
   assert.strictEqual(L('<html>'), null);
+});
+
+console.log('SE.ledger');
+{
+  const now = new Date(2026, 11, 18);
+  t('month: day and English month, the latest one not after today', () => {
+    assert.strictEqual(SE.ledger.month('12 Dec', now), '2026-12');
+    assert.strictEqual(SE.ledger.month('Listed: Jan 3', now), '2026-01');
+    assert.strictEqual(SE.ledger.month('3 Dec, 2024', now), '2024-12');
+    assert.strictEqual(SE.ledger.month('30 ноя', now), null);
+    // a month later in the year than today is last year's
+    assert.strictEqual(SE.ledger.month('5 Dec', new Date(2026, 2, 1)), '2025-12');
+  });
+  t('kind: + bought, - sold, anything else is no money', () => {
+    assert.strictEqual(SE.ledger.kind(' + '), 'buy');
+    assert.strictEqual(SE.ledger.kind('-'), 'sell');
+    assert.strictEqual(SE.ledger.kind(''), null);
+  });
+  const rows = [
+    { id: 'a', kind: 'buy', cents: 100, name: 'Case', game: 'G', month: '2026-11', currency: 'USD' },
+    { id: 'b', kind: 'sell', cents: 230, name: 'Case', game: 'G', month: '2026-12', currency: 'USD' },
+    { id: 'c', kind: 'sell', cents: 115, name: 'Knife', game: 'G', month: '2026-12', currency: 'USD' },
+    { id: 'd', kind: 'buy', cents: 900, name: 'Knife', game: 'G', month: '2026-12', currency: 'EUR' }
+  ];
+  const fee = (c) => Math.round(c / 1.15);
+  t('summary: per item and month, fees from the rule, one currency only', () => {
+    const s = SE.ledger.summarize(rows, 'USD', fee);
+    assert.strictEqual(s.total.bought, 100);
+    assert.strictEqual(s.total.sold, 345);
+    assert.strictEqual(s.total.received, 200 + 100);
+    assert.strictEqual(s.total.fees, 45);
+    assert.strictEqual(s.total.net, 200);
+    assert.deepStrictEqual(plainObj([...s.otherCurrencies]), ['EUR']);
+    const caseRow = s.items.find((i) => i.name === 'Case');
+    assert.strictEqual(caseRow.net, 100);
+    assert.deepStrictEqual(plainObj(s.months.map((m) => m.key)), ['2026-12', '2026-11']);
+    assert.ok(s.feesKnown);
+  });
+  t('without fee rules a sale is not counted as received', () => {
+    const s = SE.ledger.summarize(rows, 'USD', () => null);
+    assert.strictEqual(s.feesKnown, false);
+    assert.strictEqual(s.total.received, 0);
+    assert.strictEqual(s.total.sold, 345);
+  });
+  t('merge keeps one row per id and drops rows without money', () => {
+    const m = SE.ledger.merge([rows[0]], [rows[0], rows[1], { id: 'x', kind: null, cents: 5 }], 10);
+    assert.deepStrictEqual(plainObj(m.map((r) => r.id)), ['b', 'a']);
+    assert.strictEqual(SE.ledger.merge(rows, [], 2).length, 2);
+  });
+  t('csv: received and fee only for sales, a formula-like name made harmless', () => {
+    const csv = SE.ledger.toCsv([rows[1], { ...rows[0], name: '=HYPERLINK()' }], fee).split('\n');
+    assert.strictEqual(csv[1], '2026-12,sell,G,Case,USD,2.30,2.00,0.30');
+    assert.match(csv[2], /,'=HYPERLINK\(\),USD,1\.00,,$/);
+  });
+}
+
+console.log('SE.libraryStats');
+{
+  const now = new Date(2026, 11, 18);
+  const jan = new Date(2026, 0, 2).getTime() / 1000, old = new Date(2024, 5, 1).getTime() / 1000;
+  const games = SE.libraryStats.fromRows([['1', 'Alpha', 0, 0], ['2', 'Beta', 30, jan], ['3', 'Gamma', 600, old], ['4', 'Delta', 120, jan], [null]]);
+  t('backlog: never played, under an hour, played this year', () => {
+    assert.deepStrictEqual(plainObj(SE.libraryStats.backlog(games, now)), { total: 4, never: 1, underHour: 1, thisYear: 2, minutes: 750 });
+    assert.deepStrictEqual(plainObj(SE.libraryStats.filter(games, 'thisYear', now).map((g) => g.name)), ['Beta', 'Delta']);
+  });
+  t('most played and what to play next', () => {
+    assert.deepStrictEqual(plainObj(SE.libraryStats.top(games, 2).map((g) => g.name)), ['Gamma', 'Delta']);
+    assert.deepStrictEqual(plainObj(SE.libraryStats.playNext(games).map((g) => g.name)), ['Beta', 'Alpha']);
+  });
+  t('csv with hours and the last day played', () => {
+    const csv = SE.libraryStats.toCsv(games).split('\n');
+    assert.strictEqual(csv[0], 'appid,name,hours,last_played');
+    assert.strictEqual(csv[1], '1,Alpha,0.0,');
+    assert.match(csv[2], /^2,Beta,0\.5,2026-01-0[12]$/);
+  });
+}
+
+console.log('SE.wishlistModel drops');
+t('cheaper since the last visit, in the same currency only', () => {
+  const W = SE.wishlistModel;
+  const rows = [{ appid: '1', name: 'A', price: 5, discount: 50 }, { appid: '2', name: 'B', price: 10, discount: 0 }, { appid: '3', name: 'C', price: null, discount: 0 }];
+  const prev = { currency: 'USD', prices: { 1: 1000, 2: 1000, 3: 500 } };
+  assert.deepStrictEqual(plainObj(W.drops(prev, rows, 'USD').map((d) => [d.appid, d.was, d.now, d.pct])), [['1', 10, 5, 50]]);
+  assert.deepStrictEqual(plainObj(W.drops(prev, rows, 'EUR')), []);
+  assert.deepStrictEqual(plainObj(W.drops(null, rows, 'USD')), []);
+  assert.deepStrictEqual(plainObj(W.snapshot(rows, 'USD', 7)), { currency: 'USD', ts: 7, prices: { 1: 500, 2: 1000 } });
+  assert.deepStrictEqual(plainObj(W.filterRows(rows, { minDiscount: 40 }).map((r) => r.appid)), ['1']);
 });
 
 console.log('SE.targets');

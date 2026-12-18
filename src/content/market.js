@@ -7,9 +7,14 @@
   async function init() {
     if (!SE.ctx?.settings.enableMarketTools) return;
     SE.safe('mkt:decorate', decorateListings);
+    const home = /^\/market\/?$/.test(location.pathname);
+    const ledgerOn = () => home && SE.ctx.settings.showMarketLedger !== false;
+    if (ledgerOn()) SE.safe('mkt:ledger', captureHistory);
     if (SE.once('mkt:observer')) {
-      new MutationObserver(SE.throttle(() => SE.safe('mkt:decorate', decorateListings), 200))
-        .observe(document.body, { childList: true, subtree: true });
+      new MutationObserver(SE.throttle(() => {
+        SE.safe('mkt:decorate', decorateListings);
+        if (ledgerOn()) SE.safe('mkt:ledger', captureHistory);
+      }, 200)).observe(document.body, { childList: true, subtree: true });
     }
     if (/\/market\/listings\//.test(location.pathname)) SE.safe('mkt:itemTools', insertItemTools);
     if (/^\/market\/?$/.test(location.pathname)) SE.safe('mkt:myListings', insertMyListingsTools);
@@ -24,8 +29,8 @@
     const wallet = await pageWallet();
     if (!wallet) return;
     for (const it of SE.$$('.market_listing_row_link, .market_recent_listing_row, .market_listing_row')) {
-      // Your buy orders read "5 @ $1.00": no sale there, so no net amount.
-      if (it.dataset.seDone || it.id.startsWith('mybuyorder_')) continue;
+      // Your buy orders read "5 @ $1.00": no sale there, so no net amount. History rows are what happened, not offers.
+      if (it.dataset.seDone || it.id.startsWith('mybuyorder_') || it.id.startsWith('history_row_')) continue;
       it.dataset.seDone = '1';
       const priceEl = it.querySelector('.market_listing_price_with_fee, .market_listing_their_price, .market_listing_price');
       // Search results nest a .market_listing_row inside a .market_listing_row_link,
@@ -37,6 +42,96 @@
       if (!net) continue;
       priceEl.appendChild(SE.el('div', { class: 'se-market-net' }, `${SE.t('netWord')} ≈ ${(net / 100).toFixed(2)}`));
     }
+  }
+
+  // ---- Market ledger (market home page) ------------------------------------
+  // Steam fills "My market history" when you open that tab. Each row you have seen there is kept in this browser
+  // (nothing is asked for), and summed per item and per month in the wallet currency. Selling rows show what the
+  // buyer paid; what you got is worked out with this wallet's fee rules.
+  const LEDGER_KEY = 'se_ledger_v1';
+  const historyRows = () => SE.$$('.market_listing_row[id^="history_row_"]');
+  let ledgerBusy = false;
+  async function captureHistory() {
+    const rows = historyRows().filter((r) => !r.dataset.seLedger);
+    if (!rows.length && SE.$('#se-ledger')) return;
+    if (ledgerBusy) return;
+    ledgerBusy = true;
+    try {
+      const wallet = await SE.walletCurrency();
+      const fresh = [];
+      const seenMonth = new Date().toISOString().slice(0, 7);
+      for (const row of rows) {
+        row.dataset.seLedger = '1';
+        const kind = SE.ledger.kind(row.querySelector('.market_listing_gainorloss')?.textContent);
+        const priceEl = row.querySelector('.market_listing_price')?.cloneNode(true);
+        for (const n of priceEl ? [...priceEl.querySelectorAll('[class^="se-"]')] : []) n.parentNode.removeChild(n);
+        const price = SE.parsePrice(priceEl?.textContent);
+        const name = row.querySelector('.market_listing_item_name')?.textContent.trim();
+        if (!kind || price == null || !name || !wallet.known) continue;
+        const date = row.querySelector('.market_listing_listed_date')?.textContent;
+        fresh.push({ id: row.id, kind, cents: Math.round(price * 100), name: name.slice(0, 200),
+          game: (row.querySelector('.market_listing_game_name')?.textContent.trim() || '').slice(0, 120),
+          month: SE.ledger.month(date) || seenMonth, currency: wallet.iso, seen: Date.now() });
+      }
+      const stored = (await chrome.storage.local.get([LEDGER_KEY]))[LEDGER_KEY] || [];
+      const merged = fresh.length ? SE.ledger.merge(stored, fresh) : stored;
+      if (fresh.length) await chrome.storage.local.set({ [LEDGER_KEY]: merged });
+      if (merged.length || historyRows().length) await renderLedger(merged, wallet);
+    } finally { ledgerBusy = false; }
+  }
+
+  async function renderLedger(rows, wallet) {
+    const live = await pageWallet();
+    const receives = live && live.iso === wallet.iso ? (c) => live.rules.sellerReceives(c) || null : () => null;
+    const mine = rows.filter((r) => r.currency === wallet.iso);
+    const s = SE.ledger.summarize(rows, wallet.iso, receives);
+    const m = (c) => SE.formatMoney(c / 100, wallet.iso);
+    let box = SE.$('#se-ledger');
+    if (!box) {
+      const anchor = SE.$('#tabContentsMyMarketHistory') || historyRows()[0]?.parentElement;
+      if (!anchor) return;
+      box = SE.el('section', { id: 'se-ledger', class: 'se-panel se-ledger', dir: SE.uiDir(), 'aria-labelledby': 'se-ledger-h' });
+      anchor.prepend(box);
+    }
+    const open = box.querySelector('details')?.open || false;
+    box.textContent = '';
+    const total = s.total;
+    const sign = (c) => (c > 0 ? '+' : c < 0 ? '−' : '') + m(Math.abs(c));
+    const table = (head, list, label) => SE.el('table', { class: 'se-ledger-table' },
+      SE.el('thead', null, SE.el('tr', null, ...[head, 'ledgerBought', 'ledgerSold', 'ledgerFees', 'ledgerNet'].map((k) => SE.el('th', { scope: 'col' }, SE.t(k))))),
+      SE.el('tbody', null, ...list.slice(0, 200).map((r) => SE.el('tr', null,
+        SE.el('th', { scope: 'row' }, label(r)),
+        SE.el('td', null, r.boughtCount ? `${m(r.bought)} (${r.boughtCount})` : '—'),
+        SE.el('td', null, r.soldCount ? `${m(r.sold)} (${r.soldCount})` : '—'),
+        SE.el('td', null, r.soldCount && s.feesKnown ? m(r.fees) : '—'),
+        SE.el('td', { class: r.net > 0 ? 'se-good' : r.net < 0 ? 'se-bad' : '' }, s.feesKnown ? sign(r.net) : '—')))));
+    box.append(
+      SE.el('div', { class: 'se-panel-h', id: 'se-ledger-h' }, SE.t('ledgerTitle')),
+      SE.el('p', { class: 'se-ledger-sum' }, SE.t('ledgerSummary', mine.length, m(total.bought), m(total.sold),
+        s.feesKnown ? m(total.fees) : SE.t('deskUnknown'), s.feesKnown ? sign(total.net) : SE.t('deskUnknown'))),
+      SE.el('p', { class: 'se-muted' }, SE.t('ledgerHint')),
+      s.otherCurrencies.length ? SE.el('p', { class: 'se-desk-warn' }, SE.t('ledgerOtherCurrency', s.otherCurrencies.join(', '))) : null,
+      SE.el('div', { class: 'se-toolbar' },
+        SE.el('button', { class: 'se-btn', onclick: () => download('steam-market-ledger.csv', SE.ledger.toCsv(mine, receives)) }, SE.t('exportCsv')),
+        SE.el('button', { class: 'se-btn se-btn-quiet', onclick: forgetLedger }, SE.t('ledgerForget'))),
+      SE.el('details', { open }, SE.el('summary', null, SE.t('ledgerDetails')),
+        SE.el('h3', null, SE.t('ledgerByMonth')), table('ledgerMonth', s.months, (r) => r.key),
+        SE.el('h3', null, SE.t('ledgerByItem')), table('ledgerItem', s.items, (r) => r.name)));
+  }
+
+  async function forgetLedger() {
+    if (!window.confirm(SE.t('ledgerForgetConfirm'))) return;
+    await chrome.storage.local.remove(LEDGER_KEY);
+    for (const r of historyRows()) delete r.dataset.seLedger;
+    const box = SE.$('#se-ledger');
+    if (box) box.parentNode.removeChild(box);
+  }
+
+  function download(name, content) {
+    const url = URL.createObjectURL(new Blob([content], { type: 'text/csv' }));
+    const a = SE.el('a', { href: url, download: name });
+    document.body.appendChild(a); a.click(); a.parentNode.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   // ---- My listings (market home page) -------------------------------------

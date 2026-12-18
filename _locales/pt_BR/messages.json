@@ -1,4 +1,208 @@
 {
+  "whatsNewLink": {
+    "message": "Novidades"
+  },
+  "wnTitle": {
+    "message": "Novidades do Steam Enhancer {0}"
+  },
+  "wnWelcomeTitle": {
+    "message": "Boas-vindas ao Steam Enhancer"
+  },
+  "wnUpdatedFrom": {
+    "message": "atualizado da {0}"
+  },
+  "wnWelcomeBody": {
+    "message": "Abra qualquer página da Steam: as ferramentas aparecem sozinhas. Preços de outras lojas precisam de uma chave gratuita, que você pode adicionar nas configurações quando quiser."
+  },
+  "wnOpenSettings": {
+    "message": "Abrir configurações"
+  },
+  "wnNewHeading": {
+    "message": "Novo"
+  },
+  "wnChangedHeading": {
+    "message": "Alterado"
+  },
+  "wnFixedHeading": {
+    "message": "Corrigido"
+  },
+  "wnFullHistory": {
+    "message": "Histórico completo de versões"
+  },
+  "wnNewDesk": {
+    "message": "Mesa de venda no inventário: quanto o comprador paga, a taxa e quanto você recebe, a partir da quantidade 1. Ela só calcula; a venda é na janela da Steam."
+  },
+  "wnNewTrade": {
+    "message": "As trocas mostram o que mudou desde que você olhou, inclusive um item trocado por outra cópia com o mesmo nome, e uma mudança bloqueia de novo o botão de aceitar."
+  },
+  "wnNewWishlist": {
+    "message": "Lista de desejos: o que ficou mais barato desde a última visita e um filtro de desconto mínimo."
+  },
+  "wnNewLedger": {
+    "message": "Livro do mercado: as linhas do seu histórico do mercado que você abre são somadas por item e por mês, com taxas e exportação CSV. Fica só neste navegador."
+  },
+  "wnNewLibrary": {
+    "message": "Visão da biblioteca com sua própria chave Steam: pendências, mais jogados, o que jogar a seguir e exportação CSV."
+  },
+  "wnNewHold": {
+    "message": "As trocas mostram por quantos dias a Steam reteria os itens."
+  },
+  "wnNewCompact": {
+    "message": "Modo compacto para painéis e barras menores (Configurações, Avançado)."
+  },
+  "wnNewBrowsers": {
+    "message": "Pacotes para Firefox e Edge além do Chrome."
+  },
+  "wnChangedKeys": {
+    "message": "As chaves de API ficam neste navegador e só entram no backup se você marcar."
+  },
+  "wnChangedTargets": {
+    "message": "Os preços-alvo guardam a moeda, e um em outra moeda fica pausado em vez de ser comparado como número."
+  },
+  "wnChangedPacing": {
+    "message": "Os pedidos aos serviços ocupados esperam uns pelos outros e param quando a Steam pede para ir mais devagar."
+  },
+  "wnChangedValue": {
+    "message": "O valor do inventário e da biblioteca é a soma de preços reais (\"37 de 412 com preço\"), não estimativa."
+  },
+  "wnFixedUnknown": {
+    "message": "Um item sem preço de mercado é \"desconhecido\" e não recebe valor."
+  },
+  "wnFixedFees": {
+    "message": "As taxas seguem a carteira da página. Sem os dados dela, nenhum valor líquido é mostrado."
+  },
+  "wnFixedUndercut": {
+    "message": "A ferramenta de cobrir preço não confunde mais seu anúncio ou pedido de compra com o mais barato."
+  },
+  "popupUpdated": {
+    "message": "Atualizado para {0}"
+  },
+  "popupCloseSummary": {
+    "message": "Fechar o resumo da atualização"
+  },
+  "popupSum1": {
+    "message": "Mesa de venda: veja quanto recebe antes de vender. A extensão não anuncia nada."
+  },
+  "popupSum2": {
+    "message": "Trocas: mudanças desde que você olhou e dias de retenção."
+  },
+  "popupSum3": {
+    "message": "Quedas na lista de desejos desde a última visita, livro do mercado, visão da biblioteca."
+  },
+  "popupSum4": {
+    "message": "As chaves de API agora ficam neste navegador."
+  },
+  "wlMinDiscount": {
+    "message": "Desconto mín. %"
+  },
+  "wlDropsTitle": {
+    "message": "{0} mais baratos desde sua visita em {1}:"
+  },
+  "wlDropsNone": {
+    "message": "Nada ficou mais barato desde sua visita em {0}."
+  },
+  "libInsights": {
+    "message": "Visão geral"
+  },
+  "libHours": {
+    "message": "{0} h"
+  },
+  "libNeverPlayed": {
+    "message": "nunca jogado"
+  },
+  "libAndMore": {
+    "message": "e mais {0}"
+  },
+  "libNeverN": {
+    "message": "Nunca jogados: {0}"
+  },
+  "libUnderHourN": {
+    "message": "Menos de 1 hora: {0}"
+  },
+  "libThisYearN": {
+    "message": "Jogados este ano: {0}"
+  },
+  "libBacklog": {
+    "message": "Pendências"
+  },
+  "libMostPlayed": {
+    "message": "Mais jogados"
+  },
+  "libPlayNext": {
+    "message": "O que jogar a seguir"
+  },
+  "libPlayNextHint": {
+    "message": "Jogos com menos de uma hora, os mais recentes primeiro."
+  },
+  "closeWord": {
+    "message": "Fechar"
+  },
+  "ledgerTitle": {
+    "message": "Livro do mercado"
+  },
+  "ledgerSummary": {
+    "message": "{0} linhas do seu histórico vistas neste navegador · comprado {1} · vendido {2} · taxas {3} · resultado {4}"
+  },
+  "ledgerHint": {
+    "message": "Só contam as linhas que você abriu na aba \"Meu histórico do mercado\" da Steam. \"Vendido\" é o que os compradores pagaram; as taxas usam a taxa padrão desta carteira."
+  },
+  "ledgerOtherCurrency": {
+    "message": "As linhas em {0} ficam guardadas, mas não entram nesses totais."
+  },
+  "ledgerForget": {
+    "message": "Esquecer o livro"
+  },
+  "ledgerForgetConfirm": {
+    "message": "Apagar o livro do mercado guardado neste navegador? Seu histórico na Steam não muda."
+  },
+  "ledgerDetails": {
+    "message": "Por mês e por item"
+  },
+  "ledgerByMonth": {
+    "message": "Por mês"
+  },
+  "ledgerByItem": {
+    "message": "Por item"
+  },
+  "ledgerMonth": {
+    "message": "Mês"
+  },
+  "ledgerItem": {
+    "message": "Item"
+  },
+  "ledgerBought": {
+    "message": "Comprado"
+  },
+  "ledgerSold": {
+    "message": "Vendido"
+  },
+  "ledgerFees": {
+    "message": "Taxas"
+  },
+  "ledgerNet": {
+    "message": "Resultado"
+  },
+  "tradeNoHold": {
+    "message": "Sem retenção de troca"
+  },
+  "tradeHoldTitle": {
+    "message": "Retenção de troca"
+  },
+  "tradeHoldMine": {
+    "message": "seus itens: {0} dias"
+  },
+  "tradeHoldTheirs": {
+    "message": "itens deles: {0} dias"
+  },
+  "opt_showMarketLedger": {
+    "message": "Livro do mercado do seu histórico (neste navegador)"
+  },
+  "opt_showLibraryInsights": {
+    "message": "Visão da biblioteca (precisa da sua chave Steam Web API)"
+  },
+  "opt_compactMode": {
+    "message": "Modo compacto: painéis e barras menores nas páginas da Steam"
+  },
   "extName": {
     "message": "Steam Enhancer"
   },
@@ -467,14 +671,8 @@
   "fabTitle": {
     "message": "Configurações do Steam Enhancer"
   },
-  "gotIt": {
-    "message": "Entendi"
-  },
   "welcomeTitle": {
     "message": "Bem-vindo ao Steam Enhancer"
-  },
-  "thanksForUpdating": {
-    "message": "Obrigado por atualizar!"
   },
   "netWord": {
     "message": "você recebe"
@@ -1414,15 +1612,6 @@
   },
   "holdKeep": {
     "message": "Continue segurando…"
-  },
-  "changelog200Desk": {
-    "message": "A nova mesa de venda mostra quanto o comprador paga e exatamente quanto você recebe, com a quantidade. Ela só calcula: a venda rápida, instantânea e em massa foi removida, porque um item sem preço podia ser anunciado barato demais. Venda na janela da Steam."
-  },
-  "changelog200Trade": {
-    "message": "Trocas: você é avisado quando um item é adicionado, removido ou trocado por outra cópia, e um item sem preço não conta mais como zero."
-  },
-  "changelog200Keys": {
-    "message": "As chaves de API agora ficam só neste navegador, sem sincronizar. Em outros computadores talvez seja preciso digitá-las de novo. Os preços-alvo agora guardam a moeda."
   },
   "obStartNow": {
     "message": "Começar agora"

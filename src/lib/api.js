@@ -249,8 +249,8 @@
     async library(steamid64, key) {
       return SE.bg({
         type: 'fetchJson',
-        url: `https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/?key=${encodeURIComponent(key)}&steamid=${encodeURIComponent(steamid64)}&include_played_free_games=true`,
-        cacheKey: `library:${steamid64}`, ttl: 60, reduce: 'library'
+        url: `https://api.steampowered.com/IPlayerService/GetOwnedGames/v1/?key=${encodeURIComponent(key)}&steamid=${encodeURIComponent(steamid64)}&include_played_free_games=true&include_appinfo=true`,
+        cacheKey: `library2:${steamid64}`, ttl: 60, reduce: 'library'
       });
     },
     async ownedGames(steamid64, key) {

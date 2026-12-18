@@ -15,7 +15,7 @@
   const state = {
     steamid: null, items: null, store: new Map(), itad: new Map(), targets: {}, muted: {},
     rows: [], sort: 'priority', dir: 1, shown: PAGE_SIZE,
-    filter: { text: '', onSale: false, atLow: false, atTarget: false, maxPrice: null }
+    filter: { text: '', onSale: false, atLow: false, atTarget: false, maxPrice: null, minDiscount: 0 }
   };
   let els = null;
 
@@ -48,6 +48,7 @@
     state.targets = await getTargets();
     state.muted = await getMuted();
     rebuild();
+    SE.safe('wl:drops', showDrops);
 
     // Historical lows come second: they need an ITAD key and can take a while
     // on a big wishlist the first time (each lookup is then cached for a day).
@@ -99,10 +100,18 @@
       state.shown = PAGE_SIZE; render();
     }, 200));
 
+    const minDiscount = SE.el('input', { type: 'number', min: '0', max: '100', step: '5', class: 'se-input', style: { width: '90px' }, placeholder: SE.t('wlMinDiscount'), 'aria-label': SE.t('wlMinDiscount') });
+    minDiscount.addEventListener('input', SE.debounce(() => {
+      const v = parseInt(minDiscount.value, 10);
+      state.filter.minDiscount = Number.isFinite(v) && v > 0 ? v : 0;
+      state.shown = PAGE_SIZE; render();
+    }, 200));
+    maxPrice.setAttribute('aria-label', SE.t('wlMaxPrice'));
+
     const body = SE.el('div', { class: 'se-wl-body', style: { display: collapsed ? 'none' : '' } },
       SE.el('div', { class: 'se-toolbar' },
         search, sortSel, dirBtn,
-        check('onSale', 'wlOnSaleOnly'), check('atLow', 'wlAtLowOnly'), check('atTarget', 'wlAtTargetOnly'), maxPrice,
+        check('onSale', 'wlOnSaleOnly'), check('atLow', 'wlAtLowOnly'), check('atTarget', 'wlAtTargetOnly'), maxPrice, minDiscount,
         SE.el('button', { class: 'se-btn', onclick: exportCsv }, SE.t('exportCsv')),
         SE.el('button', { class: 'se-btn', onclick: exportJson }, SE.t('exportJson')),
         SE.el('button', { class: 'se-btn', onclick: copyList }, SE.t('copyAsText'))
@@ -121,6 +130,7 @@
     const panel = SE.el('div', { id: 'se-wl-panel', class: 'se-panel se-wl-panel' },
       SE.el('div', { class: 'se-panel-h' }, toggle, ' ', SE.t('wlPanelTitle')),
       SE.el('div', { class: 'se-wl-summary' }),
+      SE.el('div', { class: 'se-wl-drops', hidden: true }),
       SE.el('div', { class: 'se-wl-status se-muted', role: 'status', 'aria-live': 'polite' }),
       body
     );
@@ -138,6 +148,30 @@
   }
 
   function setStatus(text) { if (els) els.status.textContent = text; }
+
+  // What got cheaper since the last time this wishlist was open in this browser. Kept locally, a few wishlists.
+  const SEEN_KEY = 'se_wl_seen_v1';
+  async function showDrops() {
+    const cur = currency();
+    const all = (await chrome.storage.local.get([SEEN_KEY]))[SEEN_KEY] || {};
+    const prev = all[state.steamid];
+    const drops = W.drops(prev, state.rows, cur);
+    const box = els.panel.querySelector('.se-wl-drops');
+    box.textContent = '';
+    if (prev && prev.ts) {
+      const since = new Date(prev.ts).toLocaleDateString();
+      box.append(SE.el('strong', null, drops.length ? SE.t('wlDropsTitle', drops.length, since) : SE.t('wlDropsNone', since)));
+      if (drops.length) {
+        box.append(SE.el('ul', null, ...drops.slice(0, 10).map((d) => SE.el('li', null,
+          SE.el('a', { href: d.url, target: '_blank', rel: 'noopener' }, d.name), ' ',
+          SE.el('span', { class: 'se-muted' }, `${money(d.was)} → `), money(d.now), ' ', SE.tag(`-${d.pct}%`, 'good')))));
+      }
+      box.hidden = false;
+    }
+    all[state.steamid] = W.snapshot(state.rows, cur);
+    const keep = Object.entries(all).sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0)).slice(0, 5);
+    await chrome.storage.local.set({ [SEEN_KEY]: Object.fromEntries(keep) });
+  }
 
   const currency = () => SE.currency.forCountry(SE.ctx.country);
   const money = (v) => (v == null ? '—' : SE.formatMoney(v, currency()));

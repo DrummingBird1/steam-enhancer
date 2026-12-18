@@ -41,6 +41,7 @@ function trade(state) {
     <h3>Their items</h3><div id="their_slots" class="trade_item_box">${t.theirs.map(node).join('')}</div>
     <div><button id="trade_confirmbtn" onclick="window.confirmed=(window.confirmed||0)+1">Make Offer</button></div></div></section>`, `
     var g_steamID=${jsonIn(state.viewer)}, g_sessionID='e2e-session', g_rgWalletInfo=${jsonIn(state.wallet)};
+    ${state.hold ? `var g_daysMyEscrow=${Number(state.hold.mine)}, g_daysTheirEscrow=${Number(state.hold.theirs)};` : ''}
     function bind(){document.querySelectorAll('.item').forEach(function(n){var i=JSON.parse(n.dataset.i);
       n.rgItem={id:i.id,amount:i.amount,name:i.name,market_hash_name:i.hash,marketable:i.marketable===false?0:1,tradable:i.tradable===false?0:1}})}
     document.addEventListener('DOMContentLoaded',bind);`);
@@ -51,7 +52,14 @@ function marketHome(state) {
     <a class="market_listing_item_name_link" href="https://steamcommunity.com/market/listings/730/${encodeURIComponent(l.hash)}">${l.hash}</a>
     <span class="market_listing_price">
       <span><span title="buyer pays">$${l.buyer}</span><br><span title="you receive">(${l.receive ? `$${l.receive}` : '?'})</span></span></span></div>`).join('');
-  return shell('Market', `<section><div id="tabContentsMyListings">${rows}</div></section><div id="mainContents"></div>`,
+  // Steam's "My market history" rows: + bought, - sold, empty for a listing made or cancelled.
+  const hist = (state.history || []).map((h, i) => `<div class="market_listing_row market_recent_listing_row" id="history_row_${i}_event_1">
+    <div class="market_listing_left_cell market_listing_gainorloss">${h.sign}</div>
+    <div class="market_listing_right_cell market_listing_their_price"><span class="market_table_value"><span class="market_listing_price">${h.price}</span></span></div>
+    <div class="market_listing_right_cell market_listing_listed_date can_combine">${h.date}</div>
+    <div class="market_listing_item_name_block"><span class="market_listing_item_name">${h.name}</span><br><span class="market_listing_game_name">Demo Game</span></div></div>`).join('');
+  return shell('Market', `<section><div id="tabContentsMyListings">${rows}</div></section>
+    ${state.history ? `<div id="tabContentsMyMarketHistory"><div id="tabContentsMyMarketHistoryRows">${hist}</div></div>` : ''}<div id="mainContents"></div>`,
     `var g_steamID=${jsonIn(state.viewer)}, g_sessionID='e2e-session', g_rgWalletInfo=${jsonIn(state.wallet)};`);
 }
 

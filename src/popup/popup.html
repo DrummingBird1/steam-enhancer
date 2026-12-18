@@ -14,6 +14,15 @@
     </div>
   </header>
 
+  <section class="update" id="update" hidden aria-labelledby="update-title">
+    <div class="update-h">
+      <h2 id="update-title"></h2>
+      <button id="update-close" class="icon" type="button" data-i18n-label="popupCloseSummary" aria-label="Close">×</button>
+    </div>
+    <ul id="update-lines"></ul>
+    <a href="#" class="whatsnew-link" id="update-more" data-i18n="whatsNewLink">What's new</a>
+  </section>
+
   <section class="alerts" id="access" hidden>
     <p data-i18n="popupNoAccess">The browser is not letting this extension work on Steam pages.</p>
     <button id="grant" data-i18n="popupGrant">Allow access to Steam</button>
@@ -45,8 +54,13 @@
     <button id="open-options" data-i18n="allSettings">All settings…</button>
     <button id="clear-cache" data-i18n="clearCache">Clear cache</button>
   </footer>
-  <p class="report"><a href="#" id="report" data-i18n="popupReport">Report a problem</a></p>
-  <p class="report"><a id="site-link" href="https://solvaris-website.pages.dev/projects/steam-enhancer/" target="_blank" rel="noopener noreferrer" data-i18n="moreFromSolvaris">More from Solvaris</a></p>
+  <p class="report"><a href="#" id="report" data-i18n="popupReport">Report a problem</a> · <a href="#" class="whatsnew-link" id="whatsnew" data-i18n="whatsNewLink">What's new</a></p>
+  <p class="report links">
+    <a id="site-link" href="https://solvaris-website.pages.dev/projects/steam-enhancer/" target="_blank" rel="noopener noreferrer" data-i18n="moreFromSolvaris">More from Solvaris</a>
+    <a href="https://ko-fi.com/idanlights" target="_blank" rel="noopener noreferrer">Ko-fi</a>
+    <a href="https://buymeacoffee.com/solvaris" target="_blank" rel="noopener noreferrer">Buy Me a Coffee</a>
+    <a href="https://www.patreon.com/c/Solvaris" target="_blank" rel="noopener noreferrer">Patreon</a>
+  </p>
 
   <script src="../lib/storage.js"></script>
   <script src="../lib/targets.js"></script>
