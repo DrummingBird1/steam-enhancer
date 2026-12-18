@@ -214,8 +214,8 @@
     ));
   }
 
-  // Price per hour: your own hours when you own it (your Steam Web API key), else the median playtime of the
-  // reviewers in one page of Steam's reviews. Says which. Kept per game for the wishlist's sort.
+  // Price per hour: your own hours when you own it (your Steam Web API key), else the median playtime of the reviews
+  // Steam shows on the page (nothing is requested for them). Says which. Kept per game for the wishlist's sort.
   async function addPricePerHour(appid, settings) {
     if (SE.$('#se-per-hour')) return;
     // The first way to buy the game itself (not a demo), else the first price on the page, as trackPriceDrop reads it.
@@ -232,8 +232,18 @@
       if (g && g[2] >= 30) entry = { h: Math.round((g[2] / 60) * 10) / 10, src: 'own', n: 1 };
     }
     if (!entry) {
-      const r = await SE.api.reviewPlaytime(appid);
-      if (r?.ok && r.data?.h) entry = { ...r.data, src: 'reviews' };
+      // The review cards load after the page; "1,234.5 hrs on record", "1.234,5 Std. insgesamt", … — the first number.
+      await SE.waitFor('.review_box .hours', { timeout: 6000 }).catch(() => null);
+      const seen = new Set(), hours = [];
+      for (const card of SE.$$('.review_box')) {
+        const id = card.querySelector('[id^="ReviewContent"]')?.id || card.querySelector('.persona_name a')?.href || card;
+        if (seen.has(id)) continue; // Steam shows some reviews twice (most helpful and recent)
+        seen.add(id);
+        const h = SE.parsePrice(card.querySelector('.hours')?.textContent);
+        if (h != null) hours.push(h);
+      }
+      const r = SE.playtime.fromHours(hours);
+      if (r) entry = { ...r, src: 'reviews' };
     }
     const per = entry ? SE.playtime.perHour(price, entry.h) : null;
     const cur = SE.detectSteamCurrency();

@@ -27,7 +27,7 @@ Only a person with a Steam account can do these. Nothing has to be sold, bought 
 18. A wallet that is not in shekels or dollars, best one with a different price step.
 19. Firefox and Edge: steps 1, 4, 6 and 7 once in each.
 20. The market history in another Steam language (German, Russian, Portuguese or Hebrew): rows are counted and every month has a year. Open a history page that crosses New Year: rows before it get last year. Reload the history page: the row count does not grow (row ids stay the same).
-21. A store page of a game you own, with your Steam Web API key: "Price per hour" says "from your own … h" and the hours match Steam. A game you don't own: it says "from the median … of N reviewers".
+21. A store page of a game you own, with your Steam Web API key: "Price per hour" says "from your own … h" and the hours match Steam. A game you don't own: it says "from the median … of N reviews on this page", and the hours match the review cards.
 22. A store page with both review rows: recent and all-time side by side, same numbers as Steam's tooltips.
 23. Wishlist with deal alerts on, and two or more games newly on sale: one notification that lists them; a click opens the wishlist.
 24. Library insights → the backlog board: mark a game finished, reload, the mark is still there; the CSV has a "mark" column.

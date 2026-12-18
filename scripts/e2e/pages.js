@@ -71,6 +71,8 @@ function storeApp(state, appid) {
       <div class="user_reviews_summary_row" data-tooltip-html="71% of the 210 user reviews in the last 30 days are positive."><div class="subtitle">Recent Reviews:</div><span class="game_review_summary">Mostly Positive</span></div>
       <div class="user_reviews_summary_row" itemprop="aggregateRating" data-tooltip-html="${g.pct}% of the 12,345 user reviews for this game are positive."><div class="subtitle">All Reviews:</div><span class="game_review_summary">Very Positive</span><meta itemprop="reviewCount" content="12345"></div>
     </div>
+    <div id="Reviews_summary">${[5, 10, 15, 20, 25, 30, 40, 10].map((h, i) => `<div class="review_box"><div id="ReviewContentall${i}"></div><div class="hours">${h}.0 hrs on record</div></div>`).join('')}
+      <div class="review_box"><div id="ReviewContentall1"></div><div class="hours">10.0 hrs on record</div></div></div>
     <div class="game_area_purchase"><meta itemprop="priceCurrency" content="${v.currency}"><div class="game_purchase_price">${demo.text(v.now, v.currency)}</div></div>`,
   `var g_steamID=${jsonIn(state.viewer)};`);
 }

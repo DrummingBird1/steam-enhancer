@@ -6,13 +6,13 @@
     "message": "pelas suas próprias {0} h"
   },
   "perHourReviews": {
-    "message": "pela mediana de {0} h de {1} avaliadores"
+    "message": "pela mediana de {0} h em {1} análises nesta página"
   },
   "perHourReviewsShort": {
-    "message": "pela mediana dos avaliadores, {0} h"
+    "message": "pela mediana das análises, {0} h"
   },
   "opt_showPricePerHour": {
-    "message": "Preço por hora nas páginas da loja (suas horas, senão a mediana dos avaliadores)"
+    "message": "Preço por hora nas páginas da loja (suas horas, senão a mediana das análises na página)"
   },
   "opt_showReviewCompare": {
     "message": "Análises recentes e de todos os tempos lado a lado"

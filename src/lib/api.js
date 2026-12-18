@@ -209,16 +209,6 @@
       });
     },
 
-    // One page (100) of a game's reviews, reduced in the service worker to the reviewers' median playtime
-    // ({ h, n }, see SE.playtime.fromReviews). For price per hour when you don't own the game.
-    async reviewPlaytime(appid) {
-      return SE.bg({
-        type: 'fetchJson',
-        url: `https://store.steampowered.com/appreviews/${encodeURIComponent(appid)}?json=1&filter=all&language=all&purchase_type=all&review_type=all&num_per_page=100`,
-        cacheKey: `revplay:${appid}`, ttl: 60 * 24, reduce: 'reviewPlaytime'
-      });
-    },
-
     // Monthly/daily recommendation-count rollups Steam uses for its own review
     // graph. Verified live: { results: { rollups: [...], recent: [...] } },
     // each point has { date, recommendations_up, recommendations_down }.

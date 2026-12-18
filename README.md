@@ -37,7 +37,7 @@ This repository is the canonical home for the project.
 - 📊 Review breakdown, **most-helpful review**, **possible review-bomb flag**, and a **live review filter** (playtime, length, recommended or not) — all of these work whatever language your Steam is in
 - 🧩 Owned-DLC highlighting, owned items in packages, DRM / Early Access / Coming Soon badges, community tags
 - 🃏 Trading-card links, ⏱ HowLongToBeat, 🔗 SteamDB, SteamCharts, Barter.vg, SteamSpy, SteamGifts, SteamTrades
-- ⏱ **Price per hour**: from your own hours when you own the game (your Steam Web API key), otherwise from the reviewers' median playtime; it says which
+- ⏱ **Price per hour**: from your own hours when you own the game (your Steam Web API key), otherwise from the median playtime of the reviews on the page; it says which
 - ⚖️ **Recent and all-time reviews side by side**, with the difference
 - 📝 Private per-game notes
 

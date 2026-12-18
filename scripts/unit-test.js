@@ -787,14 +787,13 @@ console.log('SE.libraryStats');
 console.log('SE.playtime');
 {
   const P = SE.playtime;
-  t('median and reviewers\' median hours, too few reviewers says nothing', () => {
+  t('median, and the median hours of the reviews on the page; too few says nothing', () => {
     assert.strictEqual(P.median([3, 1, 2]), 2);
     assert.strictEqual(P.median([4, 1, 3, 2]), 2.5);
     assert.strictEqual(P.median([0, null, 'x']), null);
-    const rev = (mins) => ({ reviews: mins.map((m) => ({ author: { playtime_forever: m } })) });
-    assert.deepStrictEqual(plainObj(P.fromReviews(rev([600, 1200, 60, 0, 300, 900]))), { h: 10, n: 5 });
-    assert.strictEqual(P.fromReviews(rev([600, 1200])), null);
-    assert.strictEqual(P.fromReviews(null), null);
+    assert.deepStrictEqual(plainObj(P.fromHours([10, 20, 1, 0, 5, 15, null])), { h: 10, n: 5 });
+    assert.strictEqual(P.fromHours([10, 20]), null);
+    assert.strictEqual(P.fromHours(null), null);
   });
   t('price per hour, rounded; nothing under half an hour or without a price', () => {
     assert.strictEqual(P.perHour(19.99, 10), 2);
