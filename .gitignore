@@ -6,6 +6,8 @@ Thumbs.db
 *.log
 *.zip
 dist/
+# Local preview pages for the popup, options and panels (served from the repo root); not published.
+tools/harness/
 # Older packages, store pictures and assets, one folder per version (archive/<version>/); never deleted.
 archive/
 build/

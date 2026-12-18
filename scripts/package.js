@@ -1,8 +1,10 @@
 #!/usr/bin/env node
-// Builds the store uploads in dist/ from one commit:
-//   dist/steam-enhancer-chrome-v<version>.zip     Chrome Web Store
-//   dist/steam-enhancer-firefox-v<version>.zip    Firefox Add-ons (AMO)
-//   dist/steam-enhancer-edge-v<version>.zip       Edge Add-ons (same content as Chrome)
+// Builds the store uploads in dist/ from one commit, one folder per browser:
+//   dist/chrome/steam-enhancer-chrome-v<version>.zip     Chrome Web Store
+//   dist/firefox/steam-enhancer-firefox-v<version>.zip   Firefox Add-ons (AMO)
+//   dist/edge/steam-enhancer-edge-v<version>.zip         Edge Add-ons (same content as Chrome)
+//   dist/SHA256SUMS                                       checksums of the packages above
+// dist/ holds nothing else: store pictures and texts live in store-assets/.
 // Not loaded by the extension. No dependencies (uses git).
 //
 //   node scripts/package.js                       all three, from the current commit (HEAD)
@@ -11,9 +13,9 @@
 //
 // Every package holds only manifest.json, src/, icons/, _locales/ and LICENSE, taken from git as committed
 // (LF line endings, fixed timestamps), so the same commit always gives the same bytes and SHA-256. Packaging
-// HEAD refuses when those paths have uncommitted changes. Older ZIPs in dist/ move to archive/<version>/ in the
-// project root (git-ignored; the main checkout's root, also when run from a worktree) and are never overwritten
-// there, so dist/ holds only the latest version.
+// HEAD refuses when those paths have uncommitted changes. Older ZIPs in dist/ (and a same-named ZIP whose bytes
+// differ) move to archive/<version>/ in the project root (git-ignored; the main checkout's root, also when run
+// from a worktree) and are never overwritten there, so dist/ holds only the latest version.
 //
 // The Firefox manifest differs only here: background.service_worker becomes an event page
 // (background.scripts), browser_specific_settings.gecko gets the add-on id and strict_min_version, and
@@ -156,14 +158,22 @@ const from = ref === 'HEAD' ? git('rev-parse', '--short', 'HEAD') : ref;
 
 const wanted = only ? [only] : TARGETS;
 const current = new Set(TARGETS.map((t) => `steam-enhancer-${t}-v${version}.zip`));
-for (const f of fs.readdirSync(dist)) {
-  if (!/^steam-enhancer-.*\.zip$/.test(f) || current.has(f)) continue;
+const toArchive = (file) => {
+  const f = path.basename(file);
   const archive = archiveOf(f);
   fs.mkdirSync(archive, { recursive: true });
   let to = path.join(archive, f);
   for (let n = 1; fs.existsSync(to); n++) to = path.join(archive, f.replace(/\.zip$/, `-${n}.zip`));
-  fs.renameSync(path.join(dist, f), to);
-  console.log(`moved ${f} to ${path.relative(projectRoot, archive)}/`);
+  fs.renameSync(file, to);
+  console.log(`moved ${path.relative(dist, file).replace(/\\/g, '/')} to ${path.relative(projectRoot, archive)}/`);
+};
+// Old ZIPs: the flat dist/ of earlier versions, and older versions in the browser folders.
+for (const dir of [dist, ...TARGETS.map((t) => path.join(dist, t))]) {
+  if (!fs.existsSync(dir)) continue;
+  for (const f of fs.readdirSync(dir)) {
+    if (!/^steam-enhancer-.*\.zip$/.test(f) || (dir !== dist && current.has(f))) continue;
+    toArchive(path.join(dir, f));
+  }
 }
 for (const target of wanted) {
   const name = `steam-enhancer-${target}-v${version}.zip`;
@@ -173,7 +183,19 @@ for (const target of wanted) {
       ? Buffer.from(JSON.stringify(firefoxManifest(manifest), null, 2) + '\n', 'utf8')
       : data
   })));
-  fs.writeFileSync(path.join(dist, name), zip);
+  const dir = path.join(dist, target);
+  fs.mkdirSync(dir, { recursive: true });
+  const out = path.join(dir, name);
+  if (fs.existsSync(out) && !fs.readFileSync(out).equals(zip)) toArchive(out);
+  fs.writeFileSync(out, zip);
   const sha = crypto.createHash('sha256').update(zip).digest('hex');
-  console.log(`wrote dist/${name} (${Math.round(zip.length / 1024)} KB, ${files.length} files, from ${from})\n  SHA-256 ${sha}`);
+  console.log(`wrote dist/${target}/${name} (${Math.round(zip.length / 1024)} KB, ${files.length} files, from ${from})\n  SHA-256 ${sha}`);
 }
+// One checksum file for whatever packages dist/ now holds (also those not rebuilt by --target).
+const sums = TARGETS.flatMap((t) => {
+  const dir = path.join(dist, t);
+  return fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.zip')).sort().map((f) =>
+    `${crypto.createHash('sha256').update(fs.readFileSync(path.join(dir, f))).digest('hex')}  ${t}/${f}`) : [];
+});
+fs.writeFileSync(path.join(dist, 'SHA256SUMS'), sums.join('\n') + '\n');
+console.log('wrote dist/SHA256SUMS');
