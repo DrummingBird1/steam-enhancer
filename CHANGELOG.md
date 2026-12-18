@@ -16,6 +16,7 @@ signed-in Steam account yet; `docs/TESTING-2.0.0.md` is the list for that.
   With a missing market price they could use 0.03, and one click could list a
   whole stack. The extension no longer contains any request that lists an item.
 - Removing a whole selection of listings at once.
+- The "what's new" box on Steam pages: the what's-new page replaces it.
 
 ### Added
 - **Sell desk** (inventory): the cheapest listing, the highest buy order, what
@@ -28,6 +29,20 @@ signed-in Steam account yet; `docs/TESTING-2.0.0.md` is the list for that.
 - The popup says when the browser has taken away access to Steam, and offers to
   allow it again.
 - Prices and lows from IsThereAnyDeal carry a visible link to it.
+- **What's new after every update.** Each update, a patch too, opens a page
+  from the package with what is new, changed and fixed, and the toolbar popup
+  shows a short summary until you close it. A first install opens a welcome
+  page. The popup, the settings and that page link to the project page and
+  to Ko-fi, Buy Me a Coffee and Patreon.
+- **Wishlist: cheaper since your last visit**, kept in this browser, and a
+  minimum discount filter.
+- **Market ledger**: the rows of your own market history that you open are
+  summed per item and per month, with fees from your wallet's rules and a CSV
+  export. Kept in this browser; nothing is requested for it.
+- **Library insights** with your own Steam Web API key: backlog, most played,
+  what to play next and a CSV export.
+- Trade offers show how many days Steam would hold the items.
+- Compact mode (Settings, Advanced).
 
 ### Changed
 - **API keys stay in this browser.** They are moved out of synced storage on

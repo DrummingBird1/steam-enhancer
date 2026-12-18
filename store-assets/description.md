@@ -27,6 +27,7 @@ Cross-store prices, historical lows, the full chart, how long a price has held, 
 • One table for the whole wishlist: price, discount, historical low, reviews, Steam Deck status, your alert price
 • Totals: cost now against full price, games on sale, at their low or at your target
 • Search, sort, filter, and export to CSV or JSON
+• What got cheaper since you last opened the wishlist in this browser
 
 ### Store pages
 • Steam Deck status and ProtonDB rating
@@ -39,14 +40,18 @@ Cross-store prices, historical lows, the full chart, how long a price has held, 
 • Sell desk: pick items, set a quantity and a price, and see what the buyer pays, the fee and what is left for you. An item without a market price shows "unknown", never a made-up amount
 • Check which of your listings are still the cheapest. Remove one at a time, after a question with its name and price
 • Inventory value that says how many items were really priced
+• Market ledger: the rows of your own market history that you open, summed per item and per month with fees, and a CSV export. Kept only in this browser
 • Price chart, order book helper, duplicates, private notes per item
 
 ### Trade offers
 • Values for both sides, multiplied by quantity, with items that have no price counted separately
 • What changed since you looked, including an item replaced by another copy with the same name
+• How many days Steam would hold the items, as the trade page says
 • Hold-to-unlock on Steam's confirm button. A change in the offer locks it again
 
 ### Also
+• Library insights with your own Steam Web API key: backlog, most played, what to play next, CSV export
+• After each update a page with what is new, and a short summary in the toolbar popup
 • Alert history in the toolbar popup, with quiet hours
 • Settings with search, presets, backup and restore
 • A problem report you can read and copy. It is not sent anywhere

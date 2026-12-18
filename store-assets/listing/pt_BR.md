@@ -22,6 +22,7 @@ Preços de outras lojas, menores preços históricos, o gráfico completo, há q
 • Uma tabela para a lista inteira: preço, desconto, menor preço histórico, avaliações, Steam Deck, seu preço de alerta
 • Totais: custo agora contra preço cheio, jogos em promoção, no menor preço ou no seu alvo
 • Busca, ordenação, filtros e exportação em CSV ou JSON
+• O que ficou mais barato desde a última vez que você abriu a lista neste navegador
 
 ### Páginas da loja
 • Compatibilidade com o Steam Deck e nota do ProtonDB
@@ -34,14 +35,18 @@ Preços de outras lojas, menores preços históricos, o gráfico completo, há q
 • Mesa de venda: escolha itens, informe quantidade e preço e veja quanto o comprador paga, a taxa e o que sobra para você. Item sem preço de mercado aparece como "desconhecido", nunca com um valor inventado
 • Veja quais dos seus anúncios ainda são os mais baratos. Remova um de cada vez, após uma pergunta com nome e preço
 • Valor do inventário que diz quantos itens realmente têm preço
+• Livro do mercado: as linhas do seu histórico do mercado que você abre, somadas por item e por mês com taxas, e exportação CSV. Fica só neste navegador
 • Gráfico de preços, ajuda com o livro de ofertas, duplicatas, notas privadas por item
 
 ### Ofertas de troca
 • Valores dos dois lados, multiplicados pela quantidade, com itens sem preço contados à parte
 • O que mudou desde que você olhou, inclusive um item trocado por outra cópia com o mesmo nome
+• Por quantos dias a Steam reteria os itens, como a página da troca informa
 • O botão de confirmar da Steam só libera ao segurar. Uma mudança na oferta o bloqueia de novo
 
 ### E também
+• Visão da biblioteca com sua própria chave Steam Web API: pendências, mais jogados, o que jogar a seguir, exportação CSV
+• Depois de cada atualização, uma página com as novidades e um resumo curto no pop-up
 • Histórico de alertas no pop-up da barra, com horário silencioso
 • Configurações com busca, predefinições, backup e restauração
 • Um relatório de problema para ler e copiar. Ele não é enviado a lugar nenhum

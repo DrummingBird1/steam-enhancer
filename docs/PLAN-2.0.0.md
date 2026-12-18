@@ -17,6 +17,12 @@
 | Library with your own key | Browser test with invented answers |
 | Accessibility: axe finds no serious problem in our panels; keyboard | Chromium and Edge |
 | Hebrew right to left, German and Portuguese, at 100% and 200% zoom: nothing sticks out (`scripts/e2e/layout.js`) | Chromium |
+| What's-new tab on every update, popup summary that can be closed, links to the Solvaris page, Ko-fi, Buy Me a Coffee and Patreon in the popup, settings and what's-new page | Update test from 1.4.1, 1.5.0 and 1.6.1 (Chromium) and 1.6.1 (Firefox); browser tests |
+| Wishlist: cheaper since the last visit, minimum discount | Unit tests; browser test |
+| Market ledger from your own history rows, fees from the wallet, CSV | Unit tests; browser test with invented rows |
+| Library insights with your own key | Unit tests; browser test with invented answers |
+| Trade hold days from the page | Browser test |
+| Compact mode | Browser test |
 
 The browser tests run against a local stand-in for Steam with invented games and items. Public Steam addresses were also asked for real with `scripts/smoke-test.js`.
 
@@ -26,7 +32,9 @@ The browser tests run against a local stand-in for Steam with invented games and
 - Real IsThereAnyDeal and Steam Web API keys.
 - On market list rows the net amount uses the wallet's default publisher fee. The sell desk uses the item's own.
 - Firefox for Android (not declared as supported).
-- The German, Russian and Portuguese texts have not been read by a native speaker.
+- The German, Russian and Portuguese texts have not been read by a native speaker. They are machine translations, and so are the Hebrew texts added in the second round (what's new, ledger, library insights).
+- The market ledger reads Steam's history rows as they look today (`.market_listing_gainorloss`, `.market_listing_price`, `.market_listing_listed_date`); this markup was not seen signed in for this release. Months come from English dates; in other Steam languages, from the day the row was seen.
+- Ledger fees use the wallet's default publisher fee, like the market rows.
 
 ## Speed
 
@@ -44,7 +52,8 @@ Measured in Chromium on the test pages, which are lighter than Steam's own.
 ## Left out
 
 - Any selling from the extension, also behind a switch.
-- Warnings about trade partners (new account, trade hold, look-alike names): needs real offers to tune.
+- Warnings about trade partners (new account, look-alike names): needs real offers to tune. Trade hold days are shown as the page reports them.
+- A watch list of market items with price alerts, price per hour on store pages, and history of accepted trade offers: considered for the second round, left for later.
 
 ## Code notes
 

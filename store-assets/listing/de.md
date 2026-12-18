@@ -22,6 +22,7 @@ Preise anderer Shops, Tiefstpreise, das volle Diagramm, die Dauer eines Preises 
 • Eine Tabelle für die ganze Wunschliste: Preis, Rabatt, Tiefstpreis, Rezensionen, Steam-Deck-Status, dein Alarmpreis
 • Summen: Kosten jetzt gegenüber Vollpreis, Spiele im Angebot, zum Tiefstpreis oder an deinem Zielpreis
 • Suchen, sortieren, filtern und als CSV oder JSON exportieren
+• Was seit deinem letzten Öffnen der Wunschliste in diesem Browser billiger wurde
 
 ### Shop-Seiten
 • Steam-Deck-Status und ProtonDB-Bewertung
@@ -34,14 +35,18 @@ Preise anderer Shops, Tiefstpreise, das volle Diagramm, die Dauer eines Preises 
 • Verkaufstisch: Gegenstände wählen, Menge und Preis eingeben und sehen, was der Käufer zahlt, wie hoch die Gebühr ist und was dir bleibt. Ohne Marktpreis steht dort „unbekannt“, nie ein erfundener Betrag
 • Prüfe, welche deiner Angebote noch die günstigsten sind. Entfernt wird eines nach dem anderen, nach einer Rückfrage mit Name und Preis
 • Inventarwert mit Angabe, wie viele Gegenstände wirklich einen Preis haben
+• Marktbuch: die Zeilen deines eigenen Marktverlaufs, die du öffnest, pro Gegenstand und Monat summiert, mit Gebühren und CSV-Export. Nur in diesem Browser gespeichert
 • Preisdiagramm, Orderbuch-Hilfe, Duplikate, private Notizen pro Gegenstand
 
 ### Tauschangebote
 • Werte für beide Seiten, mal Menge; Gegenstände ohne Preis werden getrennt gezählt
 • Was sich geändert hat, seit du hingesehen hast, auch wenn ein Gegenstand durch ein anderes Exemplar mit gleichem Namen ersetzt wurde
+• Wie viele Tage Steam die Gegenstände zurückhalten würde, laut der Tauschseite
 • Steams Bestätigungsknopf wird erst durch Gedrückthalten frei. Eine Änderung im Angebot sperrt ihn wieder
 
 ### Außerdem
+• Bibliothek-Einblicke mit deinem eigenen Steam-Web-API-Schlüssel: Rückstau, meistgespielt, was als Nächstes, CSV-Export
+• Nach jedem Update eine Seite mit den Neuerungen und eine kurze Zusammenfassung im Popup
 • Alarmverlauf im Popup der Symbolleiste, mit Ruhezeiten
 • Einstellungen mit Suche, Voreinstellungen, Sicherung und Wiederherstellung
 • Ein Problembericht zum Lesen und Kopieren. Er wird nirgendwohin gesendet

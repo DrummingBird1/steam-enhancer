@@ -10,15 +10,20 @@ Only a person with a Steam account can do these. Nothing has to be sold, bought 
 4. **A trade offer you received.** The values look right, items without a price are counted separately. Do not accept it.
 5. **A trade offer with another account of yours or a friend.** While you look at it, the other side replaces an item by another copy with the same name. The change is announced and Steam's button locks again. Then cancel.
 6. **Hold button.** Hold with the mouse, then with Enter: Steam's button opens only when you let go, and nothing is confirmed by itself.
-7. **Update.** Install 2.0.0 over the version you use. Settings, notes, targets and API keys are still there.
+7. **Update.** Install 2.0.0 over the version you use. Settings, notes, targets and API keys are still there. A what's-new tab opens by itself, and the toolbar popup shows a short summary with a close button.
+8. **Market ledger.** Market → My market history. Open a few pages of it. The ledger above it counts those rows; check one month by hand: what you bought, what buyers paid for what you sold, and that "fees" matches Steam's own fee for those sales. Export CSV and open it.
+9. **Trade hold.** A trade offer with someone who has no mobile authenticator (or with yourself on a new device): the hold days match what Steam says on the page.
+10. **Library insights** (your Steam Web API key). Your games page → Insights: the counts of never played and under an hour look right, the most played list matches Steam's own sort.
+11. **Wishlist, two visits.** Open the wishlist, wait for prices, close it. Open it again on a later day: the games that got cheaper are listed with old and new price.
 
 ## Also useful
 
-8. My listings: "Check prices" matches what Steam shows. Removing one asks with the right name and price (you can cancel).
-9. The classic item page and the Market Beta item page: undercut, order book, price chart.
-10. With a real IsThereAnyDeal key: the check next to the key says it works; chart, lows and the wishlist table fill up.
-11. With a real Steam Web API key: friends, achievements, library count.
-12. An inventory with more than 2,500 items: filter, sort, value.
-13. Your buy orders on the market page show no "you get" amount.
-14. A wallet that is not in shekels or dollars, best one with a different price step.
-15. Firefox and Edge: steps 1, 4 and 6 once in each.
+12. My listings: "Check prices" matches what Steam shows. Removing one asks with the right name and price (you can cancel).
+13. The classic item page and the Market Beta item page: undercut, order book, price chart.
+14. With a real IsThereAnyDeal key: the check next to the key says it works; chart, lows and the wishlist table fill up.
+15. With a real Steam Web API key: friends, achievements, library count.
+16. An inventory with more than 2,500 items: filter, sort, value.
+17. Your buy orders on the market page show no "you get" amount.
+18. A wallet that is not in shekels or dollars, best one with a different price step.
+19. Firefox and Edge: steps 1, 4, 6 and 7 once in each.
+20. The market history in another Steam language: the months come from the date when it is in English, otherwise from the day you opened the row. Check that the months are not mixed up.

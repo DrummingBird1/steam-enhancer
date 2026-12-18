@@ -48,7 +48,8 @@ This repository is the canonical home for the project.
 A panel above Steam's own wishlist, built from Steam's wishlist and store data — works on anyone's public wishlist:
 - 📋 One table: price, discount, historical low and how far above it you are, reviews, Steam Deck status, your alert price, date added
 - 🧮 Summary: total now vs. full price, how many are on sale, at their historical low, or at your alert price
-- 🔎 Search, 8 sort orders, filters (on sale, at historical low, at my target, max price)
+- 🔎 Search, 8 sort orders, filters (on sale, at historical low, at my target, max price, minimum discount)
+- 📉 **Cheaper since your last visit**: the games whose price dropped since you last opened the wishlist in this browser
 - 📤 Export what's shown to **CSV / JSON**, or copy it as a list
 - 🔔 Background check of the **whole wishlist** (up to 500 games) — each deal is announced once
 
@@ -57,6 +58,7 @@ A panel above Steam's own wishlist, built from Steam's wishlist and store data �
 - 📋 **My listings check**: each of your listings marked LOWEST or UNDERCUT by how much. Remove one at a time, after a question with its name and price
 - ✂️ Undercut calculator, 💹 order book helper, 📈 price-history chart, also on Steam's new **Market Beta** item page
 - 💱 Currency converter
+- 📒 **Market ledger**: the rows of your own market history that you open are summed per item and per month, with fees from your wallet's rules and a CSV export. Kept only in this browser; nothing is requested for it
 
 ### Inventory
 - 🧮 **Sell desk**: choose items, set quantity and price, and see what the buyer pays, the fee and what is left for you. It only calculates: you sell in Steam's own window. An item without a market price is "unknown", never a made-up amount
@@ -68,17 +70,21 @@ A panel above Steam's own wishlist, built from Steam's wishlist and store data �
 - 📊 **Item-by-item values** for both sides, times the quantity; items without a price are counted separately
 - 🔍 **What changed since you looked**, including an item replaced by another copy with the same name
 - 🕓 How many earlier offers with the same partner you looked at in this browser
+- ⏳ **Trade hold days** for both sides, as the trade page reports them
 - 🛡 Hold-to-unlock on Steam's confirm button (a change in the offer locks it again), SteamRep / Backpack.tf / SteamID.uk shortcuts
 
 ### Profiles, library (`/games/`) and badges (`/badges/`)
 - Shortcuts to SteamDB calculator, SteamLadder, Backpack.tf, SteamRep; media shortcuts
 - Sort by playtime, unplayed filter, **library value estimate**; all games and playtime with your own Steam Web API key; badge / XP summary
+- 📚 **Library insights** (your own Steam Web API key): backlog (never played, under an hour, played this year), most played, what to play next, CSV export
 
 ### Everywhere
 - 🔔 **Notification center** — every alert kept in the toolbar popup with an unread badge; click one to open the game; **quiet hours**
 - 🩺 **Report a problem**: a copy-only diagnostic (nothing is sent), and a note when a tool can't find its place after Steam changes a page
 - ♿ Keyboard focus, labelled dialogs, live status text and better contrast
 - ⚙️ **Settings page** with search, presets (Minimal / Deal hunter / Trader / Everything), saves as you go, **backup & restore** (API keys are left out unless you ask), custom CSS
+- 🆕 After each update a **what's-new page** opens, and the toolbar popup shows a short summary until you close it
+- 🗜 **Compact mode** for smaller panels and toolbars
 - 🖱 Right-click lookups, floating **SE** badge, keyboard shortcuts (`Alt+Shift+S/W/D`)
 - 🌐 Prices follow the country Steam shows you (or your own choice); English, Hebrew (RTL), Russian, German, Portuguese (Brazil)
 
