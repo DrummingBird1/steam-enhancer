@@ -52,26 +52,17 @@
     anchor?.parentElement?.insertBefore(SE.el('section', { id: 'se-trade-summary', class: 'se-panel', dir: SE.uiDir(), 'aria-label': SE.t('tradeSummary') },
       SE.el('div', { class: 'se-panel-h' }, SE.t('tradeSummary'), ' ', SE.tag('Beta', 'info')),
       SE.el('div', { id: 'se-trade-changes', role: 'alert' }),
-      SE.el('div', { id: 'se-trade-hold', class: 'se-row', hidden: true }),
       SE.el('div', { class: 'se-panel-body', id: 'se-trade-body' }, SE.el('div', { class: 'se-row se-muted' }, SE.t('countingItems')))
     ), anchor);
   }
 
-  // Trade hold: how long Steam would keep the items after you accept. Read from the page, never guessed.
+  // Trade hold: how long Steam would keep the items after you accept. Read from the page, never guessed; shown as a
+  // row of the sides table, and not at all when the page does not say.
   let holdDays = null;
   async function showHoldDays() {
     const r = await SE.pageCall('tradeHold');
     const h = r?.ok ? r.result : null;
     if (h && (h.mine != null || h.theirs != null)) { holdDays = h; lastView = null; } // the table shows it on the next look
-    const box = SE.$('#se-trade-hold');
-    if (!box || !h || (h.mine == null && h.theirs == null)) return;
-    box.textContent = '';
-    if (!h.mine && !h.theirs) box.append(SE.tag(SE.t('tradeNoHold'), 'good'));
-    else {
-      box.append(SE.tag(SE.t('tradeHoldTitle'), 'ignored'), ' ',
-        h.mine ? SE.t('tradeHoldMine', h.mine) : '', h.mine && h.theirs ? ' · ' : '', h.theirs ? SE.t('tradeHoldTheirs', h.theirs) : '');
-    }
-    box.hidden = false;
   }
 
   // ---- what changed --------------------------------------------------------

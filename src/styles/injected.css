@@ -330,7 +330,6 @@
 .se-ledger summary { cursor: pointer; color: #8fd0f7; margin: 4px 0; }
 .se-good { color: #a4d007; }
 .se-bad { color: #ff8f8f; }
-#se-trade-hold { margin: 4px 0; }
 .se-compact .se-panel { padding: 4px 8px !important; font-size: 12px; }
 .se-compact .se-toolbar { gap: 4px !important; padding: 2px 4px !important; }
 .se-compact .se-btn { padding: 1px 6px !important; font-size: 11px !important; }
@@ -341,6 +340,7 @@
 .se-trade-sides th, .se-trade-sides td { padding: 3px 6px; border-top: 1px solid #2a475e; text-align: start; }
 .se-trade-sides th[scope="col"] { color: #8f98a0; font-size: 10px; text-transform: uppercase; letter-spacing: 0.4px; border-top: 0; }
 .se-trade-sides th[scope="row"] { color: #8f98a0; font-weight: normal; white-space: nowrap; }
+.se-trade-sides th[scope="row"]::first-letter { text-transform: uppercase; }
 .se-trade-sides td { color: #c7d5e0; }
 
 /* Store page: recent vs all-time reviews */

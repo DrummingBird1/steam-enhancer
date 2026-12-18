@@ -293,17 +293,8 @@
   "ledgerNet": {
     "message": "Resultado"
   },
-  "tradeNoHold": {
-    "message": "Sem retenção de troca"
-  },
   "tradeHoldTitle": {
     "message": "Retenção de troca"
-  },
-  "tradeHoldMine": {
-    "message": "seus itens: {0} dias"
-  },
-  "tradeHoldTheirs": {
-    "message": "itens deles: {0} dias"
   },
   "opt_showMarketLedger": {
     "message": "Livro do mercado do seu histórico (neste navegador)"

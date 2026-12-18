@@ -293,17 +293,8 @@
   "ledgerNet": {
     "message": "Ergebnis"
   },
-  "tradeNoHold": {
-    "message": "Keine Handelssperre"
-  },
   "tradeHoldTitle": {
     "message": "Handelssperre"
-  },
-  "tradeHoldMine": {
-    "message": "deine Gegenstände: {0} Tage"
-  },
-  "tradeHoldTheirs": {
-    "message": "ihre Gegenstände: {0} Tage"
   },
   "opt_showMarketLedger": {
     "message": "Marktbuch aus deinem Marktverlauf (dieser Browser)"

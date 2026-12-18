@@ -293,17 +293,8 @@
   "ledgerNet": {
     "message": "תוצאה"
   },
-  "tradeNoHold": {
-    "message": "אין עיכוב טרייד"
-  },
   "tradeHoldTitle": {
     "message": "עיכוב טרייד"
-  },
-  "tradeHoldMine": {
-    "message": "הפריטים שלכם: {0} ימים"
-  },
-  "tradeHoldTheirs": {
-    "message": "הפריטים שלהם: {0} ימים"
   },
   "opt_showMarketLedger": {
     "message": "יומן שוק מהיסטוריית השוק שלכם (בדפדפן הזה)"

@@ -293,17 +293,8 @@
   "ledgerNet": {
     "message": "Итог"
   },
-  "tradeNoHold": {
-    "message": "Без задержки обмена"
-  },
   "tradeHoldTitle": {
     "message": "Задержка обмена"
-  },
-  "tradeHoldMine": {
-    "message": "ваши предметы: {0} дн."
-  },
-  "tradeHoldTheirs": {
-    "message": "их предметы: {0} дн."
   },
   "opt_showMarketLedger": {
     "message": "Журнал рынка по вашей истории (в этом браузере)"

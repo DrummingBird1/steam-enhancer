@@ -262,13 +262,13 @@ const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)'
   });
   await t('trade hold days come from the page; without them nothing is said', async (p) => {
     s.state.hold = { mine: 0, theirs: 15 };
-    await open(p, TRADE, '#se-trade-hold:not([hidden])');
-    assert.match(await p.locator('#se-trade-hold').innerText(), /Trade hold[\s\S]*their items: 15 days/i);
+    await open(p, TRADE, '#se-trade-sides');
+    await p.waitForFunction(() => /15 days/.test(document.querySelector('#se-trade-sides')?.textContent || ''), null, { timeout: 5000 });
     s.state.hold = null;
     await p.reload();
-    await p.waitForSelector('#se-trade-summary');
-    await p.waitForTimeout(500);
-    assert.ok(await p.locator('#se-trade-hold').isHidden());
+    await p.waitForSelector('#se-trade-sides');
+    await p.waitForTimeout(1500);
+    assert.doesNotMatch(await p.locator('#se-trade-sides').innerText(), /hold/i);
   });
   await t('letting go early keeps it locked', async (p) => {
     await open(p, TRADE, '.se-hold-overlay');

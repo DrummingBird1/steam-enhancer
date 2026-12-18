@@ -293,17 +293,8 @@
   "ledgerNet": {
     "message": "Result"
   },
-  "tradeNoHold": {
-    "message": "No trade hold"
-  },
   "tradeHoldTitle": {
     "message": "Trade hold"
-  },
-  "tradeHoldMine": {
-    "message": "your items: {0} days"
-  },
-  "tradeHoldTheirs": {
-    "message": "their items: {0} days"
   },
   "opt_showMarketLedger": {
     "message": "Market ledger from your own market history (this browser)"
