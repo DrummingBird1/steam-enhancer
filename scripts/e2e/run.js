@@ -537,7 +537,7 @@ const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)'
     await t(`the ${where} links to the Solvaris page, Ko-fi, Buy Me a Coffee and Patreon`, async (p) => {
       await p.goto(`chrome-extension://${b.id}/${page}`);
       const hrefs = await p.$$eval('a[href]', (as) => as.map((a) => a.href));
-      for (const u of ['https://solvaris-website.pages.dev/projects/steam-enhancer/', 'https://ko-fi.com/idanlights', 'https://buymeacoffee.com/solvaris', 'https://www.patreon.com/c/Solvaris']) assert.ok(hrefs.includes(u), `${u} missing`);
+      for (const u of ['https://solvaris-website.pages.dev/projects/steam-enhancer/', 'https://ko-fi.com/solvaris1', 'https://buymeacoffee.com/solvaris', 'https://www.patreon.com/c/Solvaris']) assert.ok(hrefs.includes(u), `${u} missing`);
     });
   }
   await t('the what\'s-new page lists what is new, changed and fixed, in the package', async (p) => {
