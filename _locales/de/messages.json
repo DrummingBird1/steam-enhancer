@@ -1,4 +1,115 @@
 {
+  "perHour": {
+    "message": "Preis pro Stunde"
+  },
+  "perHourOwn": {
+    "message": "aus deinen eigenen {0} Std."
+  },
+  "perHourReviews": {
+    "message": "aus dem Median von {0} Std. bei {1} Rezensenten"
+  },
+  "perHourReviewsShort": {
+    "message": "aus dem Median der Rezensenten, {0} Std."
+  },
+  "opt_showPricePerHour": {
+    "message": "Preis pro Stunde auf Shopseiten (deine Stunden, sonst Median der Rezensenten)"
+  },
+  "opt_showReviewCompare": {
+    "message": "Neuere und alle Rezensionen nebeneinander"
+  },
+  "reviewsCompare": {
+    "message": "Rezensionen: neuere vs. alle"
+  },
+  "reviewsRecent": {
+    "message": "Neuere"
+  },
+  "reviewsAllTime": {
+    "message": "Insgesamt"
+  },
+  "reviewsRecentBetter": {
+    "message": "Neuere Rezensionen {0} Punkte besser"
+  },
+  "reviewsRecentWorse": {
+    "message": "Neuere Rezensionen {0} Punkte schlechter"
+  },
+  "wlSortLow": {
+    "message": "Niedrigster Preis bisher"
+  },
+  "wlSortPerHour": {
+    "message": "Preis pro Stunde"
+  },
+  "wlColPerHour": {
+    "message": "Pro Std."
+  },
+  "wlPerHourUnknown": {
+    "message": "Öffne die Shopseite des Spiels einmal, um die Stunden zu erfahren"
+  },
+  "notifWishlistDigest": {
+    "message": "{0} Wunschlisten-Angebote"
+  },
+  "notifAndMore": {
+    "message": "und {0} weitere auf deiner Wunschliste"
+  },
+  "libFinishedN": {
+    "message": "Beendet: {0}"
+  },
+  "libSkipN": {
+    "message": "Zurückgestellt: {0}"
+  },
+  "libSortLabel": {
+    "message": "Liste sortieren"
+  },
+  "libSortName": {
+    "message": "Nach Name"
+  },
+  "libSortHours": {
+    "message": "Nach Spielstunden"
+  },
+  "libSortLast": {
+    "message": "Nach zuletzt gespielt"
+  },
+  "libMarkFor": {
+    "message": "{0} markieren"
+  },
+  "libMarkNone": {
+    "message": "Keine Markierung"
+  },
+  "libMarkFinished": {
+    "message": "Beendet"
+  },
+  "libMarkSkip": {
+    "message": "Zurückgestellt"
+  },
+  "libBucketEmpty": {
+    "message": "Hier ist nichts."
+  },
+  "optSecShortcuts": {
+    "message": "Tastenkürzel"
+  },
+  "optShortcutNone": {
+    "message": "nicht gesetzt"
+  },
+  "optShortcutChange": {
+    "message": "Kürzel ändern"
+  },
+  "cmdTogglePanel": {
+    "message": "Steam-Enhancer-Leiste in diesem Steam-Tab ein- oder ausblenden"
+  },
+  "cmdOpenWishlist": {
+    "message": "Deine Steam-Wunschliste öffnen"
+  },
+  "cmdOpenItad": {
+    "message": "Dieses Spiel auf IsThereAnyDeal nachschlagen"
+  },
+  "tradeHoldDays": {
+    "message": "{0} Tage"
+  },
+  "tradeHoldOneDay": {
+    "message": "1 Tag"
+  },
+  "tradeHoldNone": {
+    "message": "keine"
+  },
   "whatsNewLink": {
     "message": "Neuigkeiten"
   },

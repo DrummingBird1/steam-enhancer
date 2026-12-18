@@ -17,6 +17,7 @@
       addHowLongToBeat, addPlayersOnline, addAchievementStats, addDlcOwnership, addCardSetValue,
       addCardDropsLink, addEarlyAccessBadge, addDrmInfo, addCommunityTags, addNotesBox,
       enhanceWishlistButton, addSubContents, addBoosterCreatorLink, addReviewBreakdown, addReviewFilters,
+      addReviewCompare, addPricePerHour,
       addBestReview, addReviewBombDetector, addFriendsOwnership, addDeckStatus
     } = SE.storePage.panels;
     const { insertEnhancerPanel } = SE.storePage;
@@ -44,6 +45,8 @@
       if (settings.showDlcCheck) SE.safe('dlc', () => addDlcOwnership(appid));
       if (settings.showRegionalPricing) SE.safe('regional', () => addRegionalPricing(appid, settings));
       if (settings.showReviewBreakdown) SE.safe('reviewBreakdown', () => addReviewBreakdown());
+      if (settings.showReviewCompare !== false) SE.safe('reviewCompare', () => addReviewCompare());
+      if (settings.showPricePerHour !== false) SE.safe('perHour', () => addPricePerHour(appid, settings));
       if (settings.showCardSetValue) SE.safe('cards', () => addCardSetValue(appid));
       SE.safe('earlyAccess', () => addEarlyAccessBadge());
       SE.safe('drm', () => addDrmInfo());

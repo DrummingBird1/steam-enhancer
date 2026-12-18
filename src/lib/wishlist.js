@@ -67,7 +67,8 @@
     // One row per wishlisted app. `itad` is the Map from SE.priceSummaryBatch
     // (may be empty), `targets` the appid → price target map. `currency` is the store's: a
     // low in another currency is left out rather than compared.
-    buildRows(items, store, itad, targets, currency) {
+    // `hours` (optional): appid → { h, src, n } kept by store pages (SE.playtime), for price per hour.
+    buildRows(items, store, itad, targets, currency, hours = null) {
       return (items || []).map((it) => {
         const s = store?.get(it.appid) || {};
         const sum = itad?.get?.(it.appid) || null;
@@ -77,6 +78,8 @@
         const vsLow = price != null && low != null && low > 0 ? Math.round(((price - low) / low) * 100) : null;
         const target = SE.targets.read(targets?.[it.appid]);
         const reached = SE.targets.check(target, price, currency);
+        const hp = hours?.[it.appid] || null;
+        const perHour = hp ? SE.playtime.perHour(price, hp.h) : null;
         return {
           appid: it.appid,
           name: s.name || `App ${it.appid}`,
@@ -89,6 +92,9 @@
           formatted: s.formatted || '',
           low,
           vsLow,
+          hours: hp ? hp.h : null,
+          hoursSrc: hp ? hp.src : null,
+          perHour,
           atLow: vsLow != null && vsLow <= 0,
           bestDeal: sum?.currentLow || null,
           target: target ? target.amount : null,
@@ -124,6 +130,8 @@
         price: (r) => r.price,
         discount: (r) => -r.discount,
         vsLow: (r) => r.vsLow,
+        low: (r) => r.low,
+        perHour: (r) => r.perHour,
         reviews: (r) => (r.reviewPct == null ? null : -r.reviewPct),
         added: (r) => -r.added,
         released: (r) => -r.released
@@ -178,9 +186,9 @@
         let s = v == null ? '' : String(v);
         // A name starting like a formula would run in a spreadsheet.
         if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-        return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+        return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
       };
-      const cols = ['appid', 'name', 'price', 'regular', 'discount', 'low', 'vsLow', 'target', 'targetCurrency', 'reviewPct', 'priority', 'added'];
+      const cols = ['appid', 'name', 'price', 'regular', 'discount', 'low', 'vsLow', 'hours', 'hoursSrc', 'perHour', 'target', 'targetCurrency', 'reviewPct', 'priority', 'added'];
       const lines = rows.map((r) => cols.map((c) =>
         esc(c === 'added' ? (r.added ? new Date(r.added * 1000).toISOString().slice(0, 10) : '') : r[c])).join(','));
       return [cols.join(','), ...lines].join('\n');

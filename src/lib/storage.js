@@ -35,6 +35,8 @@
     showCardSetValue: true,
     showAchievementStats: true,
     showDlcCheck: true,
+    showPricePerHour: true,
+    showReviewCompare: true,
     showPlayersOnline: true,
     showRegionalPricing: false,
     notifyWishlistDeals: false,

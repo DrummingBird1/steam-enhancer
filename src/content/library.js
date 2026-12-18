@@ -89,33 +89,69 @@
 
   // Backlog, most played, what to play next and export, from your own key's answer. A panel of its own beside
   // Steam's list (never inside its React tree).
-  function toggleInsights(all) {
+  let opening = false;
+  async function toggleInsights(all) {
     const btn = SE.$('#se-library-insights-btn');
     const open = SE.$('#se-library-insights');
-    if (open) { open.remove(); btn.setAttribute('aria-expanded', 'false'); btn.focus(); return; }
+    if (open) { open.parentNode.removeChild(open); btn.setAttribute('aria-expanded', 'false'); btn.focus(); return; }
+    if (opening) return; // a second click while the marks load
+    opening = true;
+    try { await buildInsights(all, btn); } finally { opening = false; }
+  }
+  async function buildInsights(all, btn) {
     const L = SE.libraryStats;
     const games = L.fromRows(all.games);
-    const b = L.backlog(games);
+    let marks = (await chrome.storage.local.get(L.MARKS_KEY))[L.MARKS_KEY] || {};
     const hours = (m) => SE.t('libHours', (m / 60).toFixed(m < 600 ? 1 : 0));
+    // The backlog board: pick a bucket, sort it, and mark a game finished or set aside (kept in this browser).
+    const LABEL = { never: 'libNeverN', underHour: 'libUnderHourN', thisYear: 'libThisYearN', finished: 'libFinishedN', skip: 'libSkipN' };
+    let current = 'never', order = 'name';
     const list = SE.el('ul', { class: 'se-lib-list' });
-    const show = (rows, title) => {
+    const buckets = SE.el('div', { class: 'se-toolbar', role: 'group', 'aria-label': SE.t('libBacklog') });
+    const sortSel = SE.el('select', { class: 'se-input', 'aria-label': SE.t('libSortLabel') },
+      ...[['name', 'libSortName'], ['hours', 'libSortHours'], ['last', 'libSortLast']].map(([v, k]) => SE.el('option', { value: v }, SE.t(k))));
+    sortSel.addEventListener('change', () => { order = sortSel.value; draw(); });
+    // The bucket buttons stay in place (only their text and state change), so focus stays on the one pressed.
+    const bucketBtn = Object.fromEntries(Object.keys(LABEL).map((k) => [k,
+      SE.el('button', { class: 'se-btn se-btn-quiet', onclick: () => { current = k; draw(); } })]));
+    buckets.append(...Object.values(bucketBtn));
+    const draw = (focusRow = -1) => {
+      const board = L.board(games, marks);
+      for (const k of Object.keys(LABEL)) {
+        bucketBtn[k].textContent = SE.t(LABEL[k], board[k].length);
+        bucketBtn[k].setAttribute('aria-pressed', String(k === current));
+      }
+      const rows = L.sortBy(board[current], order);
       list.textContent = '';
-      list.setAttribute('aria-label', title);
-      for (const g of rows.slice(0, 50)) {
+      list.setAttribute('aria-label', SE.t(LABEL[current], rows.length));
+      for (const [i, g] of rows.slice(0, 50).entries()) {
+        const pick = SE.el('select', { class: 'se-input se-lib-mark', 'aria-label': SE.t('libMarkFor', g.name) },
+          ...[['', 'libMarkNone'], ['finished', 'libMarkFinished'], ['skip', 'libMarkSkip']].map(([v, k]) => SE.el('option', { value: v }, SE.t(k))));
+        pick.value = marks[g.appid] || '';
+        pick.addEventListener('change', async () => {
+          marks = L.mark(marks, g.appid, pick.value);
+          await chrome.storage.local.set({ [L.MARKS_KEY]: marks });
+          draw(i); // the game leaves this list: focus the row that took its place
+        });
         list.append(SE.el('li', null, SE.el('a', { href: `https://store.steampowered.com/app/${g.appid}/`, target: '_blank', rel: 'noopener' }, g.name), ' ',
-          SE.el('span', { class: 'se-muted' }, g.minutes ? hours(g.minutes) : SE.t('libNeverPlayed'))));
+          SE.el('span', { class: 'se-muted' }, g.minutes ? hours(g.minutes) : SE.t('libNeverPlayed')), ' ', pick));
       }
       if (rows.length > 50) list.append(SE.el('li', { class: 'se-muted' }, SE.t('libAndMore', rows.length - 50)));
+      if (!rows.length) list.append(SE.el('li', { class: 'se-muted' }, SE.t('libBucketEmpty')));
+      if (focusRow >= 0) {
+        const picks = list.querySelectorAll('select');
+        (picks[Math.min(focusRow, picks.length - 1)] || bucketBtn[current]).focus();
+      }
     };
-    const bucket = (which, label, n) => SE.el('button', { class: 'se-btn se-btn-quiet', onclick: () => show(L.filter(games, which), SE.t(label, n)) }, SE.t(label, n));
     const top = L.top(games, 10);
     const max = top[0]?.minutes || 1;
     const panel = SE.el('section', { id: 'se-library-insights', class: 'se-panel se-library-insights', dir: SE.uiDir(), 'aria-label': SE.t('libInsights') },
       SE.el('div', { class: 'se-panel-h' }, SE.t('libInsights'),
         SE.el('button', { class: 'se-btn se-btn-quiet se-close', 'aria-label': SE.t('closeWord'), onclick: () => toggleInsights(all) }, '×')),
       SE.el('h3', null, SE.t('libBacklog')),
-      SE.el('div', { class: 'se-toolbar' }, bucket('never', 'libNeverN', b.never), bucket('underHour', 'libUnderHourN', b.underHour), bucket('thisYear', 'libThisYearN', b.thisYear),
-        SE.el('button', { class: 'se-btn', onclick: () => download('steam-library.csv', L.toCsv(games)) }, SE.t('exportCsv'))),
+      buckets,
+      SE.el('div', { class: 'se-toolbar' }, sortSel,
+        SE.el('button', { class: 'se-btn', onclick: () => download('steam-library.csv', L.toCsv(games, marks)) }, SE.t('exportCsv'))),
       list,
       SE.el('h3', null, SE.t('libMostPlayed')),
       SE.el('ol', { class: 'se-lib-bars' }, ...top.map((g) => SE.el('li', null,
@@ -128,7 +164,7 @@
         SE.el('a', { href: `https://store.steampowered.com/app/${g.appid}/`, target: '_blank', rel: 'noopener' }, g.name), ' ',
         SE.el('span', { class: 'se-muted' }, g.minutes ? hours(g.minutes) : SE.t('libNeverPlayed')))))
     );
-    show(L.filter(games, 'never'), SE.t('libNeverN', b.never));
+    draw();
     document.body.appendChild(panel);
     btn.setAttribute('aria-expanded', 'true');
     panel.querySelector('.se-close').focus();

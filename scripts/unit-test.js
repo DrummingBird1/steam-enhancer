@@ -20,7 +20,7 @@ const vm = require('vm');
 const sandbox = { console };
 sandbox.window = sandbox;
 vm.createContext(sandbox);
-for (const file of ['targets.js', 'migrate.js', 'utils.js', 'currency.js', 'itad.js', 'prices.js', 'wishlist.js', 'chart.js', 'market.js', 'alerts.js', 'health.js', 'steamdata.js', 'wallet-rules.js', 'sell-calc.js', 'trade-summary.js', 'ledger.js', 'library-stats.js']) {
+for (const file of ['targets.js', 'migrate.js', 'utils.js', 'currency.js', 'itad.js', 'prices.js', 'wishlist.js', 'chart.js', 'market.js', 'alerts.js', 'health.js', 'steamdata.js', 'wallet-rules.js', 'sell-calc.js', 'trade-summary.js', 'ledger.js', 'library-stats.js', 'playtime.js']) {
   const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'lib', file), 'utf8');
   vm.runInContext(src, sandbox, { filename: file });
 }
@@ -231,6 +231,17 @@ t('sort: unknowns last in both directions', () => {
   assert.strictEqual(W.sortRows(wlRows, 'price').map((r) => r.appid).join(','), ['1326470', '620', '999999999'].join(','));
   assert.strictEqual(W.sortRows(wlRows, 'price', -1).map((r) => r.appid).join(','), ['620', '1326470', '999999999'].join(','));
   assert.strictEqual(W.sortRows(wlRows, 'priority').map((r) => r.appid).join(','), ['620', '1326470', '999999999'].join(','));
+});
+t('sort by lowest price seen and by price per hour (kept hours), unknowns last', () => {
+  const rows = W.buildRows(wlItems, storeMap, itadMap, {}, null, { 620: { h: 10, src: 'reviews', n: 40 }, 1326470: { h: 0.2, src: 'own', n: 1 } });
+  const byId = Object.fromEntries(rows.map((r) => [r.appid, r]));
+  assert.strictEqual(byId['620'].perHour, 1);
+  assert.strictEqual(byId['620'].hoursSrc, 'reviews');
+  assert.strictEqual(byId['1326470'].perHour, null); // under half an hour says nothing
+  assert.strictEqual(byId['999999999'].perHour, null);
+  assert.strictEqual(W.sortRows(rows, 'low').map((r) => r.appid).join(','), '620,1326470,999999999');
+  assert.strictEqual(W.sortRows(rows, 'perHour').map((r) => r.appid)[0], '620');
+  assert.match(W.toCsv(rows).split('\n')[0], /,hours,hoursSrc,perHour,/);
 });
 t('filter', () => {
   assert.strictEqual(W.filterRows(wlRows, { onSale: true }).map((r) => r.appid).join(','), ['1326470'].join(','));
@@ -652,12 +663,31 @@ console.log('SE.ledger');
     assert.strictEqual(SE.ledger.month('12 Dec', now), '2026-12');
     assert.strictEqual(SE.ledger.month('Listed: Jan 3', now), '2026-01');
     assert.strictEqual(SE.ledger.month('3 Dec, 2024', now), '2024-12');
-    assert.strictEqual(SE.ledger.month('30 ноя', now), null);
+    assert.strictEqual(SE.ledger.month('market', now), null);
+    assert.strictEqual(SE.ledger.month('no date', now), null);
     // a month later in the year than today is last year's
     assert.strictEqual(SE.ledger.month('5 Dec', new Date(2026, 2, 1)), '2025-12');
     // this month, but a day that has not come yet: last year's
     assert.strictEqual(SE.ledger.month('20 Dec', now), '2025-12');
     assert.strictEqual(SE.ledger.month('Dec 18', now), '2026-12');
+  });
+  t('month: the five Steam languages we support', () => {
+    for (const [text, want] of [['12. Dez.', '2026-12'], ['12 дек.', '2026-12'], ['5 мая', '2026-05'], ['30 ноя', '2026-11'],
+      ['12 de dez.', '2026-12'], ['7 out', '2026-10'], ['4 de out. de 2025', '2025-10'], ['12 בדצמ׳', '2026-12'],
+      ['20 בינו׳', '2026-01'], ['1 März', '2026-03'], ['2 set.', '2026-09'], ['outlet 3', null]]) {
+      assert.strictEqual(SE.ledger.month(text, now), want, text);
+    }
+  });
+  t('months: newest first, a year passes each time the date goes up again', () => {
+    assert.deepStrictEqual(plainObj(SE.ledger.months(['18 Dec', '2 Dec', '30 Oct', '20 Dec', '1 Jan', '25 Dec'], now)),
+      ['2026-12', '2026-12', '2026-10', '2025-12', '2025-01', '2024-12']);
+    // a date with its own year resets the count; an unreadable one is null and does not break the order
+    assert.deepStrictEqual(plainObj(SE.ledger.months(['3 Mar', '??', '1 Feb, 2023', '5 Dec'], now)), ['2026-03', null, '2023-02', '2022-12']);
+    assert.deepStrictEqual(plainObj(SE.ledger.months([], now)), []);
+    // a row a little out of order (or a day ahead in another time zone) is not a year
+    assert.deepStrictEqual(plainObj(SE.ledger.months(['19 Dec', '20 Nov', '5 Dec', '20 Oct'], now)), ['2026-12', '2026-11', '2026-12', '2026-10']);
+    assert.strictEqual(SE.ledger.month('05 Dec', now), '2026-12');
+    assert.strictEqual(SE.ledger.parse('05 Dec').day, 5);
   });
   t('sameCurrency: a sign of another currency is left out, a bare number passes', () => {
     assert.ok(SE.ledger.sameCurrency('$1.00', 'USD'));
@@ -734,10 +764,63 @@ console.log('SE.libraryStats');
     assert.deepStrictEqual(plainObj(SE.libraryStats.playNext(games).map((g) => g.name)), ['Beta', 'Alpha']);
   });
   t('csv with hours and the last day played', () => {
-    const csv = SE.libraryStats.toCsv(games).split('\n');
-    assert.strictEqual(csv[0], 'appid,name,hours,last_played');
-    assert.strictEqual(csv[1], '1,Alpha,0.0,');
-    assert.match(csv[2], /^2,Beta,0\.5,2026-01-0[12]$/);
+    const csv = SE.libraryStats.toCsv(games, { 2: 'finished' }).split('\n');
+    assert.strictEqual(csv[0], 'appid,name,hours,last_played,mark');
+    assert.strictEqual(csv[1], '1,Alpha,0.0,,');
+    assert.match(csv[2], /^2,Beta,0\.5,2026-01-0[12],finished$/);
+  });
+  t('backlog board: buckets, marks move a game to its own bucket, sorting', () => {
+    const L = SE.libraryStats;
+    const names = (b) => Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v.map((g) => g.name).join(',')]));
+    assert.deepStrictEqual(plainObj(names(L.board(games, {}, now))), { never: 'Alpha', underHour: 'Beta', thisYear: 'Beta,Delta', finished: '', skip: '' });
+    let marks = L.mark({}, '4', 'finished');
+    marks = L.mark(marks, '1', 'skip');
+    assert.deepStrictEqual(plainObj(names(L.board(games, marks, now))), { never: '', underHour: 'Beta', thisYear: 'Beta', finished: 'Delta', skip: 'Alpha' });
+    assert.deepStrictEqual(plainObj(L.mark(marks, '4', '')), { 1: 'skip' });
+    assert.deepStrictEqual(plainObj(L.mark({}, '9', 'bogus')), {});
+    assert.strictEqual(L.sortBy(games, 'hours').map((g) => g.name).join(','), 'Gamma,Delta,Beta,Alpha');
+    assert.strictEqual(L.sortBy(games, 'last').map((g) => g.name)[0], 'Beta');
+    assert.strictEqual(L.sortBy(games, 'name').map((g) => g.name).join(','), 'Alpha,Beta,Delta,Gamma');
+  });
+}
+
+console.log('SE.playtime');
+{
+  const P = SE.playtime;
+  t('median and reviewers\' median hours, too few reviewers says nothing', () => {
+    assert.strictEqual(P.median([3, 1, 2]), 2);
+    assert.strictEqual(P.median([4, 1, 3, 2]), 2.5);
+    assert.strictEqual(P.median([0, null, 'x']), null);
+    const rev = (mins) => ({ reviews: mins.map((m) => ({ author: { playtime_forever: m } })) });
+    assert.deepStrictEqual(plainObj(P.fromReviews(rev([600, 1200, 60, 0, 300, 900]))), { h: 10, n: 5 });
+    assert.strictEqual(P.fromReviews(rev([600, 1200])), null);
+    assert.strictEqual(P.fromReviews(null), null);
+  });
+  t('price per hour, rounded; nothing under half an hour or without a price', () => {
+    assert.strictEqual(P.perHour(19.99, 10), 2);
+    assert.strictEqual(P.perHour(10, 3), 3.33);
+    assert.strictEqual(P.perHour(10, 0.4), null);
+    assert.strictEqual(P.perHour(null, 10), null);
+  });
+  t('remember keeps the newest games, up to the cap', () => {
+    let box = P.remember({}, 1, { h: 2, src: 'own' }, 1);
+    box = P.remember(box, 2, { h: 3, src: 'reviews', n: 9 }, 2);
+    box = P.remember(box, 3, { h: 4, src: 'reviews', n: 9 }, 3, 2);
+    assert.deepStrictEqual(Object.keys(box).sort(), ['2', '3']);
+    assert.strictEqual(box['3'].h, 4);
+    assert.deepStrictEqual(plainObj(P.remember(box, 4, null, 5, 2)), plainObj(box));
+  });
+}
+
+console.log('SE.alerts digest');
+{
+  t('one text for several deals: the first few lines, then how many more', () => {
+    const d = (n) => ({ title: `Game ${n}`, cut: 50 + n, price: `$${n}.00` });
+    assert.strictEqual(SE.alerts.digest([d(1), d(2)]), '−51% Game 1 · $1.00\n−52% Game 2 · $2.00');
+    const text = SE.alerts.digest([d(1), d(2), d(3), d(4), d(5), d(6)], 4, (n) => `and ${n} more`).split('\n');
+    assert.strictEqual(text.length, 5);
+    assert.strictEqual(text[4], 'and 2 more');
+    assert.strictEqual(SE.alerts.digest([]), '');
   });
 }
 

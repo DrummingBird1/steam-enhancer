@@ -30,8 +30,10 @@ const overflow = (sel) => {
   for (const [locale, dir] of [['he', 'rtl'], ['de', 'ltr'], ['pt-BR', 'ltr']]) {
     const s = await start(), b = await chromium(root, s.port, { locale, channel: process.env.SE_CHANNEL });
     await new Promise((r) => setTimeout(r, 1500));
-    await b.worker.evaluate(() => Promise.all([chrome.storage.sync.set({ se_settings_v1: { showRegionalPricing: true, regionalCountries: 'us, de' } }), chrome.storage.local.set({ se_show_onboarding: false, se_show_changelog: false, se_settings_local_v1: { itadApiKey: 'e2e' } })]));
+    await b.worker.evaluate(() => Promise.all([chrome.storage.sync.set({ se_settings_v1: { showRegionalPricing: true, regionalCountries: 'us, de' } }), chrome.storage.local.set({ se_show_onboarding: false, se_show_changelog: false, se_settings_local_v1: { itadApiKey: 'e2e', steamWebApiKey: 'e2e' } })]));
     s.state.prices = { [ITEMS[2].hash]: { low: 115, median: 300 } };
+    s.state.hold = { mine: 0, theirs: 15 };
+    s.state.history = [{ sign: '+', price: '$1.00', date: '2 Dec', name: 'Demo Supply Case' }, { sign: '-', price: '$2.30', date: '9 Nov', name: 'Demo Supply Case' }];
     for (const width of [1280, 640]) {
       const p = await b.ctx.newPage();
       await p.setViewportSize({ width, height: 800 });
@@ -46,6 +48,8 @@ const overflow = (sel) => {
       };
       await p.goto('https://store.steampowered.com/app/900010/');
       await p.waitForSelector('.se-region-table', { timeout: 60000 });
+      await p.waitForSelector('#se-per-hour');
+      await p.waitForSelector('#se-review-compare');
       await check('game page', '#se-panel');
       await p.goto('https://store.steampowered.com/wishlist/profiles/76561190000000001/');
       await p.waitForSelector('.se-wl-credit');
@@ -62,6 +66,13 @@ const overflow = (sel) => {
       await p.waitForSelector('.se-hold-overlay');
       await p.waitForTimeout(3500);
       await check('trade', '#se-trade-summary');
+      await p.goto('https://steamcommunity.com/id/demo/games');
+      await p.click('#se-library-insights-btn');
+      await p.waitForSelector('.se-lib-mark');
+      await check('backlog board', '#se-library-insights');
+      await p.goto('https://steamcommunity.com/market/');
+      await p.waitForSelector('#se-ledger');
+      await check('market ledger', '#se-ledger');
       await p.goto(`chrome-extension://${b.id}/src/options/options.html`);
       await p.waitForTimeout(600);
       await check('options', 'body');

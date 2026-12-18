@@ -250,6 +250,16 @@ const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)'
     assert.ok(await p.evaluate(() => document.querySelector('#trade_confirmbtn').inert), 'still unlocked after the change');
     assert.strictEqual(await p.evaluate(() => window.confirmed || 0), 0, 'the extension pressed Steam\'s button');
   });
+  await t('both sides side by side: items, value and hold days', async (p) => {
+    s.state.hold = { mine: 0, theirs: 15 };
+    await open(p, TRADE, '#se-trade-sides');
+    await p.waitForFunction(() => /15 days/.test(document.querySelector('#se-trade-sides')?.textContent || ''), null, { timeout: 5000 });
+    const cells = await p.locator('#se-trade-sides tr').evaluateAll((rows) => rows.map((r) => [...r.children].map((c) => c.textContent.trim())));
+    const hold = cells.find((r) => /Trade hold/i.test(r[0]));
+    assert.deepStrictEqual(hold.slice(1), ['none', '15 days']);
+    assert.ok(cells.find((r) => /value/i.test(r[0])), 'no value row');
+    s.state.hold = null;
+  });
   await t('trade hold days come from the page; without them nothing is said', async (p) => {
     s.state.hold = { mine: 0, theirs: 15 };
     await open(p, TRADE, '#se-trade-hold:not([hidden])');
@@ -282,6 +292,17 @@ const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)'
     await p.reload();
     await p.waitForSelector('#se-ledger');
     assert.match(await p.locator('#se-ledger').innerText(), /2 rows/);
+    s.state.history = null;
+  });
+  await t('market ledger: the year comes from the order of the rows, months in German, Russian, Portuguese and Hebrew', async (p) => {
+    const y = new Date().getFullYear();
+    s.state.history = [{ sign: '+', price: '$1.00', date: '1 Jan', name: 'A' }, { sign: '-', price: '$2.00', date: '31 Dez', name: 'B' },
+      { sign: '+', price: '$1.00', date: '3 дек.', name: 'C' }, { sign: '+', price: '$1.00', date: '2 de nov.', name: 'D' },
+      { sign: '+', price: '$1.00', date: '20 בינו׳', name: 'E' }];
+    await open(p, MARKET, '#se-ledger');
+    const months = (await b.worker.evaluate(() => chrome.storage.local.get('se_ledger_v1'))).se_ledger_v1.map((r) => `${r.name}:${r.month}`).sort();
+    assert.deepStrictEqual(months, [`A:${y}-01`, `B:${y - 1}-12`, `C:${y - 1}-12`, `D:${y - 1}-11`, `E:${y - 1}-01`]);
+    assert.doesNotMatch(await p.locator('#se-ledger').innerText(), /unknown/i);
     s.state.history = null;
   });
   await t('one press removes one listing, after a question with its name and price', async (p) => {
@@ -321,6 +342,29 @@ const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)'
     assert.ok(await p.getByText('Price history and lows: IsThereAnyDeal').count());
     assert.ok(s.log.filter((e) => e.host === 'api.isthereanydeal.com').every((e) => e.query.get('key') === 'e2e'));
     assert.ok(s.log.every((e) => e.host === 'api.isthereanydeal.com' || !String([...e.query.values()]).includes('e2e')), 'the key went somewhere else');
+  });
+  await t('price per hour from the reviewers\' median when you don\'t own it, and says so', async (p) => {
+    await open(p, APP, '#se-per-hour');
+    const text = await p.locator('#se-per-hour').innerText();
+    // Lantern Keep at $11.99, reviewers' median 20 h
+    assert.match(text, /Price per hour[\s\S]*0\.60[\s\S]*median 20 h of 7 reviewers/);
+    const kept = await b.worker.evaluate(() => chrome.storage.local.get('se_hours_v1'));
+    assert.strictEqual(kept.se_hours_v1['900010'].src, 'reviews');
+  });
+  await t('price per hour from your own hours when you own it', async (p) => {
+    await keys({ steamWebApiKey: 'e2e' });
+    s.state.owned = [900010];
+    await open(p, APP, '#se-per-hour');
+    // your own 600 minutes
+    assert.match(await p.locator('#se-per-hour').innerText(), /1\.20[\s\S]*your own 10 h/);
+    assert.strictEqual(s.log.filter((e) => e.path.startsWith('/appreviews/')).length, 0, 'asked for reviews although your own hours were known');
+  });
+  await t('recent and all-time reviews side by side, with the difference', async (p) => {
+    await open(p, APP, '#se-review-compare');
+    const text = await p.locator('#se-review-compare').innerText();
+    assert.match(text, /Recent[\s\S]*All time[\s\S]*71%[\s\S]*210[\s\S]*94%[\s\S]*12,345/i);
+    assert.match(text, /Recent reviews 23 points worse/i);
+    assert.strictEqual(await p.locator('#se-review-compare th[scope="col"]').count(), 2);
   });
   await t('a page instead of data is not remembered as an answer, and is in the problem report', async (p) => {
     await regional();
@@ -382,6 +426,36 @@ const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)'
     assert.ok(await p.evaluate(() => document.activeElement.closest('#se-library-insights') !== null), 'focus did not move into the panel');
     await p.keyboard.press('Enter');
     assert.strictEqual(await p.locator('#se-library-insights').count(), 0);
+  });
+  await t('backlog board: mark a game finished, sort, and the mark is kept', async (p) => {
+    await keys({ steamWebApiKey: 'e2e' });
+    await open(p, 'https://steamcommunity.com/id/demo/games', '#se-library-insights-btn');
+    await p.click('#se-library-insights-btn');
+    const panel = p.locator('#se-library-insights');
+    await p.getByRole('button', { name: /Played this year: 1/ }).click();
+    await panel.locator('select.se-lib-mark').first().selectOption('finished');
+    await p.waitForFunction(() => /Finished: 1/.test(document.querySelector('#se-library-insights').textContent));
+    assert.match(await panel.innerText(), /Played this year: 0/);
+    const marks = await b.worker.evaluate(() => chrome.storage.local.get('se_backlog_v1'));
+    assert.deepStrictEqual(marks.se_backlog_v1, { 900010: 'finished' });
+    await p.getByRole('button', { name: /Finished: 1/ }).click();
+    assert.match(await panel.locator('.se-lib-list').first().innerText(), /Lantern Keep/);
+    assert.strictEqual(await p.getByRole('button', { name: /Finished: 1/ }).getAttribute('aria-pressed'), 'true');
+    await panel.getByLabel('Sort the list').selectOption('hours');
+    await p.reload();
+    await p.click('#se-library-insights-btn');
+    assert.match(await panel.innerText(), /Finished: 1/);
+  });
+  await t('wishlist: sort by lowest price seen and by price per hour from kept hours', async (p) => {
+    await keys({ itadApiKey: 'e2e' });
+    await b.worker.evaluate(() => chrome.storage.local.set({ se_hours_v1: { 900060: { h: 50, src: 'reviews', n: 9, ts: 1 }, 900010: { h: 2, src: 'own', n: 1, ts: 2 } } }));
+    await open(p, WISH, '.se-wl-table');
+    await p.locator('.se-wl-panel select, #se-wl-panel select').first().selectOption('perHour');
+    await p.waitForFunction(() => /Northbound/.test(document.querySelectorAll('.se-wl-table tr')[1]?.textContent || ''));
+    const head = await p.locator('.se-wl-table tr').first().innerText();
+    assert.match(head, /Per hour/i);
+    await p.locator('.se-wl-panel select, #se-wl-panel select').first().selectOption('low');
+    await p.waitForFunction(() => /Northbound/.test(document.querySelectorAll('.se-wl-table tr')[1]?.textContent || ''));
   });
   await t('wishlist: what got cheaper since the last visit, and a minimum discount', async (p) => {
     await b.worker.evaluate(() => chrome.storage.local.set({ se_wl_seen_v1: { '76561190000000001': { currency: 'USD', ts: Date.now() - 7 * 86400000, prices: { 900010: 1999, 900030: 2999 } } } }));
@@ -454,6 +528,21 @@ const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)'
     await b.worker.evaluate(() => chrome.storage.sync.set({ se_settings_v1: { compactMode: true } }));
     await open(p, APP, '#se-panel');
     assert.ok(await p.evaluate(() => document.documentElement.classList.contains('se-compact')));
+  });
+  await t('settings: keyboard shortcuts with translated names, and a backup holds the new data but no keys', async (p) => {
+    await keys({ steamWebApiKey: 'secret-e2e' });
+    await b.worker.evaluate(() => chrome.storage.local.set({ se_backlog_v1: { 900010: 'finished' }, se_hours_v1: { 900010: { h: 2, src: 'own', n: 1, ts: 1 } } }));
+    await p.goto(`chrome-extension://${b.id}/src/options/options.html`);
+    await p.waitForSelector('.shortcuts li');
+    const list = await p.locator('.shortcuts').innerText();
+    assert.match(list, /Open your Steam wishlist/);
+    assert.match(list, /Look up this game on IsThereAnyDeal/);
+    assert.ok(await p.getByRole('button', { name: 'Change shortcuts' }).count());
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: /^Export/ }).click()]);
+    const backup = JSON.parse(require('fs').readFileSync(await dl.path(), 'utf8'));
+    assert.deepStrictEqual(backup.local.se_backlog_v1, { 900010: 'finished' });
+    assert.ok(backup.local.se_hours_v1['900010']);
+    assert.doesNotMatch(JSON.stringify(backup), /secret-e2e/);
   });
   await t('popup with access: no such message', async (p) => {
     await p.goto(`chrome-extension://${b.id}/src/popup/popup.html`);

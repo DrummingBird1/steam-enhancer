@@ -4,6 +4,7 @@ import '../lib/itad.js';
 import '../lib/alerts.js';
 import '../lib/market.js';
 import '../lib/steamdata.js';
+import '../lib/playtime.js';
 import '../lib/targets.js';
 import '../lib/migrate.js';
 import '../lib/health.js';
@@ -122,7 +123,8 @@ const FETCH_TIMEOUT_MS = 20_000;
 const REDUCERS = {
   orderbook: (d) => SE.marketMath.orderBookSummary(d),
   ownedgames: (d) => SE.steamData.ownedAppIds(d),
-  library: (d) => SE.steamData.library(d)
+  library: (d) => SE.steamData.library(d),
+  reviewPlaytime: (d) => SE.playtime.fromReviews(d)
 };
 
 // `fresh` skips the cache and never shares an answer that was already on its way. `group` is the page that asked.
@@ -262,6 +264,7 @@ const appNotificationId = (appid) => `se-app-${appid}-${Date.now()}-${notifySeq+
 chrome.notifications.onClicked.addListener((id) => {
   const m = id.match(/^se-app-(\d+)-/);
   if (m) chrome.tabs.create({ url: `https://store.steampowered.com/app/${m[1]}/` });
+  else if (id.startsWith('se-wishlist-digest-')) chrome.tabs.create({ url: 'https://store.steampowered.com/wishlist/' });
   chrome.notifications.clear(id);
 });
 
@@ -430,13 +433,18 @@ async function handleWishlistPoll() {
       if (!deal || !(deal.cut >= threshold)) { delete seen[appid]; continue; }
       if (deal.cut > (seen[appid] || 0)) fresh.push([appid, deal]);
     }
-    // Deepest cuts first; at most 3 notifications per run, the rest wait for the next one.
+    // Deepest cuts first. One game: its own notification (a click opens it). More: one digest that lists them,
+    // instead of a notification each (a click opens the wishlist, where the table shows them all).
     fresh.sort((a, b) => b[1].cut - a[1].cut);
-    for (const [appid, deal] of fresh.slice(0, 3)) {
+    if (fresh.length === 1) {
+      const [appid, deal] = fresh[0];
       notify(appNotificationId(appid), t('notifWishlistDeal', deal.cut),
         withGameName(deal.title, `${deal.shop || 'Steam'}: ${money(deal.price, deal.currency)}`));
-      seen[appid] = deal.cut;
+    } else if (fresh.length > 1) {
+      notify(`se-wishlist-digest-${Date.now()}`, t('notifWishlistDigest', fresh.length), SE.alerts.digest(
+        fresh.map(([, d]) => ({ title: d.title, cut: d.cut, price: money(d.price, d.currency) })), 3, (n) => t('notifAndMore', n)));
     }
+    for (const [appid, deal] of fresh) seen[appid] = deal.cut;
     chrome.storage.local.set({ [SEEN_KEY]: seen });
 
     // Near the historical low (opt-in): games under the deal threshold whose

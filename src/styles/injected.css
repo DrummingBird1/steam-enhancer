@@ -335,3 +335,21 @@
 .se-compact .se-toolbar { gap: 4px !important; padding: 2px 4px !important; }
 .se-compact .se-btn { padding: 1px 6px !important; font-size: 11px !important; }
 .se-compact .se-panel-h { font-size: 12px; margin-bottom: 2px; }
+
+/* Trade offer: both sides side by side (items, known value, hold days) */
+.se-trade-sides { width: 100%; border-collapse: collapse; margin: 4px 0 8px; font: 12px/1.4 'Motiva Sans', Arial, sans-serif; }
+.se-trade-sides th, .se-trade-sides td { padding: 3px 6px; border-top: 1px solid #2a475e; text-align: start; }
+.se-trade-sides th[scope="col"] { color: #8f98a0; font-size: 10px; text-transform: uppercase; letter-spacing: 0.4px; border-top: 0; }
+.se-trade-sides th[scope="row"] { color: #8f98a0; font-weight: normal; white-space: nowrap; }
+.se-trade-sides td { color: #c7d5e0; }
+
+/* Store page: recent vs all-time reviews */
+.se-mini-table { border-collapse: collapse; margin: 2px 0 4px; font-size: 12px; }
+.se-mini-table caption { text-align: start; padding-bottom: 2px; }
+.se-mini-table th, .se-mini-table td { padding-block: 2px; padding-inline: 0 10px; text-align: start; vertical-align: top; }
+.se-mini-table th { color: #8f98a0; font-weight: normal; font-size: 11px; }
+
+/* Library backlog board */
+.se-btn[aria-pressed="true"] { outline: 2px solid #66c0f4; outline-offset: -2px; }
+.se-lib-mark { margin-inline-start: 6px; padding: 0 4px; font-size: 11px; }
+.se-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

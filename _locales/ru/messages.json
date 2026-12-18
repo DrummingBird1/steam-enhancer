@@ -1,4 +1,115 @@
 {
+  "perHour": {
+    "message": "Цена за час"
+  },
+  "perHourOwn": {
+    "message": "по вашим {0} ч"
+  },
+  "perHourReviews": {
+    "message": "по медиане {0} ч у {1} авторов обзоров"
+  },
+  "perHourReviewsShort": {
+    "message": "по медиане обзоров, {0} ч"
+  },
+  "opt_showPricePerHour": {
+    "message": "Цена за час на страницах магазина (ваши часы, иначе медиана обзоров)"
+  },
+  "opt_showReviewCompare": {
+    "message": "Недавние и все обзоры рядом"
+  },
+  "reviewsCompare": {
+    "message": "Обзоры: недавние и все"
+  },
+  "reviewsRecent": {
+    "message": "Недавние"
+  },
+  "reviewsAllTime": {
+    "message": "За всё время"
+  },
+  "reviewsRecentBetter": {
+    "message": "Недавние обзоры лучше на {0} п."
+  },
+  "reviewsRecentWorse": {
+    "message": "Недавние обзоры хуже на {0} п."
+  },
+  "wlSortLow": {
+    "message": "Самая низкая цена"
+  },
+  "wlSortPerHour": {
+    "message": "Цена за час"
+  },
+  "wlColPerHour": {
+    "message": "За час"
+  },
+  "wlPerHourUnknown": {
+    "message": "Откройте страницу игры в магазине один раз, чтобы узнать часы"
+  },
+  "notifWishlistDigest": {
+    "message": "Скидок в списке желаемого: {0}"
+  },
+  "notifAndMore": {
+    "message": "и ещё {0} в списке желаемого"
+  },
+  "libFinishedN": {
+    "message": "Пройдено: {0}"
+  },
+  "libSkipN": {
+    "message": "Отложено: {0}"
+  },
+  "libSortLabel": {
+    "message": "Сортировка списка"
+  },
+  "libSortName": {
+    "message": "По названию"
+  },
+  "libSortHours": {
+    "message": "По часам в игре"
+  },
+  "libSortLast": {
+    "message": "По последнему запуску"
+  },
+  "libMarkFor": {
+    "message": "Отметка: {0}"
+  },
+  "libMarkNone": {
+    "message": "Без отметки"
+  },
+  "libMarkFinished": {
+    "message": "Пройдено"
+  },
+  "libMarkSkip": {
+    "message": "Отложено"
+  },
+  "libBucketEmpty": {
+    "message": "Здесь пусто."
+  },
+  "optSecShortcuts": {
+    "message": "Сочетания клавиш"
+  },
+  "optShortcutNone": {
+    "message": "не задано"
+  },
+  "optShortcutChange": {
+    "message": "Изменить сочетания"
+  },
+  "cmdTogglePanel": {
+    "message": "Показать или скрыть панель Steam Enhancer на этой вкладке Steam"
+  },
+  "cmdOpenWishlist": {
+    "message": "Открыть список желаемого Steam"
+  },
+  "cmdOpenItad": {
+    "message": "Найти эту игру на IsThereAnyDeal"
+  },
+  "tradeHoldDays": {
+    "message": "{0} дн."
+  },
+  "tradeHoldOneDay": {
+    "message": "1 день"
+  },
+  "tradeHoldNone": {
+    "message": "нет"
+  },
   "whatsNewLink": {
     "message": "Что нового"
   },

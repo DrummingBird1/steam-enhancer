@@ -60,6 +60,9 @@
     ledgerBusy = true;
     try {
       const wallet = await SE.walletCurrency();
+      // Dated together, in the page's order (newest first): a year passes each time the date goes up again.
+      const dateText = (r) => r.querySelector('.market_listing_listed_date')?.textContent;
+      const monthOf = new Map(SE.ledger.months(all.map(dateText)).map((m, i) => [all[i], m]));
       const fresh = [];
       for (const row of rows) {
         const kind = SE.ledger.kind(row.querySelector('.market_listing_gainorloss')?.textContent);
@@ -71,10 +74,9 @@
         row.dataset.seLedger = '1';
         // A row in another currency (an older wallet) is left out rather than summed as this one.
         if (!kind || price == null || !name || !SE.ledger.sameCurrency(priceEl?.textContent, wallet.iso)) continue;
-        const date = row.querySelector('.market_listing_listed_date')?.textContent;
         fresh.push({ id: row.id, kind, cents: Math.round(price * 100), name: name.slice(0, 200),
           game: (row.querySelector('.market_listing_game_name')?.textContent.trim() || '').slice(0, 120),
-          month: SE.ledger.month(date), currency: wallet.iso, seen: Date.now() });
+          month: monthOf.get(row) ?? SE.ledger.month(dateText(row)), currency: wallet.iso, seen: Date.now() });
       }
       const stored = (await chrome.storage.local.get([LEDGER_KEY]))[LEDGER_KEY] || [];
       const merged = fresh.length ? SE.ledger.merge(stored, fresh) : stored;

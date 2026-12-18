@@ -111,6 +111,9 @@ async function language(key) {
   });
   await save(1, 'store-page', l.store, [await p.screenshot({ clip: parts[0], fullPage: true }), await p.screenshot({ clip: parts[1], fullPage: true })]);
 
+  // Hours learned on store pages (invented), so the wishlist's price-per-hour column has numbers.
+  await b.worker.evaluate(() => chrome.storage.local.get('se_hours_v1').then((d) => chrome.storage.local.set({ se_hours_v1: { ...(d.se_hours_v1 || {}),
+    900020: { h: 12, src: 'reviews', n: 80, ts: 1 }, 900040: { h: 30, src: 'reviews', n: 95, ts: 1 }, 900070: { h: 8, src: 'reviews', n: 60, ts: 1 } } })));
   await p.setViewportSize({ width: 1120, height: 1400 });
   await p.goto(`${STORE}/wishlist/profiles/76561190000000001/`);
   await p.waitForSelector('.se-wl-credit');
@@ -128,6 +131,7 @@ async function language(key) {
   await save(3, 'sell-desk', l.desk, await p.locator('#se-desk').screenshot(), true);
 
   s.state.trade = { mine: [ITEMS[2]], theirs: [ITEMS[0]] };
+  s.state.hold = { mine: 0, theirs: 7 };
   await p.setViewportSize({ width: 780, height: 1200 });
   await p.goto(`${COMMUNITY}/tradeoffer/123/`);
   await p.waitForFunction(() => /\d[.,]\d/.test(document.querySelector('#se-trade-summary')?.textContent || ''), null, { timeout: 40000 });

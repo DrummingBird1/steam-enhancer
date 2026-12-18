@@ -67,6 +67,10 @@ function storeApp(state, appid) {
   const g = demo.game(appid), v = demo.priceOf(g, state.country);
   return shell(`${g.name} on Steam`, `<div id="application_config" data-userinfo='{"country_code":"${state.country}"}'></div>
     <div id="appHubAppName" class="apphub_AppName">${g.name}</div><section><div class="rightcol"><div class="game_meta_data"></div></div></section>
+    <div id="userReviews">
+      <div class="user_reviews_summary_row" data-tooltip-html="71% of the 210 user reviews in the last 30 days are positive."><div class="subtitle">Recent Reviews:</div><span class="game_review_summary">Mostly Positive</span></div>
+      <div class="user_reviews_summary_row" itemprop="aggregateRating" data-tooltip-html="${g.pct}% of the 12,345 user reviews for this game are positive."><div class="subtitle">All Reviews:</div><span class="game_review_summary">Very Positive</span><meta itemprop="reviewCount" content="12345"></div>
+    </div>
     <div class="game_area_purchase"><meta itemprop="priceCurrency" content="${v.currency}"><div class="game_purchase_price">${demo.text(v.now, v.currency)}</div></div>`,
   `var g_steamID=${jsonIn(state.viewer)};`);
 }
@@ -122,7 +126,7 @@ async function handle({ entry: e, state, json, send, html }) {
   const a = demo.answer(e, state);
   if (a) return json(a, a.__status);
   if (e.host === 'store.steampowered.com') {
-    if (p === '/dynamicstore/userdata/') return json({ rgOwnedApps: [], rgOwnedPackages: [], rgWishlist: [10], rgIgnoredApps: {}, rgFollowedApps: [] });
+    if (p === '/dynamicstore/userdata/') return json({ rgOwnedApps: state.owned || [], rgOwnedPackages: [], rgWishlist: [10], rgIgnoredApps: {}, rgFollowedApps: [] });
     if (p.startsWith('/wishlist/')) return html(wishlist(state));
     if (p.startsWith('/app/')) return html(storeApp(state, p.split('/')[2]));
     return html(shell('Store', ''));

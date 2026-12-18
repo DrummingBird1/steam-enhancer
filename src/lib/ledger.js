@@ -9,25 +9,73 @@
   const SE = global.SteamEnhancer || (global.SteamEnhancer = {});
   const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
   const pad = (n) => String(n).padStart(2, '0');
+  // Month names and Steam's short forms in English, German, Russian (both cases), Portuguese and Hebrew.
+  // A date is read word by word, so "market" or "outlet" are never a month; a Hebrew word may start with ב ("in").
+  const WORDS = [
+    'jan january januar jän jänner janeiro янв января январь ינו ינואר',
+    'feb february februar fev fevereiro фев февр февраля февраль פבר פברואר',
+    'mar march mär märz mrz março мар марта март מרץ מרס',
+    'apr april abr abril апр апреля апрель אפר אפריל',
+    'may mai maio мая май מאי',
+    'jun june juni junho июн июня июнь יונ יוני',
+    'jul july juli julho июл июля июль יול יולי',
+    'aug august ago agosto авг августа август אוג אוגוסט',
+    'sep sept september set setembro сен сент сентября сентябрь ספט ספטמבר',
+    'oct october okt oktober out outubro окт октября октябрь אוק אוקטובר',
+    'nov november novembro ноя нояб ноября ноябрь נוב נובמבר',
+    'dec december dez dezember dezembro дек декабря декабрь דצמ דצמבר'
+  ];
+  const later = (p, now) => p.mon > now.getMonth() || (p.mon === now.getMonth() && p.day > now.getDate());
+  const dayOfYear = (p) => p.mon * 31 + p.day;
+  const MONTH = new Map();
+  WORDS.forEach((w, mon) => { for (const x of w.split(' ')) MONTH.set(x, mon); });
+  const monthOf = (word) => (MONTH.has(word) ? MONTH.get(word) : (word.startsWith('ב') && MONTH.has(word.slice(1)) ? MONTH.get(word.slice(1)) : null));
 
   SE.ledger = {
     CAP: 5000,
 
-    // "12 Dec", "Dec 12" or "12 Dec, 2025" → 'YYYY-MM'. Without a year, the latest such day not after `now`
-    // (Steam leaves the year out, so history older than a year can land a year late: a stored month is never
-    // rewritten, which keeps a row seen in time right). null when no English month name is there (Steam writes
-    // dates in your language): the row's month is then unknown.
-    month(text, now = new Date()) {
+    // Only for the text of a date cell: some month words ("may", "set", "out", "mar") are ordinary words elsewhere.
+    // A history date → { mon: 0..11, day, year|null }, in any of the five Steam languages we support
+    // ("12 Dec", "Dec 12", "12. Dez.", "12 дек", "12 de dez.", "12 בדצמ׳", "3 Dec, 2024"). null without a month name.
+    parse(text) {
       const s = String(text || '').toLowerCase();
-      const m = s.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?/);
-      if (!m) return null;
-      const mon = MONTHS.indexOf(m[1]);
-      const y = s.match(/\b(20\d\d)\b/);
-      const d = s.replace(/\b20\d\d\b/, '').match(/\b([12]?\d|3[01])\b/);
-      const day = d ? Number(d[1]) : 1;
-      let year = y ? Number(y[1]) : now.getFullYear();
-      if (!y && (mon > now.getMonth() || (mon === now.getMonth() && day > now.getDate()))) year -= 1;
-      return `${year}-${pad(mon + 1)}`;
+      let found = null;
+      for (const word of s.split(/[^\p{L}]+/u)) {
+        const mon = word ? monthOf(word) : null;
+        if (mon != null) { found = { mon }; break; }
+      }
+      if (!found) return null;
+      const y = s.match(/(^|\D)(20\d\d)(?!\d)/);
+      const d = s.replace(/20\d\d/, '').match(/(^|\D)(0?[1-9]|[12]\d|3[01])(?!\d)/);
+      return { mon: found.mon, day: d ? Number(d[2]) : 1, year: y ? Number(y[2]) : null };
+    },
+
+    // One date → 'YYYY-MM'. Without a year, the latest such day not after `now`. null when no month name is there.
+    month(text, now = new Date()) {
+      const p = SE.ledger.parse(text);
+      if (!p) return null;
+      let year = p.year ?? now.getFullYear();
+      if (p.year == null && later(p, now)) year -= 1;
+      return `${year}-${pad(p.mon + 1)}`;
+    },
+
+    // The dates of one history page, newest first as Steam lists them → 'YYYY-MM' each (null where unreadable).
+    // The first is the latest such day not after `now` (two days of time zone allowed); going down, each time the
+    // date goes up again by more than a month a year has passed. A smaller jump is rows a little out of order, not
+    // a year. A date with its own year resets the count.
+    months(texts, now = new Date()) {
+      let year = null, prev = null;
+      return (texts || []).map((t) => {
+        const p = SE.ledger.parse(t);
+        if (!p) return null;
+        if (p.year != null) year = p.year;
+        else if (year == null) {
+          year = now.getFullYear();
+          if (later(p, new Date(now.getTime() + 2 * 86400000))) year -= 1;
+        } else if (prev && dayOfYear(p) - dayOfYear(prev) > 31) year -= 1;
+        prev = p;
+        return `${year}-${pad(p.mon + 1)}`;
+      });
     },
 
     // False only when the price text carries a currency sign that clearly is not `iso`'s (e.g. "€" for USD).

@@ -1,4 +1,115 @@
 {
+  "perHour": {
+    "message": "מחיר לשעה"
+  },
+  "perHourOwn": {
+    "message": "לפי {0} השעות שלכם"
+  },
+  "perHourReviews": {
+    "message": "לפי חציון של {0} שעות אצל {1} מבקרים"
+  },
+  "perHourReviewsShort": {
+    "message": "לפי חציון המבקרים, {0} שעות"
+  },
+  "opt_showPricePerHour": {
+    "message": "מחיר לשעה בדפי החנות (השעות שלכם, אחרת חציון המבקרים)"
+  },
+  "opt_showReviewCompare": {
+    "message": "ביקורות אחרונות ושל כל הזמנים זו לצד זו"
+  },
+  "reviewsCompare": {
+    "message": "ביקורות: אחרונות מול כל הזמנים"
+  },
+  "reviewsRecent": {
+    "message": "אחרונות"
+  },
+  "reviewsAllTime": {
+    "message": "כל הזמנים"
+  },
+  "reviewsRecentBetter": {
+    "message": "הביקורות האחרונות טובות ב-{0} נקודות"
+  },
+  "reviewsRecentWorse": {
+    "message": "הביקורות האחרונות גרועות ב-{0} נקודות"
+  },
+  "wlSortLow": {
+    "message": "המחיר הנמוך ביותר שנראה"
+  },
+  "wlSortPerHour": {
+    "message": "מחיר לשעה"
+  },
+  "wlColPerHour": {
+    "message": "לשעה"
+  },
+  "wlPerHourUnknown": {
+    "message": "פתחו את דף החנות של המשחק פעם אחת כדי ללמוד את השעות"
+  },
+  "notifWishlistDigest": {
+    "message": "{0} מבצעים ברשימת המשאלות"
+  },
+  "notifAndMore": {
+    "message": "ועוד {0} ברשימת המשאלות"
+  },
+  "libFinishedN": {
+    "message": "הושלמו: {0}"
+  },
+  "libSkipN": {
+    "message": "הונחו בצד: {0}"
+  },
+  "libSortLabel": {
+    "message": "מיון הרשימה"
+  },
+  "libSortName": {
+    "message": "לפי שם"
+  },
+  "libSortHours": {
+    "message": "לפי שעות משחק"
+  },
+  "libSortLast": {
+    "message": "לפי מועד המשחק האחרון"
+  },
+  "libMarkFor": {
+    "message": "סימון {0}"
+  },
+  "libMarkNone": {
+    "message": "בלי סימון"
+  },
+  "libMarkFinished": {
+    "message": "הושלם"
+  },
+  "libMarkSkip": {
+    "message": "הונח בצד"
+  },
+  "libBucketEmpty": {
+    "message": "אין כאן כלום."
+  },
+  "optSecShortcuts": {
+    "message": "קיצורי מקלדת"
+  },
+  "optShortcutNone": {
+    "message": "לא הוגדר"
+  },
+  "optShortcutChange": {
+    "message": "שינוי קיצורים"
+  },
+  "cmdTogglePanel": {
+    "message": "הצגה או הסתרה של לוח Steam Enhancer בלשונית Steam הזו"
+  },
+  "cmdOpenWishlist": {
+    "message": "פתיחת רשימת המשאלות ב-Steam"
+  },
+  "cmdOpenItad": {
+    "message": "חיפוש המשחק הזה ב-IsThereAnyDeal"
+  },
+  "tradeHoldDays": {
+    "message": "{0} ימים"
+  },
+  "tradeHoldOneDay": {
+    "message": "יום אחד"
+  },
+  "tradeHoldNone": {
+    "message": "אין"
+  },
   "whatsNewLink": {
     "message": "מה חדש"
   },

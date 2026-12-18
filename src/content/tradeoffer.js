@@ -58,9 +58,11 @@
   }
 
   // Trade hold: how long Steam would keep the items after you accept. Read from the page, never guessed.
+  let holdDays = null;
   async function showHoldDays() {
     const r = await SE.pageCall('tradeHold');
     const h = r?.ok ? r.result : null;
+    if (h && (h.mine != null || h.theirs != null)) { holdDays = h; lastView = null; } // the table shows it on the next look
     const box = SE.$('#se-trade-hold');
     if (!box || !h || (h.mine == null && h.theirs == null)) return;
     box.textContent = '';
@@ -162,10 +164,19 @@
     const yours = T.side(offer.your, priceOf), theirs = T.side(offer.their, priceOf);
     const b = T.balance(yours, theirs);
     const money = (m) => (known ? SE.formatMoney(m / 100, iso) : (m / 100).toFixed(2));
-    const line = (label, s) => SE.el('div', { class: 'se-row' }, `${label}: ${s.units}${s.uncounted ? ' + ?' : ''} ${SE.t('itemsWord')} · ${SE.t('tradeKnownValue')} ${money(s.known)}`,
-      s.unpriced ? ` · ${SE.t('tradeNoPrice', s.unpriced)}` : '', s.untradable ? ` · ${SE.t('tradeUntradable', s.untradable)}` : '');
     body.textContent = '';
-    body.append(line(SE.t('youOffer'), yours), line(SE.t('theyOffer'), theirs));
+    // Both sides side by side: items, known value and the trade hold Steam set for each (read from the page).
+    const hold = holdDays ? [holdDays.mine, holdDays.theirs].map((d) => (d == null ? '—' : d === 1 ? SE.t('tradeHoldOneDay') : d ? SE.t('tradeHoldDays', d) : SE.t('tradeHoldNone'))) : null;
+    const items = (s) => `${s.units}${s.uncounted ? ' + ?' : ''}`;
+    const notes = (s) => [s.unpriced ? SE.t('tradeNoPrice', s.unpriced) : '', s.untradable ? SE.t('tradeUntradable', s.untradable) : ''].filter(Boolean).join(' · ');
+    const row = (label, a, c) => SE.el('tr', null, label ? SE.el('th', { scope: 'row' }, label) : SE.el('td'), SE.el('td', null, a), SE.el('td', null, c));
+    body.append(SE.el('table', { class: 'se-trade-sides', id: 'se-trade-sides' },
+      SE.el('caption', { class: 'se-sr-only' }, SE.t('tradeSummary')),
+      SE.el('tr', null, SE.el('td'), SE.el('th', { scope: 'col' }, SE.t('youOffer')), SE.el('th', { scope: 'col' }, SE.t('theyOffer'))),
+      row(SE.t('itemsWord'), items(yours), items(theirs)),
+      row(SE.t('tradeKnownValue'), money(yours.known), money(theirs.known)),
+      hold ? row(SE.t('tradeHoldTitle'), hold[0], hold[1]) : null,
+      notes(yours) || notes(theirs) ? row('', notes(yours), notes(theirs)) : null));
     body.append(SE.el('div', { class: 'se-row' }, b.complete
       ? `${b.diff === 0 ? SE.t('tradeEven') : SE.t(b.diff > 0 ? 'tradeGiveMore' : 'tradeGetMore', money(Math.abs(b.diff)))}${b.pct ? ` (${b.pct}%)` : ''}`
       : SE.t('tradePartial')));

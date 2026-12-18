@@ -214,6 +214,38 @@
     ));
   }
 
+  // Price per hour: your own hours when you own it (your Steam Web API key), else the median playtime of the
+  // reviewers in one page of Steam's reviews. Says which. Kept per game for the wishlist's sort.
+  async function addPricePerHour(appid, settings) {
+    if (SE.$('#se-per-hour')) return;
+    // The first way to buy the game itself (not a demo), else the first price on the page, as trackPriceDrop reads it.
+    const priceEl = SE.$('.game_area_purchase_game:not(.demo_above_purchase) .discount_final_price, .game_area_purchase_game:not(.demo_above_purchase) .game_purchase_price')
+      || SE.$('.game_purchase_price, .discount_final_price');
+    const price = priceEl ? SE.parsePrice(priceEl.textContent) : null;
+    if (price == null) return;
+    let entry = null;
+    const owned = SE.ctx?.colls?.owned?.has?.(Number(appid)) || SE.ctx?.colls?.owned?.has?.(String(appid));
+    if (owned && settings.steamWebApiKey) {
+      const me = await SE.storePage.ownSteamId(settings.steamWebApiKey);
+      const lib = me ? await SE.api.library(me, settings.steamWebApiKey) : null;
+      const g = lib?.ok ? (lib.data?.games || []).find((x) => String(x[0]) === String(appid)) : null;
+      if (g && g[2] >= 30) entry = { h: Math.round((g[2] / 60) * 10) / 10, src: 'own', n: 1 };
+    }
+    if (!entry) {
+      const r = await SE.api.reviewPlaytime(appid);
+      if (r?.ok && r.data?.h) entry = { ...r.data, src: 'reviews' };
+    }
+    const per = entry ? SE.playtime.perHour(price, entry.h) : null;
+    const cur = SE.detectSteamCurrency();
+    if (per == null) return;
+    const where = entry.src === 'own' ? SE.t('perHourOwn', entry.h) : SE.t('perHourReviews', entry.h, entry.n);
+    panelBody()?.appendChild(SE.el('div', { class: 'se-row', id: 'se-per-hour' },
+      SE.el('span', { class: 'se-label' }, SE.t('perHour')),
+      SE.el('strong', null, cur ? SE.formatMoney(per, cur) : per.toFixed(2)), ' ', SE.el('span', { class: 'se-muted' }, where)));
+    const box = (await chrome.storage.local.get(SE.playtime.KEY))[SE.playtime.KEY];
+    await chrome.storage.local.set({ [SE.playtime.KEY]: SE.playtime.remember(box, appid, entry) });
+  }
+
   async function trackPriceDrop(appid) {
     const priceEl = SE.$('.game_purchase_price, .discount_final_price');
     const cur = priceEl ? SE.parsePrice(priceEl.textContent) : null;
@@ -228,5 +260,5 @@
     }
   }
 
-  Object.assign(SE.storePage.panels, { addPriceBox, addRegionalPricing, addPriceChart, addBundleSavings, addStorePriceAlert, trackPriceDrop });
+  Object.assign(SE.storePage.panels, { addPricePerHour, addPriceBox, addRegionalPricing, addPriceChart, addBundleSavings, addStorePriceAlert, trackPriceDrop });
 })();

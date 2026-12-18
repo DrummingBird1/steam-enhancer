@@ -15,6 +15,14 @@
   };
 
   SE.alerts = {
+    // One notification text for several deals: the first `max` lines "−60% Game · $5.99", then "and N more".
+    digest(deals, max = 4, more = (n) => `+${n}`) {
+      const list = (deals || []).filter(Boolean);
+      const lines = list.slice(0, max).map((d) => `−${d.cut}% ${String(d.title || '').slice(0, 60)} · ${d.price}`);
+      if (list.length > max) lines.push(more(list.length - max));
+      return lines.join('\n');
+    },
+
     KEY: 'se_alert_history',
 
     // Adds an entry ({ kind, appid?, title, message }) to the front, stamped

@@ -1,4 +1,115 @@
 {
+  "perHour": {
+    "message": "Price per hour"
+  },
+  "perHourOwn": {
+    "message": "from your own {0} h"
+  },
+  "perHourReviews": {
+    "message": "from the median {0} h of {1} reviewers"
+  },
+  "perHourReviewsShort": {
+    "message": "from reviewers' median {0} h"
+  },
+  "opt_showPricePerHour": {
+    "message": "Price per hour on store pages (your hours, else reviewers' median)"
+  },
+  "opt_showReviewCompare": {
+    "message": "Recent and all-time reviews side by side"
+  },
+  "reviewsCompare": {
+    "message": "Reviews: recent vs. all time"
+  },
+  "reviewsRecent": {
+    "message": "Recent"
+  },
+  "reviewsAllTime": {
+    "message": "All time"
+  },
+  "reviewsRecentBetter": {
+    "message": "Recent reviews {0} points better"
+  },
+  "reviewsRecentWorse": {
+    "message": "Recent reviews {0} points worse"
+  },
+  "wlSortLow": {
+    "message": "Lowest price seen"
+  },
+  "wlSortPerHour": {
+    "message": "Price per hour"
+  },
+  "wlColPerHour": {
+    "message": "Per hour"
+  },
+  "wlPerHourUnknown": {
+    "message": "Open the game's store page once to learn its hours"
+  },
+  "notifWishlistDigest": {
+    "message": "{0} wishlist deals"
+  },
+  "notifAndMore": {
+    "message": "and {0} more on your wishlist"
+  },
+  "libFinishedN": {
+    "message": "Finished: {0}"
+  },
+  "libSkipN": {
+    "message": "Set aside: {0}"
+  },
+  "libSortLabel": {
+    "message": "Sort the list"
+  },
+  "libSortName": {
+    "message": "By name"
+  },
+  "libSortHours": {
+    "message": "By hours played"
+  },
+  "libSortLast": {
+    "message": "By last played"
+  },
+  "libMarkFor": {
+    "message": "Mark {0}"
+  },
+  "libMarkNone": {
+    "message": "No mark"
+  },
+  "libMarkFinished": {
+    "message": "Finished"
+  },
+  "libMarkSkip": {
+    "message": "Set aside"
+  },
+  "libBucketEmpty": {
+    "message": "Nothing here."
+  },
+  "optSecShortcuts": {
+    "message": "Keyboard shortcuts"
+  },
+  "optShortcutNone": {
+    "message": "not set"
+  },
+  "optShortcutChange": {
+    "message": "Change shortcuts"
+  },
+  "cmdTogglePanel": {
+    "message": "Show or hide the Steam Enhancer panel on this Steam tab"
+  },
+  "cmdOpenWishlist": {
+    "message": "Open your Steam wishlist"
+  },
+  "cmdOpenItad": {
+    "message": "Look up this game on IsThereAnyDeal"
+  },
+  "tradeHoldDays": {
+    "message": "{0} days"
+  },
+  "tradeHoldOneDay": {
+    "message": "1 day"
+  },
+  "tradeHoldNone": {
+    "message": "none"
+  },
   "whatsNewLink": {
     "message": "What's new"
   },

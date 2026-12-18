@@ -13,7 +13,7 @@
 
   // Steam's language names for the store API, from the page's <html lang>.
   const state = {
-    steamid: null, items: null, store: new Map(), itad: new Map(), targets: {}, muted: {},
+    steamid: null, items: null, store: new Map(), itad: new Map(), targets: {}, muted: {}, hours: {},
     rows: [], sort: 'priority', dir: 1, shown: PAGE_SIZE,
     filter: { text: '', onSale: false, atLow: false, atTarget: false, maxPrice: null, minDiscount: 0 }
   };
@@ -47,6 +47,7 @@
     }
     state.targets = await getTargets();
     state.muted = await getMuted();
+    state.hours = (await chrome.storage.local.get(SE.playtime.KEY))[SE.playtime.KEY] || {};
     rebuild();
     SE.safe('wl:drops', showDrops);
 
@@ -66,7 +67,7 @@
   }
 
   function rebuild() {
-    state.rows = W.buildRows(state.items, state.store, state.itad, state.targets, currency());
+    state.rows = W.buildRows(state.items, state.store, state.itad, state.targets, currency(), state.hours);
     render();
   }
 
@@ -82,7 +83,7 @@
 
     const sortSel = SE.el('select', { class: 'se-input', 'aria-label': SE.t('wlSortLabel') },
       ...[['priority', 'wlSortPriority'], ['price', 'wlSortPrice'], ['discount', 'wlSortDiscount'],
-        ['vsLow', 'wlSortVsLow'], ['reviews', 'wlSortReviews'], ['added', 'wlSortAdded'],
+        ['vsLow', 'wlSortVsLow'], ['low', 'wlSortLow'], ['perHour', 'wlSortPerHour'], ['reviews', 'wlSortReviews'], ['added', 'wlSortAdded'],
         ['released', 'wlSortReleased'], ['name', 'wlSortName']]
         .map(([v, k]) => SE.el('option', { value: v }, SE.t(k))));
     sortSel.addEventListener('change', () => { state.sort = sortSel.value; render(); });
@@ -191,10 +192,10 @@
     const table = els.table;
     table.textContent = '';
     table.appendChild(SE.el('tr', null,
-      ...['wlColGame', 'wlColPrice', 'wlColDiscount', 'wlColLow', 'wlColVsLow', 'wlColReviews', 'wlColDeck', 'wlColTarget', 'wlColAdded']
+      ...['wlColGame', 'wlColPrice', 'wlColDiscount', 'wlColLow', 'wlColVsLow', 'wlColPerHour', 'wlColReviews', 'wlColDeck', 'wlColTarget', 'wlColAdded']
         .map((k) => SE.el('th', null, SE.t(k)))));
     for (const r of visible.slice(0, state.shown)) table.appendChild(renderRow(r));
-    if (!visible.length) table.appendChild(SE.el('tr', null, SE.el('td', { colspan: '9', class: 'se-muted' }, SE.t('wlNoMatches'))));
+    if (!visible.length) table.appendChild(SE.el('tr', null, SE.el('td', { colspan: '10', class: 'se-muted' }, SE.t('wlNoMatches'))));
 
     els.more.textContent = '';
     if (visible.length > state.shown) {
@@ -230,6 +231,8 @@
       SE.el('td', null, r.discount ? SE.tag(`-${r.discount}%`, 'good') : ''),
       SE.el('td', null, money(r.low)),
       SE.el('td', null, r.vsLow == null ? '—' : (r.atLow ? SE.tag(SE.t('wlLowNow'), 'good') : `+${r.vsLow}%`)),
+      SE.el('td', { title: r.hours == null ? SE.t('wlPerHourUnknown') : SE.t(r.hoursSrc === 'own' ? 'perHourOwn' : 'perHourReviewsShort', r.hours) },
+        r.perHour == null ? '—' : money(r.perHour)),
       SE.el('td', null, r.reviewPct == null ? '—' : `${r.reviewPct}%`),
       SE.el('td', null, deck ? SE.tag(SE.t(deck[0]), deck[1]) : ''),
       SE.el('td', null, target, ' ', muteBtn, r.targetPaused ? SE.el('div', { class: 'se-desk-warn' }, SE.t('targetPaused', r.targetCurrency)) : null),

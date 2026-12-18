@@ -6,6 +6,31 @@
   const SE = window.SteamEnhancer;
   const { panelBody } = SE.storePage;
 
+  // Steam shows "Recent" and "All" review rows one under the other, as words. Side by side with the numbers,
+  // and the difference, so a game that turned (up or down) stands out. Read from the page only.
+  function addReviewCompare() {
+    if (SE.$('#se-review-compare')) return;
+    const rows = SE.$$('.user_reviews_summary_row');
+    const all = rows.find((r) => r.getAttribute('itemprop') === 'aggregateRating') || null;
+    // The recent row says "the last 30 days" in every language; a language row ("English reviews") does not.
+    const recent = rows.find((r) => r !== all && /(^|\D)30(\D|$)/.test(String(r.getAttribute('data-tooltip-html') || '').replace(/\d{1,3}\s*%/, ''))) || null;
+    const read = (r, count) => (r ? SE.parseReviewSummary(r.getAttribute('data-tooltip-html'), count) : null);
+    const a = read(all, SE.$('meta[itemprop="reviewCount"]')?.getAttribute('content'));
+    const b = read(recent);
+    if (!a || !b) return;
+    const word = (r) => r.querySelector('.game_review_summary')?.textContent.trim() || '';
+    const diff = b.pct - a.pct;
+    const cell = (s, r) => SE.el('td', null, SE.el('strong', null, `${s.pct}%`), ` · ${s.total.toLocaleString()}`,
+      word(r) ? SE.el('div', { class: 'se-muted' }, word(r)) : null);
+    panelBody()?.appendChild(SE.el('div', { class: 'se-row', id: 'se-review-compare' },
+      SE.el('table', { class: 'se-mini-table' },
+        SE.el('caption', { class: 'se-label' }, SE.t('reviewsCompare')),
+        SE.el('tr', null, SE.el('th', { scope: 'col' }, SE.t('reviewsRecent')), SE.el('th', { scope: 'col' }, SE.t('reviewsAllTime'))),
+        SE.el('tr', null, cell(b, recent), cell(a, all))),
+      Math.abs(diff) >= 5 ? SE.tag(SE.t(diff > 0 ? 'reviewsRecentBetter' : 'reviewsRecentWorse', Math.abs(diff)), diff > 0 ? 'good' : 'bad') : null
+    ));
+  }
+
   function addReviewBreakdown() {
     // The all-time summary row carries itemprop="aggregateRating"; its tooltip
     // is localized ("98% of the 174,783 user reviews…", "99 % der 8.757 …"),
@@ -185,5 +210,5 @@
     }
   }
 
-  Object.assign(SE.storePage.panels, { addReviewBreakdown, addReviewFilters, addBestReview, addReviewBombDetector });
+  Object.assign(SE.storePage.panels, { addReviewCompare, addReviewBreakdown, addReviewFilters, addBestReview, addReviewBombDetector });
 })();

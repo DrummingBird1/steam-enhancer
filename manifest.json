@@ -38,15 +38,15 @@
   "commands": {
     "toggle-panel": {
       "suggested_key": { "default": "Alt+Shift+S" },
-      "description": "Toggle Steam Enhancer panel on the current Steam tab"
+      "description": "__MSG_cmdTogglePanel__"
     },
     "open-wishlist": {
       "suggested_key": { "default": "Alt+Shift+W" },
-      "description": "Open your Steam wishlist"
+      "description": "__MSG_cmdOpenWishlist__"
     },
     "open-itad": {
       "suggested_key": { "default": "Alt+Shift+D" },
-      "description": "Open IsThereAnyDeal lookup for the current app"
+      "description": "__MSG_cmdOpenItad__"
     }
   },
 
@@ -98,6 +98,7 @@
     {
       "matches": ["https://store.steampowered.com/app/*", "https://store.steampowered.com/sub/*", "https://store.steampowered.com/bundle/*"],
       "js": [
+        "src/lib/playtime.js",
         "src/content/app/core.js",
         "src/content/app/prices.js",
         "src/content/app/info.js",
@@ -114,7 +115,7 @@
     },
     {
       "matches": ["https://store.steampowered.com/wishlist/*", "https://store.steampowered.com/dynamicstore/*"],
-      "js": ["src/lib/wishlist.js", "src/content/wishlist.js"],
+      "js": ["src/lib/playtime.js", "src/lib/wishlist.js", "src/content/wishlist.js"],
       "run_at": "document_idle"
     },
     {

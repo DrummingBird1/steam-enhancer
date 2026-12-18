@@ -23,7 +23,7 @@ const SECTIONS = [
   {
     id: 'store', title: 'optSecStore', items: toggles(
       'showSteamDBLink', 'showProtonDB', 'showDeckBadge', 'showHowLongToBeat', 'showPlayersOnline', 'showAchievementStats',
-      'showDlcCheck', 'showCardSetValue', 'showReviewBreakdown', 'showLiveReviewFilters', 'showBestReview',
+      'showDlcCheck', 'showPricePerHour', 'showReviewCompare', 'showCardSetValue', 'showReviewBreakdown', 'showLiveReviewFilters', 'showBestReview',
       'showReviewBombDetector')
   },
   {
@@ -69,6 +69,11 @@ const SECTIONS = [
     id: 'help', title: 'optSecHelp', items: [
       { type: 'html', hint: 'optHelpHint' },
       { type: 'report' }
+    ]
+  },
+  {
+    id: 'shortcuts', title: 'optSecShortcuts', items: [
+      { type: 'shortcuts' }
     ]
   },
   {
@@ -156,8 +161,26 @@ function renderReport() {
   return el('div', { class: 'row-static report-box' }, box, el('div', { class: 'actions' }, copy, issue, status));
 }
 
+// The keyboard shortcuts as the browser has them now (the user may have changed them), and where to change them.
+function renderShortcuts() {
+  const list = el('ul', { class: 'shortcuts' });
+  chrome.commands.getAll().then((cmds) => {
+    for (const c of cmds) {
+      if (!c.description) continue;
+      list.append(el('li', null, el('kbd', null, c.shortcut || t('optShortcutNone')), ' ', c.description));
+    }
+  }).catch(() => {});
+  const change = el('button', { class: 'ghost', onclick: () => {
+    // Firefox has its own page for it; Chrome and Edge open their shortcuts page.
+    if (chrome.commands.openShortcutSettings) chrome.commands.openShortcutSettings();
+    else chrome.tabs.create({ url: 'chrome://extensions/shortcuts' }).catch(() => {});
+  } }, t('optShortcutChange'));
+  return el('div', { class: 'row-static' }, list, el('div', { class: 'actions' }, change));
+}
+
 function renderRow(item) {
   if (item.type === 'report') return renderReport();
+  if (item.type === 'shortcuts') return renderShortcuts();
   // Not a setting: read once, when exporting.
   if (item.type === 'includeKeys') return el('div', { class: 'row-static' }, el('label', null, el('input', { type: 'checkbox', id: 'include-keys' }), ' ', t('optIncludeKeys')));
   if (item.type === 'html') return el('div', { class: 'row-static' }, hintNode(item.hint));

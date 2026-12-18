@@ -33,6 +33,36 @@
       return (games || []).filter(test);
     },
 
+    // The backlog board: games in buckets, with your own marks (appid → 'finished' | 'skip', kept in this
+    // browser). A marked game leaves the play buckets for its mark's own.
+    MARKS_KEY: 'se_backlog_v1',
+    board(games, marks = {}, now = new Date()) {
+      const yearStart = new Date(now.getFullYear(), 0, 1).getTime() / 1000;
+      const out = { never: [], underHour: [], thisYear: [], finished: [], skip: [] };
+      for (const g of games || []) {
+        const m = marks?.[g.appid];
+        if (m === 'finished' || m === 'skip') { out[m].push(g); continue; }
+        if (g.minutes <= 0) out.never.push(g);
+        else if (g.minutes < 60) out.underHour.push(g);
+        if (g.minutes > 0 && g.last >= yearStart) out.thisYear.push(g);
+      }
+      return out;
+    },
+    mark(marks, appid, value) {
+      const next = { ...(marks || {}) };
+      if (value === 'finished' || value === 'skip') next[String(appid)] = value;
+      else delete next[String(appid)];
+      return next;
+    },
+    sortBy(games, key) {
+      const by = {
+        name: (a, b) => a.name.localeCompare(b.name),
+        hours: (a, b) => b.minutes - a.minutes || a.name.localeCompare(b.name),
+        last: (a, b) => b.last - a.last || a.name.localeCompare(b.name)
+      }[key] || ((a, b) => a.name.localeCompare(b.name));
+      return [...(games || [])].sort(by);
+    },
+
     top(games, n = 10) {
       return [...(games || [])].filter((x) => x.minutes > 0).sort((a, b) => b.minutes - a.minutes || a.name.localeCompare(b.name)).slice(0, n);
     },
@@ -43,14 +73,14 @@
         .sort((a, b) => (b.minutes > 0) - (a.minutes > 0) || b.last - a.last || a.name.localeCompare(b.name)).slice(0, n);
     },
 
-    toCsv(games) {
+    toCsv(games, marks = null) {
       const esc = (v) => {
         let s = v == null ? '' : String(v);
         if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
         return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
       };
-      const lines = (games || []).map((x) => [x.appid, x.name, (x.minutes / 60).toFixed(1), x.last ? new Date(x.last * 1000).toISOString().slice(0, 10) : ''].map(esc).join(','));
-      return ['appid,name,hours,last_played', ...lines].join('\n');
+      const lines = (games || []).map((x) => [x.appid, x.name, (x.minutes / 60).toFixed(1), x.last ? new Date(x.last * 1000).toISOString().slice(0, 10) : '', marks?.[x.appid] || ''].map(esc).join(','));
+      return ['appid,name,hours,last_played,mark', ...lines].join('\n');
     }
   };
 })(globalThis);
