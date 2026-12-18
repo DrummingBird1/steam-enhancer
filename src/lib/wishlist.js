@@ -138,9 +138,14 @@
     },
 
     // What to remember of this visit, to say next time what got cheaper. Prices in cents, one currency.
-    snapshot(rows, currency, now = Date.now()) {
+    // A game without a price this time (a store answer that failed) keeps the price of the last visit.
+    snapshot(rows, currency, now = Date.now(), prev = null) {
       const prices = {};
-      for (const r of rows || []) if (r.price != null) prices[r.appid] = Math.round(r.price * 100);
+      const old = prev && prev.currency === currency ? prev.prices || {} : {};
+      for (const r of rows || []) {
+        if (r.price != null) prices[r.appid] = Math.round(r.price * 100);
+        else if (Number.isFinite(old[r.appid])) prices[r.appid] = old[r.appid];
+      }
       return { currency: currency || null, ts: now, prices };
     },
 

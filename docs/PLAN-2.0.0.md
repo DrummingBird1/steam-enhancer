@@ -33,7 +33,7 @@ The browser tests run against a local stand-in for Steam with invented games and
 - On market list rows the net amount uses the wallet's default publisher fee. The sell desk uses the item's own.
 - Firefox for Android (not declared as supported).
 - The German, Russian and Portuguese texts have not been read by a native speaker. They are machine translations, and so are the Hebrew texts added in the second round (what's new, ledger, library insights).
-- The market ledger reads Steam's history rows as they look today (`.market_listing_gainorloss`, `.market_listing_price`, `.market_listing_listed_date`); this markup was not seen signed in for this release. Months come from English dates; in other Steam languages, from the day the row was seen.
+- The market ledger reads Steam's history rows as they look today (`.market_listing_gainorloss`, `.market_listing_price`, `.market_listing_listed_date`); this markup was not seen signed in for this release. Months come from English dates; Steam leaves the year out, so a row first seen more than a year after the sale lands a year late, and in other Steam languages the month is "unknown". A month once read is never rewritten. Also not seen signed in: that history row ids stay the same between visits, and that a sold row shows what the buyer paid.
 - Ledger fees use the wallet's default publisher fee, like the market rows.
 
 ## Speed

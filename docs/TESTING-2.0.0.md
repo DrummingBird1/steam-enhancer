@@ -26,4 +26,4 @@ Only a person with a Steam account can do these. Nothing has to be sold, bought 
 17. Your buy orders on the market page show no "you get" amount.
 18. A wallet that is not in shekels or dollars, best one with a different price step.
 19. Firefox and Edge: steps 1, 4, 6 and 7 once in each.
-20. The market history in another Steam language: the months come from the date when it is in English, otherwise from the day you opened the row. Check that the months are not mixed up.
+20. The market history in another Steam language: rows are counted, and the month shows "unknown". Reload the history page: the row count does not grow (row ids stay the same).

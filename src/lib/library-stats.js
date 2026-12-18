@@ -47,7 +47,7 @@
       const esc = (v) => {
         let s = v == null ? '' : String(v);
         if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-        return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+        return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
       };
       const lines = (games || []).map((x) => [x.appid, x.name, (x.minutes / 60).toFixed(1), x.last ? new Date(x.last * 1000).toISOString().slice(0, 10) : ''].map(esc).join(','));
       return ['appid,name,hours,last_played', ...lines].join('\n');

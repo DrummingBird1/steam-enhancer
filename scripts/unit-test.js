@@ -655,6 +655,19 @@ console.log('SE.ledger');
     assert.strictEqual(SE.ledger.month('30 ноя', now), null);
     // a month later in the year than today is last year's
     assert.strictEqual(SE.ledger.month('5 Dec', new Date(2026, 2, 1)), '2025-12');
+    // this month, but a day that has not come yet: last year's
+    assert.strictEqual(SE.ledger.month('20 Dec', now), '2025-12');
+    assert.strictEqual(SE.ledger.month('Dec 18', now), '2026-12');
+  });
+  t('sameCurrency: a sign of another currency is left out, a bare number passes', () => {
+    assert.ok(SE.ledger.sameCurrency('$1.00', 'USD'));
+    assert.ok(!SE.ledger.sameCurrency('1,00€', 'USD'));
+    assert.ok(!SE.ledger.sameCurrency('$1.00', 'EUR'));
+    assert.ok(SE.ledger.sameCurrency('R$ 5,00', 'BRL'));
+    assert.ok(!SE.ledger.sameCurrency('R$ 5,00', 'USD'));
+    assert.ok(SE.ledger.sameCurrency('CDN$ 2.00', 'CAD'));
+    assert.ok(SE.ledger.sameCurrency('12.50', 'ILS'));
+    assert.ok(SE.ledger.sameCurrency('₪12.50', 'ILS'));
   });
   t('kind: + bought, - sold, anything else is no money', () => {
     assert.strictEqual(SE.ledger.kind(' + '), 'buy');
@@ -692,10 +705,18 @@ console.log('SE.ledger');
     assert.deepStrictEqual(plainObj(m.map((r) => r.id)), ['b', 'a']);
     assert.strictEqual(SE.ledger.merge(rows, [], 2).length, 2);
   });
+  t('merge never rewrites a month read earlier; an unknown month is listed last', () => {
+    const m = SE.ledger.merge([{ ...rows[1], month: '2025-12', seen: 1 }], [{ ...rows[1], month: '2026-12', seen: 2 }]);
+    assert.strictEqual(m[0].month, '2025-12');
+    assert.strictEqual(m[0].seen, 1);
+    const s = SE.ledger.summarize([rows[0], { ...rows[1], month: null }], 'USD', fee);
+    assert.deepStrictEqual(plainObj(s.months.map((x) => x.key)), ['2026-11', '']);
+  });
   t('csv: received and fee only for sales, a formula-like name made harmless', () => {
     const csv = SE.ledger.toCsv([rows[1], { ...rows[0], name: '=HYPERLINK()' }], fee).split('\n');
     assert.strictEqual(csv[1], '2026-12,sell,G,Case,USD,2.30,2.00,0.30');
     assert.match(csv[2], /,'=HYPERLINK\(\),USD,1\.00,,$/);
+    assert.match(SE.ledger.toCsv([{ ...rows[0], name: 'a\rb' }]), /,"a\rb",/);
   });
 }
 
@@ -729,6 +750,9 @@ t('cheaper since the last visit, in the same currency only', () => {
   assert.deepStrictEqual(plainObj(W.drops(prev, rows, 'EUR')), []);
   assert.deepStrictEqual(plainObj(W.drops(null, rows, 'USD')), []);
   assert.deepStrictEqual(plainObj(W.snapshot(rows, 'USD', 7)), { currency: 'USD', ts: 7, prices: { 1: 500, 2: 1000 } });
+  // a game without a price this time keeps the last one, in the same currency only
+  assert.deepStrictEqual(plainObj(W.snapshot(rows, 'USD', 7, prev).prices), { 1: 500, 2: 1000, 3: 500 });
+  assert.deepStrictEqual(plainObj(W.snapshot(rows, 'EUR', 7, prev).prices), { 1: 500, 2: 1000 });
   assert.deepStrictEqual(plainObj(W.filterRows(rows, { minDiscount: 40 }).map((r) => r.appid)), ['1']);
 });
 

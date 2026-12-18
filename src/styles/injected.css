@@ -309,7 +309,7 @@
 .se-wl-drops ul { margin: 4px 0 0; padding-inline-start: 18px; }
 .se-wl-drops a { color: #8fd0f7; }
 .se-library-insights {
-  position: fixed; left: 16px; bottom: 64px; z-index: 9999; width: min(560px, calc(100vw - 32px)); max-height: 70vh; overflow: auto;
+  position: fixed; inset-inline-start: 16px; bottom: 64px; z-index: 9999; width: min(560px, calc(100vw - 32px)); max-height: 70vh; overflow: auto;
   background: #16202d; border: 1px solid #2a475e; border-radius: 4px; padding: 10px 14px; box-shadow: 0 4px 14px rgba(0,0,0,.5);
 }
 .se-library-insights .se-panel-h { display: flex; justify-content: space-between; align-items: center; }

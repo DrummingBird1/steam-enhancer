@@ -52,26 +52,29 @@
   const historyRows = () => SE.$$('.market_listing_row[id^="history_row_"]');
   let ledgerBusy = false;
   async function captureHistory() {
-    const rows = historyRows().filter((r) => !r.dataset.seLedger);
-    if (!rows.length && SE.$('#se-ledger')) return;
+    const all = historyRows();
+    const rows = all.filter((r) => !r.dataset.seLedger);
+    // Nothing to do away from the history tab (no rows and no place for the ledger).
+    if (!rows.length && (SE.$('#se-ledger') || !(all.length || SE.$('#tabContentsMyMarketHistory')))) return;
     if (ledgerBusy) return;
     ledgerBusy = true;
     try {
       const wallet = await SE.walletCurrency();
       const fresh = [];
-      const seenMonth = new Date().toISOString().slice(0, 7);
       for (const row of rows) {
-        row.dataset.seLedger = '1';
         const kind = SE.ledger.kind(row.querySelector('.market_listing_gainorloss')?.textContent);
         const priceEl = row.querySelector('.market_listing_price')?.cloneNode(true);
         for (const n of priceEl ? [...priceEl.querySelectorAll('[class^="se-"]')] : []) n.parentNode.removeChild(n);
         const price = SE.parsePrice(priceEl?.textContent);
         const name = row.querySelector('.market_listing_item_name')?.textContent.trim();
-        if (!kind || price == null || !name || !wallet.known) continue;
+        if (!wallet.known) break; // try again on the next change, once the wallet is known
+        row.dataset.seLedger = '1';
+        // A row in another currency (an older wallet) is left out rather than summed as this one.
+        if (!kind || price == null || !name || !SE.ledger.sameCurrency(priceEl?.textContent, wallet.iso)) continue;
         const date = row.querySelector('.market_listing_listed_date')?.textContent;
         fresh.push({ id: row.id, kind, cents: Math.round(price * 100), name: name.slice(0, 200),
           game: (row.querySelector('.market_listing_game_name')?.textContent.trim() || '').slice(0, 120),
-          month: SE.ledger.month(date) || seenMonth, currency: wallet.iso, seen: Date.now() });
+          month: SE.ledger.month(date), currency: wallet.iso, seen: Date.now() });
       }
       const stored = (await chrome.storage.local.get([LEDGER_KEY]))[LEDGER_KEY] || [];
       const merged = fresh.length ? SE.ledger.merge(stored, fresh) : stored;
@@ -115,7 +118,7 @@
         SE.el('button', { class: 'se-btn', onclick: () => download('steam-market-ledger.csv', SE.ledger.toCsv(mine, receives)) }, SE.t('exportCsv')),
         SE.el('button', { class: 'se-btn se-btn-quiet', onclick: forgetLedger }, SE.t('ledgerForget'))),
       SE.el('details', { open }, SE.el('summary', null, SE.t('ledgerDetails')),
-        SE.el('h3', null, SE.t('ledgerByMonth')), table('ledgerMonth', s.months, (r) => r.key),
+        SE.el('h3', null, SE.t('ledgerByMonth')), table('ledgerMonth', s.months, (r) => r.key || SE.t('deskUnknown')),
         SE.el('h3', null, SE.t('ledgerByItem')), table('ledgerItem', s.items, (r) => r.name)));
   }
 

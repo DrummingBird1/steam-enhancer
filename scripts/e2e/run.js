@@ -393,7 +393,7 @@ const CASE = 'Demo Supply Case', RIFLE = 'Demo Rifle | Blue Grid (Field-Tested)'
     const seen = await b.worker.evaluate(() => chrome.storage.local.get('se_wl_seen_v1'));
     assert.strictEqual(seen.se_wl_seen_v1['76561190000000001'].prices['900010'], 1199);
     await p.fill('input[aria-label="Min. discount %"]', '50');
-    await p.waitForFunction(() => document.querySelectorAll('.se-wl-table tbody tr, .se-wl-table tr:not(:first-child)').length <= 3, null, { timeout: 3000 });
+    await p.waitForFunction(() => !/Lantern Keep/.test(document.querySelector('.se-wl-table')?.textContent || ''), null, { timeout: 3000 });
     const names = await p.locator('.se-wl-table').innerText();
     assert.match(names, /Orbit Gardeners/);
     assert.doesNotMatch(names, /Lantern Keep/);

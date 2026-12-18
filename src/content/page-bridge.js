@@ -116,13 +116,13 @@
       };
     },
 
-    // Take one of the user's own listings off the market.
-    // Days the items would be held after accepting, as Steam's trade page says (null when it doesn't).
+      // Days the items would be held after accepting, as Steam's trade page says (null when it doesn't).
     tradeHold: () => {
       const n = (v) => (Number.isFinite(Number(v)) && v !== '' && v != null ? Number(v) : null);
       return { mine: n(window.g_daysMyEscrow), theirs: n(window.g_daysTheirEscrow) };
     },
 
+    // Take one of the user's own listings off the market.
     removeListing: async ({ listingid }) => {
       if (!/^\d+$/.test(String(listingid))) throw new Error('bad listing id');
       const resp = await fetch(`/market/removelisting/${listingid}`, {

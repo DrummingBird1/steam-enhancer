@@ -84,6 +84,18 @@ const data = JSON.parse(fs.readFileSync(fs.existsSync(fixture) ? fixture : path.
     await p.waitForSelector('#se-panel');
     assert.strictEqual(await p.locator('#se-changelog-modal').count(), 0);
     console.log('  OK  a what\'s-new tab opens, the popup shows the summary and the links, and the game page works');
+
+    // A reload of the same version (what a developer does) is no update: no tab, the summary stays as it was.
+    for (const pg of b.ctx.pages()) if (pg.url().includes('/src/whatsnew/')) await pg.close();
+    const o = await b.ctx.newPage();
+    await o.goto(`chrome-extension://${b.id}/src/options/options.html`);
+    await o.evaluate(() => chrome.storage.local.set({ se_update_summary: { version: chrome.runtime.getManifest().version, from: 'x', open: false } }));
+    await o.close();
+    await x.evaluate((id) => chrome.developerPrivate.reload(id, { failQuietly: true }, () => {}), b.id);
+    await wait(2500);
+    assert.ok(!b.ctx.pages().some((pg) => pg.url().includes('/src/whatsnew/')), 'a reload of the same version opened a what\'s-new tab');
+    assert.strictEqual((await read(b)).local.se_update_summary.open, false);
+    console.log('  OK  a reload of the same version opens nothing');
     const before = (await read(b)).local;
     await b.close();
 
@@ -95,6 +107,7 @@ const data = JSON.parse(fs.readFileSync(fs.existsSync(fixture) ? fixture : path.
     const two = (await read(b)).local;
     for (const k of ['se_wishlist_targets', 'se_settings_local_v1', 'se_before_2_0', 'se_notes_v1']) assert.deepStrictEqual(two[k], before[k], k);
     assert.ok(!two.se_show_changelog);
+    assert.ok(!b.ctx.pages().some((x) => x.url().includes('/src/whatsnew/')), `a what's-new tab opened again without an update: ${b.ctx.pages().map((x) => x.url()).join(' ')}`);
     assert.deepStrictEqual(errors, []);
     console.log('  OK  another start changes nothing');
     await b.close();

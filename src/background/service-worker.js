@@ -295,13 +295,17 @@ chrome.runtime.onInstalled.addListener(async (details) => {
     });
   });
   ensureAlarms();
-  await migrate();
+  // A failed migration must not keep the what's-new page from opening.
+  try { await migrate(); } catch (e) { console.warn('[SE] migrate', e); }
   // The pre-1.5.0 single-object cache is dead weight now.
   chrome.storage.local.remove([LEGACY_CACHE_KEY, 'se_cache_v1']);
 
   const v = chrome.runtime.getManifest().version;
   const page = (q) => chrome.tabs.create({ url: chrome.runtime.getURL(`src/whatsnew/whatsnew.html${q}`) }).catch(() => {});
-  if (details.reason === 'install') {
+  // Chrome also says "install" when it loads an unpacked copy again at start-up; the data already kept tells a
+  // real first install (nothing stored) from that.
+  const seen = details.reason === 'install' ? (await chrome.storage.local.get('se_last_seen_version')).se_last_seen_version : null;
+  if (details.reason === 'install' && !seen) {
     // First install: a welcome page, and the short tour on the first Steam page.
     await chrome.storage.local.set({ se_last_seen_version: v, se_show_onboarding: true });
     page('?welcome');
