@@ -16,7 +16,7 @@ The full code tour (layout, conventions, external-API table, pitfalls) is in **[
 - If you have no access to the repository (a chat-only agent), return a unified diff or complete files, and list what the owner should verify.
 <!-- END core-rules -->
 
-## Quick start
+## Run and test
 
 No build step, no dependencies for the checks (Node 18+).
 
@@ -30,6 +30,15 @@ node scripts/package.js            # builds dist/{chrome,edge,firefox}/steam-enh
 ```
 
 CI (`.github/workflows/ci.yml`) runs the first four on every PR. All must pass before merge.
+
+Browser tests of the loaded extension against a local stand-in for Steam (no real Steam, no account). They need playwright-core: point `SE_PLAYWRIGHT` at a folder that has it.
+
+```bash
+SE_PLAYWRIGHT=<folder> node tests/e2e/run.js            # Chromium (SE_CHANNEL=msedge for Edge)
+SE_PLAYWRIGHT=<folder> node tests/e2e/layout.js         # RTL and other languages at 100%/200% zoom: nothing sticks out
+SE_PLAYWRIGHT=<folder> node tests/e2e/upgrade.js v1.6.0 # update from an older tag with its stored data
+node tests/e2e/firefox.js <firefox executable> <unpacked Firefox package>
+```
 Load the extension: `chrome://extensions` → Developer mode → Load unpacked → the `extension/` folder.
 Signed-in checks (`tests/signed-in-check.js`) need playwright-core and a human who signs in; agents never handle Steam credentials.
 
