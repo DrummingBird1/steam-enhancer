@@ -104,7 +104,7 @@ Steam Enhancer **לא אוסף, לא מעביר, ולא מוכר שום מידע
 
 ## פיתוח
 
-ראו [`CLAUDE.md`](../../CLAUDE.md) (באנגלית) לסיור קוד (מתאר את 1.6.1; מה שהשתנה מאז ב־[`docs/PLAN-2.0.0.md`](../PLAN-2.0.0.md)), ו-[`CONTRIBUTING.md`](../CONTRIBUTING.md) (באנגלית) להנחיות תרומה.
+ראו את ה־Code tour ב־[`AGENTS.md`](../../AGENTS.md) (באנגלית) לסיור קוד (מתאר את 1.6.1; מה שהשתנה מאז ב־[`docs/PLAN-2.0.0.md`](../PLAN-2.0.0.md)), ו-[`CONTRIBUTING.md`](../CONTRIBUTING.md) (באנגלית) להנחיות תרומה.
 
 אין שלב build: עורכים קובץ ולוחצים "reload" ב-`chrome://extensions/`. בדיקות: `node tests/unit-test.js`, `node scripts/check-manifest.js`, `node tests/smoke-test.js`.
 
