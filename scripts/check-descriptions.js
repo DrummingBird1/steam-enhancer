@@ -42,7 +42,7 @@ const locales = fs.readdirSync(path.join(root, 'extension', '_locales')).filter(
 for (const loc of locales) {
   const file = path.join(dir, `${loc}.txt`);
   if (!fs.existsSync(file)) { problems.push(`${loc}: no store-assets/descriptions/${loc}.txt`); continue; }
-  const text = fs.readFileSync(file, 'utf8');
+  const text = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n'); // a Windows checkout has CRLF
   const say = (m) => problems.push(`${loc}: ${m}`);
   for (const l of LINKS) if (!text.includes(l)) say(`missing link ${l}`);
   for (const [re, what] of MARKDOWN) if (re.test(text)) say(`Markdown: ${what}`);

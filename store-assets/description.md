@@ -25,9 +25,11 @@ The same addresses in every store and language:
 The description text itself also carries these, plus the Solvaris site and Ko-fi, Buy Me a Coffee and Patreon.
 
 ## What's new in 2.0.0
-• Quick sell, instant sell and selling many items at once are gone. The new sell desk only calculates, and you sell in Steam's own window. The old buttons could list at a wrong price when a price was missing, or list a whole stack
+• The sell desk only calculates. Quick sell, instant sell and selling many items at once are gone: you sell in Steam's own window
 • Trade offers show what changed since you looked, and items without a price are no longer counted as zero
-• API keys stay in this browser and are left out of backups unless you ask. Price targets remember their currency
+• API keys stay in this browser and are left out of backups unless you ask
+• Price targets remember their currency
+• Market tools work with Steam's new item pages
 
 ## Category
 Chrome: Shopping (the current category is Productivity; changing it is the owner's decision). Firefox: Shopping. Edge: Shopping.
