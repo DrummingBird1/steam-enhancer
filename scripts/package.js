@@ -3,7 +3,7 @@
 //   dist/chrome/steam-enhancer-chrome-v<version>.zip     Chrome Web Store
 //   dist/firefox/steam-enhancer-firefox-v<version>.zip   Firefox Add-ons (AMO)
 //   dist/edge/steam-enhancer-edge-v<version>.zip         Edge Add-ons (same content as Chrome)
-//   dist/SHA256SUMS                                       checksums of the packages above
+//   dist/<browser>/SHA256SUMS                             checksum of the package next to it
 // dist/ holds nothing else: store pictures and texts live in store-assets/.
 // Not loaded by the extension. No dependencies (uses git).
 //
@@ -197,11 +197,23 @@ for (const target of wanted) {
   const sha = crypto.createHash('sha256').update(zip).digest('hex');
   console.log(`wrote dist/${target}/${name} (${Math.round(zip.length / 1024)} KB, ${files.length} files, from ${from})\n  SHA-256 ${sha}`);
 }
-// One checksum file for whatever packages dist/ now holds (also those not rebuilt by --target).
-const sums = TARGETS.flatMap((t) => {
+// The checksum sits next to its package: one SHA256SUMS per browser folder (also those not rebuilt by
+// --target), in `sha256sum -c` format. An older dist/SHA256SUMS at the top moves to the archive.
+const oldSums = path.join(dist, 'SHA256SUMS');
+if (fs.existsSync(oldSums)) {
+  const archive = path.join(projectRoot, 'archive', version);
+  fs.mkdirSync(archive, { recursive: true });
+  let to = path.join(archive, 'dist-SHA256SUMS');
+  for (let n = 1; fs.existsSync(to); n++) to = path.join(archive, `dist-SHA256SUMS-${n}`);
+  fs.renameSync(oldSums, to);
+  console.log(`moved dist/SHA256SUMS to ${path.relative(projectRoot, to).replace(/\\/g, '/')}`);
+}
+for (const t of TARGETS) {
   const dir = path.join(dist, t);
-  return fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.zip')).sort().map((f) =>
-    `${crypto.createHash('sha256').update(fs.readFileSync(path.join(dir, f))).digest('hex')}  ${t}/${f}`) : [];
-});
-fs.writeFileSync(path.join(dist, 'SHA256SUMS'), sums.join('\n') + '\n');
-console.log('wrote dist/SHA256SUMS');
+  if (!fs.existsSync(dir)) continue;
+  const sums = fs.readdirSync(dir).filter((f) => f.endsWith('.zip')).sort().map((f) =>
+    `${crypto.createHash('sha256').update(fs.readFileSync(path.join(dir, f))).digest('hex')}  ${f}`);
+  if (!sums.length) continue;
+  fs.writeFileSync(path.join(dir, 'SHA256SUMS'), sums.join('\n') + '\n');
+  console.log(`wrote dist/${t}/SHA256SUMS`);
+}

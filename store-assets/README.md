@@ -59,4 +59,4 @@ node scripts/package.js           # Chrome, Firefox and Edge, from the current c
 node scripts/package.js vX.Y.Z    # from a release tag
 ```
 
-They are written to `../dist/chrome/`, `../dist/edge/` and `../dist/firefox/` (not in git), with their SHA-256 in `../dist/SHA256SUMS`. `dist/` holds nothing else: every store picture and text stays here in `store-assets/`. Older packages move to `../archive/<version>/` in the project root (not in git), so `dist/` holds only the latest. Check that the version is higher than the one in the store before uploading.
+They are written to `../dist/chrome/`, `../dist/edge/` and `../dist/firefox/` (not in git), each with its SHA-256 in a `SHA256SUMS` next to it. `dist/` holds nothing else: every store picture and text stays here in `store-assets/`. Older packages move to `../archive/<version>/` in the project root (not in git), so `dist/` holds only the latest. Check that the version is higher than the one in the store before uploading.
