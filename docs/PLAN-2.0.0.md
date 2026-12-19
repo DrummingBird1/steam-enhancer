@@ -68,7 +68,7 @@ Measured in Chromium on the test pages, which are lighter than Steam's own.
 
 ## Code notes
 
-The code tour in `CLAUDE.md` was written for 1.6.1. What is different since then:
+The code tour (then `CLAUDE.md`, now the Code tour in `AGENTS.md`) was written for 1.6.1. What is different since then:
 
 | File | What it does |
 |---|---|

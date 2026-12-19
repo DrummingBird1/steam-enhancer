@@ -120,7 +120,7 @@ Full privacy policy: [`store-assets/privacy-policy.md`](store-assets/privacy-pol
 
 ## Development
 
-See [`CLAUDE.md`](CLAUDE.md) for a code-tour written for both humans and AI assistants. It describes 1.6.1; [`docs/PLAN-2.0.0.md`](docs/PLAN-2.0.0.md) lists what changed in the code since.
+See the Code tour in [`AGENTS.md`](AGENTS.md) for a code-tour written for both humans and AI assistants. It describes 1.6.1; [`docs/PLAN-2.0.0.md`](docs/PLAN-2.0.0.md) lists what changed in the code since.
 
 ```
 extension/            Everything that ships (load this folder unpacked)
@@ -141,7 +141,7 @@ scripts/
   store-shots.js      Makes the store images from the extension itself, with invented games and items
 tests/
   unit-test.js        Pure-logic tests (prices, fees, API parsers, wishlist, chart…) — no network, instant
-  smoke-test.js       Live regression check against real Steam/ITAD endpoints (see CLAUDE.md)
+  smoke-test.js       Live regression check against real Steam/ITAD endpoints (see AGENTS.md)
   signed-in-check.js  Signed-in regression run in a real browser: you sign in, it only reads (see the file header)
   e2e/                Tests of the loaded extension in real browsers against a local stand-in for Steam
   fixtures/           Recorded API answers and stored data of older versions
@@ -159,7 +159,7 @@ Issues and PRs welcome — see [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) fo
 - Don't import code from other Steam extensions (license cleanliness matters).
 - Keep all DOM injections under the `se-` class prefix.
 - Route all `fetch` through the background service worker.
-- No build step, no ES modules in content scripts — see [`CLAUDE.md`](CLAUDE.md) for why.
+- No build step, no ES modules in content scripts — see [`AGENTS.md`](AGENTS.md) for why.
 
 [Open an issue](https://github.com/DrummingBird1/steam-enhancer/issues) · [See past releases](https://github.com/DrummingBird1/steam-enhancer/releases)
 
