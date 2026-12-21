@@ -1,0 +1,40 @@
+{
+  "en": {
+    "name": "English",
+    "dir": "ltr",
+    "skip": "Skip to content",
+    "nav": "Site",
+    "home": "Home",
+    "changelog": "What's new",
+    "privacy": "Privacy",
+    "support": "Support and bug reports",
+    "unofficial": "Unofficial. Not affiliated with Valve, Augmented Steam or Steam Inventory Helper. Open source under the MIT license.",
+    "nocookies": "This site has no cookies, no analytics and no scripts.",
+    "privacy_title": "Privacy policy",
+    "privacy_desc": "What Steam Enhancer handles, where it stays and what is sent where.",
+    "privacy_source": "This page shows store-assets/privacy-policy.md from the repository; the stores link to that file.",
+    "changelog_title": "Changelog",
+    "changelog_desc": "Every version of Steam Enhancer and what changed in it.",
+    "changelog_source": "This page shows CHANGELOG.md from the repository.",
+    "english_only": ""
+  },
+  "he": {
+    "name": "עברית",
+    "dir": "rtl",
+    "skip": "דילוג לתוכן",
+    "nav": "האתר",
+    "home": "ראשי",
+    "changelog": "מה חדש",
+    "privacy": "פרטיות",
+    "support": "תמיכה ודיווח על תקלות",
+    "unofficial": "לא רשמי. אין קשר ל־Valve, ל־Augmented Steam או ל־Steam Inventory Helper. קוד פתוח ברישיון MIT.",
+    "nocookies": "באתר הזה אין עוגיות, אין מדידה ואין סקריפטים.",
+    "privacy_title": "מדיניות פרטיות",
+    "privacy_desc": "מה Steam Enhancer מטפל בו, איפה זה נשמר ומה נשלח לאן.",
+    "privacy_source": "העמוד מציג את store-assets/privacy-policy.md מהריפו; החנויות מקשרות לקובץ הזה.",
+    "changelog_title": "יומן שינויים",
+    "changelog_desc": "כל הגרסאות של Steam Enhancer ומה השתנה בכל אחת.",
+    "changelog_source": "העמוד מציג את CHANGELOG.md מהריפו.",
+    "english_only": "המסמך קיים באנגלית בלבד, והנוסח האנגלי הוא הקובע."
+  }
+}

@@ -1,0 +1,54 @@
+name: Website
+
+# Builds site/ with scripts/build-site.js and publishes it to GitHub Pages.
+# Needs Settings → Pages → Source: "GitHub Actions" (a repository setting this workflow does not change).
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'scripts/build-site.js'
+      - 'tests/site-test.js'
+      - 'store-assets/localized/**'
+      - 'store-assets/icon/**'
+      - 'store-assets/privacy-policy.md'
+      - 'extension/icons/**'
+      - 'CHANGELOG.md'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Site checks
+        run: node tests/site-test.js
+      - name: Build
+        run: node scripts/build-site.js .artifacts/site-dist
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .artifacts/site-dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
