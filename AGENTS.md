@@ -25,7 +25,7 @@ No build step, no dependencies for the checks (Node 18+).
 ```bash
 node tests/unit-test.js            # pure logic in extension/src/lib, instant, no network
 node scripts/check-manifest.js     # manifest file refs + every i18n key used in extension/src/ exists
-node scripts/check-descriptions.js # store-assets/descriptions: one per locale, all links, no Markdown
+node scripts/check-descriptions.js # store-assets/descriptions: one per locale, all links, no Markdown; listing/*.md copies match (--write updates them)
 node scripts/gen-locales.js        # regenerate extension/_locales/*/messages.json (then `git diff extension/_locales/` must be what you intended)
 node tests/smoke-test.js           # live, read-only requests to public Steam endpoints (network)
 node scripts/package.js            # builds dist/{chrome,edge,firefox}/steam-enhancer-<browser>-vX.Y.Z.zip + SHA256SUMS in each (git-ignored)
@@ -65,7 +65,7 @@ Everything tracked is world-readable. Never commit local paths (`C:\Users\…`),
 - Work on a branch (`feat/…`, `fix/…`, `docs/…`, `release/X.Y.Z`); `main` changes only through a PR.
 - Don't push, merge, tag, publish a GitHub release or delete branches unless the maintainer asked for exactly that.
 - Commit messages: short imperative subject, body says *why*. One concern per PR; update `CHANGELOG.md` under `[Unreleased]`.
-- Release (maintainer-driven): bump `version` in `extension/manifest.json` only → CHANGELOG section → `node scripts/package.js` → merge PR → tag `vX.Y.Z` → GitHub release with the ZIP → Chrome Web Store upload (human step). Store texts live in `store-assets/` (EN + `listing/{he,de,ru,pt_BR}.md`).
+- Release (maintainer-driven): bump `version` in `extension/manifest.json` only → CHANGELOG section → `node scripts/package.js` → merge PR → tag `vX.Y.Z` → GitHub release with the ZIP → Chrome Web Store upload (human step). Store texts live in `store-assets/` (`listing/{en,he,de,ru,pt_BR}.md`, `descriptions/`).
 - Root: only `README.md`, `LICENSE`, `CHANGELOG.md` and the agent files. The extension is in `extension/`, build and check scripts in `scripts/`, tests in `tests/` (unit, smoke, signed-in, e2e, fixtures), every other document in `docs/` (translated READMEs in `docs/readme/`). Local working files go in `.artifacts/` (git-ignored).
 - Layout: every store asset (screenshots and promo images per language, logos, icon sources, descriptions, listing texts, privacy policy) lives in `store-assets/`; `extension/icons/` is part of the extension, not a store asset. `dist/` holds only the packages that get uploaded, one folder per browser (`dist/chrome/`, `dist/edge/`, `dist/firefox/`), each with its package and its `SHA256SUMS`, nothing else. Older packages and replaced assets move to `archive/<version>/` in the project root (git-ignored): never deleted, never overwritten.
 
@@ -234,7 +234,7 @@ story. A command-line-loaded extension is disabled if reloaded from
 - **Wishlist deal / price-alert notifications** check up to 500 apps per hourly run (`MAX_POLLED_APPS` in the service worker): ITAD lookups are cached a day and prices are batched 200 per call. Each deal is announced once (again only if it deepens).
 - **The wishlist page is a React app.** Never insert into its tree (`#StoreTemplate`); the panel goes beside it, and data comes from the APIs, not the DOM.
 - **Don't ship API keys.** As of v1.4.0, ITAD v2 endpoints require a key (`itadApiKey` setting) and the opt-in friends-ownership feature requires a Steam Web API key (`steamWebApiKey`) — both are user-supplied via Options, never baked in. If you add another keyed endpoint, follow the same pattern.
-- Markdown docs (`README.md`, `store-assets/description.md`) reference the *unofficial* status — keep that disclaimer when editing.
+- Markdown docs (`README.md`, `store-assets/listing/en.md`) reference the *unofficial* status — keep that disclaimer when editing.
 
 ### What not to do
 

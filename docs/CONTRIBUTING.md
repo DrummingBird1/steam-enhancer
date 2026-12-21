@@ -25,7 +25,7 @@ Thanks for considering a contribution — issues, bug reports, and pull requests
 - **Settings**: add the default only in `extension/src/lib/storage.js` (the popup and options pages load that file too), then add the control to `SECTIONS` in `extension/src/options/options.js`.
 - **i18n**: UI text goes through `SE.t('key')`. Add keys to the table in `scripts/gen-locales.js` and run `node scripts/gen-locales.js`; don't hand-edit `extension/_locales/*/messages.json`.
 - **Don't ship API keys.** If a feature needs an authenticated endpoint, route it through a user-supplied key in the Options page (see `steamWebApiKey` for a template), never a key baked into the extension.
-- **Don't widen `host_permissions`** without updating the justification table in both `AGENTS.md` (Code tour) and `store-assets/description.md`.
+- **Don't widen `host_permissions`** without updating the justification table in both `AGENTS.md` (Code tour) and `store-assets/listing/en.md`.
 - **Don't reuse code or assets from Augmented Steam or Steam Inventory Helper.** Their licenses differ from this project's MIT license, and re-implementation from scratch is the point.
 
 ## If you add a feature that depends on an undocumented Steam endpoint or a guessed CSS selector

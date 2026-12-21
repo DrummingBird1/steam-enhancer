@@ -213,7 +213,7 @@ async function language(key) {
         <div class="chips">${l.chips.map((c) => `<span class="chip">${esc(c)}</span>`).join('')}</div>
         <div class="sub" style="font-size:18px">${esc(l.sub)}</div></div>`);
 
-    if (key === 'en') await tile('edge-logo-300x300.png', 300, 300, `<div style="display:grid;place-items:center;height:100%">${ball(236)}</div>`, out);
+    if (key === 'en') await tile('edge-logo-300x300.png', 300, 300, `<div style="display:grid;place-items:center;height:100%">${ball(236)}</div>`, path.join(out, 'icon'));
   }
   await b.close();
   s.stop();

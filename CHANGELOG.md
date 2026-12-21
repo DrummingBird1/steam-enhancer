@@ -9,6 +9,11 @@ All notable changes to Steam Enhancer are documented here. Versions follow the
 - Repository layout: the extension (`manifest.json`, `src/`, `icons/`, `_locales/`) is now in `extension/`, the
   tests in `tests/`, and the other documents in `docs/` (translated READMEs in `docs/readme/`). The packages
   are unchanged.
+- Store assets: the store icon and Edge logo moved to `store-assets/icon/`, the English listing from
+  `store-assets/description.md` to `store-assets/listing/en.md` beside the other languages, and the README
+  describes the layout and the demo videos. Every `listing/<lang>.md` now holds the full description and the
+  current "what's new" lines (copied from `descriptions/` by `check-descriptions.js --write`, which fails when
+  a copy is out of date).
 
 ## [2.0.0] — Clear Deal
 
