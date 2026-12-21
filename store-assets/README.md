@@ -72,6 +72,8 @@ Hebrew gets only the wide video and English the three formats, as planned for al
 
 The long description for each language is a plain-text file in `descriptions/`, named by locale code (`en.txt`, `he.txt`, `de.txt`, `ru.txt`, `pt_BR.txt`). Paste it as it is into Chrome, Edge and AMO: no Markdown, emoji headings, `•` bullets, privacy, what's new and the links (extension page, Solvaris, privacy policy, support, Ko-fi, Buy Me a Coffee, Patreon). `node scripts/check-descriptions.js` fails when a locale in `_locales` has no file, a link is missing, Markdown appears or a text is outside the stores' length limits.
 
+Each `listing/<lang>.md` holds a copy of that language's full description and its "what's new" lines, so every document is complete. Edit `descriptions/<lang>.txt`, then run `node scripts/check-descriptions.js --write` to update the copies; without `--write` the check fails while a copy is out of date.
+
 | Language | Short description, what's new, other fields |
 |---|---|
 | English (default), with permissions, data disclosure, reviewer notes and the store form fields | `listing/en.md` |

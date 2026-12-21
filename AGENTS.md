@@ -25,7 +25,7 @@ No build step, no dependencies for the checks (Node 18+).
 ```bash
 node tests/unit-test.js            # pure logic in extension/src/lib, instant, no network
 node scripts/check-manifest.js     # manifest file refs + every i18n key used in extension/src/ exists
-node scripts/check-descriptions.js # store-assets/descriptions: one per locale, all links, no Markdown
+node scripts/check-descriptions.js # store-assets/descriptions: one per locale, all links, no Markdown; listing/*.md copies match (--write updates them)
 node scripts/gen-locales.js        # regenerate extension/_locales/*/messages.json (then `git diff extension/_locales/` must be what you intended)
 node tests/smoke-test.js           # live, read-only requests to public Steam endpoints (network)
 node scripts/package.js            # builds dist/{chrome,edge,firefox}/steam-enhancer-<browser>-vX.Y.Z.zip + SHA256SUMS in each (git-ignored)

@@ -10,7 +10,94 @@ Clear Steam prices: price history, regional prices, a wishlist table, what you g
 
 ## Detailed description
 
-The full text, ready to paste into Chrome, Edge and AMO as it is (plain text, no Markdown), is [`descriptions/en.txt`](descriptions/en.txt). Every language has its own file in [`descriptions/`](descriptions); `node scripts/check-descriptions.js` checks that each locale has one, with all links and no Markdown.
+Paste this into Chrome, Edge and AMO as it is: plain text, no Markdown. The source is [`descriptions/en.txt`](../descriptions/en.txt); every language has its own file there, and `node scripts/check-descriptions.js` checks each one and that this copy matches it.
+
+<!-- BEGIN description: copied from descriptions/en.txt by `node scripts/check-descriptions.js --write` -->
+```text
+Steam Enhancer shows the numbers behind a price on Steam, for people who buy games, use the Community Market or trade items: real lows, wishlist deals, what you receive after the market fee, and what changed in a trade offer.
+
+It shows and calculates. It never buys, sells, lists items or accepts trades for you. Free, open source, no ads, no account, no telemetry.
+
+💰 Prices
+• The lowest price right now and Steam's historical low
+• A price chart of up to three years: hover for the date and price
+• Regional prices converted to your currency, cheapest first (off until you turn it on)
+• Price alerts with a currency, set on the game page or in the wishlist and checked while your browser is open (off until you turn them on)
+• How long the current price has held and when it last dropped
+• Cross-store prices, historical lows, the full chart, how long a price has held, and price and deal alerts come from IsThereAnyDeal and need a free API key of your own: register an app at isthereanydeal.com/apps/my/ and paste its key into Options. The other tools work without it
+
+📋 Wishlist
+• One table for the whole wishlist: price, discount, historical low, reviews, Steam Deck status, your alert price
+• Totals: cost now against full price, and how many games are on sale, at their low or at your target
+• Search, sort, filter, and export to CSV or JSON
+• What got cheaper since you last opened the wishlist in this browser
+• Several deals at once come as one notification that lists them
+• Sort by the lowest price seen and by price per hour
+
+🎮 Store pages
+• Steam Deck status and ProtonDB rating
+• Price per hour: from your own hours when you own the game, otherwise from the reviewers' median playtime. It says which
+• Recent and all-time reviews side by side
+• Review breakdown, a sign of possible review bombing, and a filter over a sample of reviews
+• Achievement statistics, players online, private notes per game
+• Highlight games you own, want or ignore, and hide those you don't want to see
+
+🏪 Market and inventory
+• What you would receive after Steam's fee, using the fee rules of the wallet on the page
+• Sell desk: pick items, set a quantity and a price, and see what the buyer pays, the fee and what is left for you. An item without a market price shows "unknown", never a made-up amount
+• Check which of your listings are still the cheapest. Remove one at a time, after a question with its name and price
+• Inventory value that says how many items were really priced
+• Market ledger: the rows of your own market history that you open, summed per item and per month with fees, and a CSV export. Kept only in this browser
+• Price chart, order book helper, duplicates, private notes per item
+
+🤝 Trade offers
+• Values for both sides, multiplied by quantity, with items that have no price counted separately
+• What changed since you looked, including an item replaced by another copy with the same name
+• Both sides side by side: items, known value and how many days Steam would hold the items, as the trade page says
+• Hold-to-unlock on Steam's confirm button. A change in the offer locks it again
+
+✨ Also
+• Library insights with your own Steam Web API key: a backlog board you can sort and mark (finished, set aside), most played, what to play next, CSV export
+• After each update, a page with what is new, and a short summary in the toolbar popup
+• Alert history in the toolbar popup, with quiet hours
+• Settings with search, presets, backup and restore, and keyboard shortcuts
+• A problem report you can read and copy. It is not sent anywhere
+• Works with the keyboard. English, Hebrew (right to left), Russian, German and Portuguese (Brazil)
+
+🔒 Privacy
+There is no server of ours, and the developer receives nothing. Your browser asks these services directly, only for what you are looking at or have an alert on:
+• Steam: the pages and prices you look at, with your normal Steam session
+• IsThereAnyDeal: the game and your country, with your key
+• ProtonDB: the game number
+• open.er-api.com: the name of a currency, for exchange rates
+• Your keys, notes, targets and trade history are stored in this browser. Switches and similar settings sync through your browser profile if you have sync on
+• Links to other sites open only when you click them. Some of those addresses contain a Steam ID or a game number
+
+⚠️ Good to know
+• Prices can be late or missing, so check the amount in Steam's own window before you confirm anything
+• Steam's rules apply to everything you do on Steam, with or without an extension
+• We have no affiliate links of our own. Links from IsThereAnyDeal may carry theirs
+• Unofficial. Not affiliated with, endorsed by or sponsored by Valve Corporation, IsThereAnyDeal, Augmented Steam or Steam Inventory Helper. "Steam" is a trademark of Valve Corporation
+• Open source under the MIT license. Built with the help of AI and reviewed by the developer
+
+🆕 New in 2.0.0
+• The sell desk only calculates. Quick sell, instant sell and selling many items at once are gone: you sell in Steam's own window
+• Trade offers show what changed since you looked, and items without a price are no longer counted as zero
+• API keys stay in this browser and are left out of backups unless you ask
+• Price targets remember their currency
+• Market tools work with Steam's new item pages
+
+🔗 Links
+• Extension page: https://solvaris-website.pages.dev/projects/steam-enhancer/
+• Solvaris: https://solvaris-website.pages.dev/
+• Privacy policy: https://github.com/DrummingBird1/steam-enhancer/blob/main/store-assets/privacy-policy.md
+• Support and bug reports: https://github.com/DrummingBird1/steam-enhancer/issues
+• Source code: https://github.com/DrummingBird1/steam-enhancer
+• Ko-fi: https://ko-fi.com/solvaris1
+• Buy Me a Coffee: https://buymeacoffee.com/solvaris
+• Patreon: https://www.patreon.com/c/Solvaris
+```
+<!-- END description -->
 
 ## Store form fields
 
@@ -25,11 +112,13 @@ The same addresses in every store and language:
 The description text itself also carries these, plus the Solvaris site and Ko-fi, Buy Me a Coffee and Patreon.
 
 ## What's new in 2.0.0
+<!-- BEGIN whats-new: copied from descriptions/en.txt by `node scripts/check-descriptions.js --write` -->
 • The sell desk only calculates. Quick sell, instant sell and selling many items at once are gone: you sell in Steam's own window
 • Trade offers show what changed since you looked, and items without a price are no longer counted as zero
 • API keys stay in this browser and are left out of backups unless you ask
 • Price targets remember their currency
 • Market tools work with Steam's new item pages
+<!-- END whats-new -->
 
 ## Category
 Chrome: Shopping (the current category is Productivity; changing it is the owner's decision). Firefox: Shopping. Edge: Shopping.
