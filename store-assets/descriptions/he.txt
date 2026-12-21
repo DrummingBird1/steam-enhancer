@@ -72,6 +72,7 @@ Steam Enhancer מראה את המספרים שמאחורי מחיר ב־Steam, �
 • כלי השוק עובדים עם עמודי הפריט החדשים של Steam
 
 🔗 קישורים
+• אתר התוסף: https://drummingbird1.github.io/steam-enhancer/he/
 • עמוד התוסף: https://solvaris-website.pages.dev/projects/steam-enhancer/
 • Solvaris: https://solvaris-website.pages.dev/
 • מדיניות פרטיות: https://github.com/DrummingBird1/steam-enhancer/blob/main/store-assets/privacy-policy.md

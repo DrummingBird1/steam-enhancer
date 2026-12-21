@@ -72,6 +72,7 @@ Wir haben keinen Server, und der Entwickler erhält nichts. Dein Browser fragt d
 • Die Markt-Werkzeuge funktionieren mit Steams neuen Gegenstandsseiten
 
 🔗 Links
+• Website: https://drummingbird1.github.io/steam-enhancer/
 • Seite der Erweiterung: https://solvaris-website.pages.dev/projects/steam-enhancer/
 • Solvaris: https://solvaris-website.pages.dev/
 • Datenschutzerklärung: https://github.com/DrummingBird1/steam-enhancer/blob/main/store-assets/privacy-policy.md

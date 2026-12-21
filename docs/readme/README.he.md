@@ -3,6 +3,8 @@
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-blue)](https://developer.chrome.com/docs/extensions/mv3/intro/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../../LICENSE)
 
+**🌐 אתר: [drummingbird1.github.io/steam-enhancer/he](https://drummingbird1.github.io/steam-enhancer/he/)**
+
 **גרסה זו בעברית. הגרסה הראשית (אנגלית) נמצאת ב-[README.md](../../README.md).**
 
 🗺 **מפת דרכים (באנגלית): [ROADMAP.md](../ROADMAP.md).**

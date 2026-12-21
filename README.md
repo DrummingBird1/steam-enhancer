@@ -5,7 +5,7 @@
 [![Latest release](https://img.shields.io/github/v/release/DrummingBird1/steam-enhancer?include_prereleases)](https://github.com/DrummingBird1/steam-enhancer/releases)
 [![Issues](https://img.shields.io/github/issues/DrummingBird1/steam-enhancer)](https://github.com/DrummingBird1/steam-enhancer/issues)
 
-**🌐 עברית: [docs/readme/README.he.md](docs/readme/README.he.md)**
+**🌐 Website: [drummingbird1.github.io/steam-enhancer](https://drummingbird1.github.io/steam-enhancer/)** · **עברית: [docs/readme/README.he.md](docs/readme/README.he.md)**
 
 🗺 **Planned work: see [docs/ROADMAP.md](docs/ROADMAP.md).**
 

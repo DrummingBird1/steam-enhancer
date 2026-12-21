@@ -84,6 +84,7 @@ Steam Enhancer показывает цифры за ценой в Steam — дл
 • Инструменты площадки работают с новыми страницами предметов Steam
 
 🔗 Ссылки
+• Сайт: https://drummingbird1.github.io/steam-enhancer/
 • Страница расширения: https://solvaris-website.pages.dev/projects/steam-enhancer/
 • Solvaris: https://solvaris-website.pages.dev/
 • Политика конфиденциальности: https://github.com/DrummingBird1/steam-enhancer/blob/main/store-assets/privacy-policy.md

@@ -11,6 +11,7 @@ const dir = path.join(root, 'store-assets', 'descriptions');
 const version = JSON.parse(fs.readFileSync(path.join(root, 'extension', 'manifest.json'), 'utf8')).version;
 
 const LINKS = [
+  'https://drummingbird1.github.io/steam-enhancer/',
   'https://solvaris-website.pages.dev/projects/steam-enhancer/',
   'https://solvaris-website.pages.dev/',
   'https://github.com/DrummingBird1/steam-enhancer/blob/main/store-assets/privacy-policy.md',
