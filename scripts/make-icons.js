@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Renders the extension icons from the SVG sources in store-assets/icon/: extension/icons/icon{16,32,48,128}.png (16 and 32
-// from the simpler icon-small.svg, so they stay crisp in the toolbar) and store-assets/store-icon-128x128.png
+// from the simpler icon-small.svg, so they stay crisp in the toolbar) and store-assets/icon/store-icon-128x128.png
 // (96 px of art with 16 px of clear space, as the Chrome Web Store asks). The promo tiles and the Edge logo come
 // from scripts/store-shots.js, which uses icon.svg too.
 // Usage: SE_PLAYWRIGHT=<folder with playwright-core> node scripts/make-icons.js
@@ -23,6 +23,6 @@ const src = (f) => fs.readFileSync(path.join(root, 'store-assets', 'icon', f), '
     console.log(`  ${to}`);
   };
   for (const s of [16, 32, 48, 128]) await shot(src(s <= 32 ? 'icon-small.svg' : 'icon.svg'), s, s, `extension/icons/icon${s}.png`);
-  await shot(src('icon.svg'), 128, 96, 'store-assets/store-icon-128x128.png');
+  await shot(src('icon.svg'), 128, 96, 'store-assets/icon/store-icon-128x128.png');
   await b.close();
 })().catch((e) => { console.error(e); process.exit(1); });

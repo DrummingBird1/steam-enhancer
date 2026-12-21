@@ -56,7 +56,7 @@ The optional wishlist-deal, price-alert and free-promo alerts use the browser's 
 
 ## Permissions
 
-Each permission requested by the extension is justified in `store-assets/description.md`. We follow the principle of least privilege.
+Each permission requested by the extension is justified in `store-assets/listing/en.md`. We follow the principle of least privilege.
 
 ## Children
 
