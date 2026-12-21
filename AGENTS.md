@@ -28,10 +28,12 @@ node scripts/check-manifest.js     # manifest file refs + every i18n key used in
 node scripts/check-descriptions.js # store-assets/descriptions: one per locale, all links, no Markdown; listing/*.md copies match (--write updates them)
 node scripts/gen-locales.js        # regenerate extension/_locales/*/messages.json (then `git diff extension/_locales/` must be what you intended)
 node tests/smoke-test.js           # live, read-only requests to public Steam endpoints (network)
+node tests/site-test.js            # website: builds site/ to a temp folder, checks pages, links, sources, nothing external
+node scripts/build-site.js         # website into .artifacts/site-dist/ (GitHub Pages deploys it from main)
 node scripts/package.js            # builds dist/{chrome,edge,firefox}/steam-enhancer-<browser>-vX.Y.Z.zip + SHA256SUMS in each (git-ignored)
 ```
 
-CI (`.github/workflows/ci.yml`) runs the first four on every PR. All must pass before merge.
+CI (`.github/workflows/ci.yml`) runs the first four and the site test on every PR; `.github/workflows/pages.yml` builds and publishes the website from `main`. All must pass before merge.
 
 Browser tests of the loaded extension against a local stand-in for Steam (no real Steam, no account). They need playwright-core: point `SE_PLAYWRIGHT` at a folder that has it.
 
@@ -66,7 +68,7 @@ Everything tracked is world-readable. Never commit local paths (`C:\Users\…`),
 - Don't push, merge, tag, publish a GitHub release or delete branches unless the maintainer asked for exactly that.
 - Commit messages: short imperative subject, body says *why*. One concern per PR; update `CHANGELOG.md` under `[Unreleased]`.
 - Release (maintainer-driven): bump `version` in `extension/manifest.json` only → CHANGELOG section → `node scripts/package.js` → merge PR → tag `vX.Y.Z` → GitHub release with the ZIP → Chrome Web Store upload (human step). Store texts live in `store-assets/` (`listing/{en,he,de,ru,pt_BR}.md`, `descriptions/`).
-- Root: only `README.md`, `LICENSE`, `CHANGELOG.md` and the agent files. The extension is in `extension/`, build and check scripts in `scripts/`, tests in `tests/` (unit, smoke, signed-in, e2e, fixtures), every other document in `docs/` (translated READMEs in `docs/readme/`). Local working files go in `.artifacts/` (git-ignored).
+- Root: only `README.md`, `LICENSE`, `CHANGELOG.md` and the agent files. The extension is in `extension/`, build and check scripts in `scripts/`, the website source in `site/` (pictures come from `store-assets/` at build time, never copied in), tests in `tests/` (unit, smoke, signed-in, e2e, fixtures), every other document in `docs/` (translated READMEs in `docs/readme/`). Local working files go in `.artifacts/` (git-ignored).
 - Layout: every store asset (screenshots and promo images per language, logos, icon sources, descriptions, listing texts, privacy policy) lives in `store-assets/`; `extension/icons/` is part of the extension, not a store asset. `dist/` holds only the packages that get uploaded, one folder per browser (`dist/chrome/`, `dist/edge/`, `dist/firefox/`), each with its package and its `SHA256SUMS`, nothing else. Older packages and replaced assets move to `archive/<version>/` in the project root (git-ignored): never deleted, never overwritten.
 
 ## Where things stand

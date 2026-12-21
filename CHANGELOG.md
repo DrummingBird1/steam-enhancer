@@ -5,6 +5,12 @@ All notable changes to Steam Enhancer are documented here. Versions follow the
 
 ## [Unreleased]
 
+### Added
+- A website for the extension in `site/` (English, and Hebrew in `he/`): what it does with the store
+  screenshots, install links, privacy and changelog pages made from `store-assets/privacy-policy.md` and
+  `CHANGELOG.md`. `scripts/build-site.js` builds it, `tests/site-test.js` checks it, and
+  `.github/workflows/pages.yml` publishes it to GitHub Pages from `main`. No scripts, cookies or analytics.
+
 ### Changed
 - Repository layout: the extension (`manifest.json`, `src/`, `icons/`, `_locales/`) is now in `extension/`, the
   tests in `tests/`, and the other documents in `docs/` (translated READMEs in `docs/readme/`). The packages

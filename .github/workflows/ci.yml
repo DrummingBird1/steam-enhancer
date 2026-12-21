@@ -26,6 +26,9 @@ jobs:
       - name: Store descriptions (one per locale, links, no Markdown)
         run: node scripts/check-descriptions.js
 
+      - name: Website (build, links, sources, nothing external)
+        run: node tests/site-test.js
+
       - name: Locale files match scripts/gen-locales.js
         run: |
           node scripts/gen-locales.js

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="{{lang}}" dir="{{dir}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<link rel="icon" href="{{root}}img/favicon.png">
+<link rel="stylesheet" href="{{root}}style.css">
+<link rel="alternate" hreflang="{{lang}}" href="{{self}}">
+<link rel="alternate" hreflang="{{other_lang}}" href="{{other}}">
+</head>
+<body>
+<a class="skip" href="#main">{{t.skip}}</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="{{home}}"><img src="{{root}}img/icon.png" alt="" width="32" height="32">Steam Enhancer</a>
+    <nav aria-label="{{t.nav}}">
+      <a href="{{home}}"{{current_index}}>{{t.home}}</a>
+      <a href="{{here}}changelog.html"{{current_changelog}}>{{t.changelog}}</a>
+      <a href="{{here}}privacy.html"{{current_privacy}}>{{t.privacy}}</a>
+      <a href="https://github.com/DrummingBird1/steam-enhancer">GitHub</a>
+      <a class="lang" href="{{other}}" hreflang="{{other_lang}}" lang="{{other_lang}}">{{t.other_name}}</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+{{main}}
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="links">
+      <a href="{{here}}privacy.html">{{t.privacy}}</a>
+      <a href="{{here}}changelog.html">{{t.changelog}}</a>
+      <a href="https://github.com/DrummingBird1/steam-enhancer/issues">{{t.support}}</a>
+      <a href="https://solvaris-website.pages.dev/projects/steam-enhancer/">Solvaris</a>
+    </div>
+    <p>{{t.unofficial}}</p>
+    <p>{{t.nocookies}}</p>
+  </div>
+</footer>
+</body>
+</html>
