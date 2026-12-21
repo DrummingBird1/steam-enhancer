@@ -88,6 +88,7 @@ There is no server of ours, and the developer receives nothing. Your browser ask
 • Market tools work with Steam's new item pages
 
 🔗 Links
+• Website: https://drummingbird1.github.io/steam-enhancer/
 • Extension page: https://solvaris-website.pages.dev/projects/steam-enhancer/
 • Solvaris: https://solvaris-website.pages.dev/
 • Privacy policy: https://github.com/DrummingBird1/steam-enhancer/blob/main/store-assets/privacy-policy.md
@@ -105,11 +106,11 @@ The same addresses in every store and language:
 
 | Field | Chrome Web Store | Edge Add-ons | Firefox (AMO) | URL |
 |---|---|---|---|---|
-| Website | Homepage URL | Website | Homepage | https://solvaris-website.pages.dev/projects/steam-enhancer/ |
+| Website | Homepage URL | Website | Homepage | https://drummingbird1.github.io/steam-enhancer/ |
 | Support | Support URL | Support website | Support site | https://github.com/DrummingBird1/steam-enhancer/issues |
 | Privacy policy | Privacy policy URL (Privacy practices tab) | Privacy policy URL | Privacy policy (paste the text of `privacy-policy.md`) | https://github.com/DrummingBird1/steam-enhancer/blob/main/store-assets/privacy-policy.md |
 
-The description text itself also carries these, plus the Solvaris site and Ko-fi, Buy Me a Coffee and Patreon.
+The description text itself also carries these, plus the extension page on the Solvaris site, the Solvaris site and Ko-fi, Buy Me a Coffee and Patreon.
 
 ## What's new in 2.0.0
 <!-- BEGIN whats-new: copied from descriptions/en.txt by `node scripts/check-descriptions.js --write` -->

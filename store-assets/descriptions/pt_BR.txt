@@ -72,6 +72,7 @@ Não temos servidor, e o desenvolvedor não recebe nada. O seu navegador consult
 • As ferramentas do mercado funcionam com as novas páginas de item do Steam
 
 🔗 Links
+• Site: https://drummingbird1.github.io/steam-enhancer/
 • Página da extensão: https://solvaris-website.pages.dev/projects/steam-enhancer/
 • Solvaris: https://solvaris-website.pages.dev/
 • Política de privacidade: https://github.com/DrummingBird1/steam-enhancer/blob/main/store-assets/privacy-policy.md

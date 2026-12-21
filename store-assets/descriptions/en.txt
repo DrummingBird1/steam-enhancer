@@ -72,6 +72,7 @@ There is no server of ours, and the developer receives nothing. Your browser ask
 • Market tools work with Steam's new item pages
 
 🔗 Links
+• Website: https://drummingbird1.github.io/steam-enhancer/
 • Extension page: https://solvaris-website.pages.dev/projects/steam-enhancer/
 • Solvaris: https://solvaris-website.pages.dev/
 • Privacy policy: https://github.com/DrummingBird1/steam-enhancer/blob/main/store-assets/privacy-policy.md
