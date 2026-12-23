@@ -1,13 +1,33 @@
-# Steam Enhancer
+<p align="center"><img src="extension/icons/icon128.png" width="96" height="96" alt="Steam Enhancer"></p>
 
-[![Manifest V3](https://img.shields.io/badge/Manifest-V3-blue)](https://developer.chrome.com/docs/extensions/mv3/intro/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Latest release](https://img.shields.io/github/v/release/DrummingBird1/steam-enhancer?include_prereleases)](https://github.com/DrummingBird1/steam-enhancer/releases)
-[![Issues](https://img.shields.io/github/issues/DrummingBird1/steam-enhancer)](https://github.com/DrummingBird1/steam-enhancer/issues)
+<h1 align="center">Steam Enhancer</h1>
 
-**🌐 Website: [drummingbird1.github.io/steam-enhancer](https://drummingbird1.github.io/steam-enhancer/)** · **עברית: [docs/readme/README.he.md](docs/readme/README.he.md)**
+<p align="center"><b>Clear prices on Steam: history, wishlist, market fees and trade offers.</b></p>
 
-🗺 **Planned work: see [docs/ROADMAP.md](docs/ROADMAP.md).**
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/mkfmboecncielcihnejfamajbgjbjnhb"><img src="https://img.shields.io/badge/Add_to_browser-Chrome_Web_Store-66C0F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Chrome Web Store"></a>
+  <a href="https://drummingbird1.github.io/steam-enhancer/"><img src="https://img.shields.io/badge/Website-steam--enhancer-1B2838?style=for-the-badge" alt="Website"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/DrummingBird1/steam-enhancer/releases"><img src="https://img.shields.io/github/v/release/DrummingBird1/steam-enhancer?include_prereleases" alt="Release"></a>
+  <img src="https://img.shields.io/badge/manifest-v3-blue" alt="Manifest V3">
+  <img src="https://img.shields.io/badge/languages-5-orange" alt="5 languages">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
+</p>
+
+<p align="center"><b>English</b> · <a href="docs/readme/README.he.md">עברית</a> · <a href="docs/readme/README.ru.md">Русский</a> · <a href="docs/readme/README.de.md">Deutsch</a> · <a href="docs/readme/README.pt-BR.md">Português (Brasil)</a></p>
+
+<p align="center"><img src="docs/images/demo.webp" width="800" alt="The price chart on a game page"></p>
+
+<p align="center">
+  <img src="store-assets/localized/en/screenshot-1-store-page.png" width="49%" alt="The whole price story on the game page">
+  <img src="store-assets/localized/en/screenshot-2-wishlist.png" width="49%" alt="The wishlist in one table">
+</p>
+<p align="center">
+  <img src="store-assets/localized/en/screenshot-3-sell-desk.png" width="49%" alt="The sell desk: what you will receive">
+  <img src="store-assets/localized/en/screenshot-4-trade-offer.png" width="49%" alt="A trade offer: what changed">
+</p>
 
 **Steam Enhancer** is a browser extension for Chrome, Edge and Firefox that makes prices on Steam clear: price history, regional prices, a wishlist table, what you would receive after the market fee, and what changed in a trade offer. It shows and calculates; it never lists an item for sale or accepts a trade. Original code, no build step, no telemetry.
 
@@ -15,13 +35,21 @@
 >
 > Steam Enhancer is built with the help of AI and reviewed by the developer.
 
-Current version: **2.0.0** — see [`CHANGELOG.md`](CHANGELOG.md) or the [Releases page](https://github.com/DrummingBird1/steam-enhancer/releases) for the full history.
+## What it does
 
-This repository is the canonical home for the project.
+- 📈 **The whole price story on the game page:** three years of prices on one chart, the lowest price now and ever, and regional prices in your own currency.
+- 📋 **Your wishlist as one table:** price, discount, how far above the lowest price, reviews, Steam Deck status, and what got cheaper since your last visit.
+- 💰 **What you would really receive** after the market fee, before you sell.
+- 🛡 **What changed in a trade offer** since you looked, with the value of both sides and a hold-to-unlock on the confirm button.
+- 🧮 **Inventory value** that says how many items were really priced.
+- 🔔 **Price alerts, if you turn them on**, with quiet hours and one place that lists them.
+- 🔒 **No telemetry and no account.** Settings, notes and histories stay in your browser.
+- 🌐 **English, Hebrew, Russian, German and Portuguese (Brazil).**
 
 > **Price features need a free IsThereAnyDeal API key** (lowest price, historical low, full price history, search/wishlist price tags, deal alerts). IsThereAnyDeal requires one for every app using their API. Register a free app at [isthereanydeal.com/apps/my/](https://isthereanydeal.com/apps/my/) and paste its key into **Options → Prices & keys**. Without it, those features show a short notice with a link to Options.
 
-## Features
+<details>
+<summary><b>Every feature, page by page</b></summary>
 
 ### Store pages (`/app/`, `/sub/`, `/bundle/`)
 - 💸 **Lowest current price** across stores and **Steam's historical low** (via IsThereAnyDeal), with an optional second **display currency**
@@ -90,10 +118,14 @@ A panel above Steam's own wishlist, built from Steam's wishlist and store data �
 - 🖱 Right-click lookups, floating **SE** badge, keyboard shortcuts (`Alt+Shift+S/W/D`)
 - 🌐 Prices follow the country Steam shows you (or your own choice); English, Hebrew (RTL), Russian, German, Portuguese (Brazil)
 
+</details>
+
+The [changelog](CHANGELOG.md) lists what is new, and the [roadmap](docs/ROADMAP.md) what is planned.
+
 ## Install
 
 ### From the Chrome Web Store
-[Steam Enhancer on the Chrome Web Store](https://chromewebstore.google.com/search/steam%20enhancer). The store may still offer an older version than this repository.
+[Steam Enhancer on the Chrome Web Store](https://chromewebstore.google.com/detail/mkfmboecncielcihnejfamajbgjbjnhb). The store may still offer an older version than this repository.
 
 ### Load unpacked (developer mode)
 1. Clone or download this repo.
@@ -173,10 +205,29 @@ Inspired by the excellent work of the [Augmented Steam](https://github.com/IsThe
 
 Trademarks: "Steam" is a trademark of Valve Corporation. This project is not affiliated with or endorsed by Valve.
 
-## Support
+<!-- solvaris-links:start -->
 
-If this project is useful to you, you can support its development:
+---
 
-[Ko-fi](https://ko-fi.com/solvaris1) · [Buy Me a Coffee](https://buymeacoffee.com/solvaris) · [Patreon](https://www.patreon.com/c/Solvaris)
+<p align="center">
+  <b>Made by Solvaris</b><br>
+  <a href="https://solvaris-website.pages.dev/projects/steam-enhancer/">Project page</a> · <a href="https://solvaris-website.pages.dev/">More apps, games and extensions</a>
+</p>
 
-Made by Solvaris · [More games, extensions and tools](https://solvaris-website.pages.dev)
+<p align="center">
+  <a href="https://www.youtube.com/@solvaris-studio"><img src="https://img.shields.io/badge/YouTube-FF0000?logo=youtube&amp;logoColor=white" alt="YouTube"></a>
+  <a href="https://www.instagram.com/sol.varis/"><img src="https://img.shields.io/badge/Instagram-E4405F?logo=instagram&amp;logoColor=white" alt="Instagram"></a>
+  <a href="https://www.tiktok.com/@solvaris1"><img src="https://img.shields.io/badge/TikTok-000000?logo=tiktok&amp;logoColor=white" alt="TikTok"></a>
+</p>
+
+<p align="center">
+  This project is free. If it helps you, you can support its development:
+</p>
+
+<p align="center">
+  <a href="https://ko-fi.com/solvaris1"><img src="https://img.shields.io/badge/Ko--fi-FF5E5B?logo=kofi&amp;logoColor=white" alt="Ko-fi"></a>
+  <a href="https://buymeacoffee.com/solvaris"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&amp;logoColor=black" alt="Buy Me a Coffee"></a>
+  <a href="https://www.patreon.com/c/Solvaris"><img src="https://img.shields.io/badge/Patreon-FF424D?logo=patreon&amp;logoColor=white" alt="Patreon"></a>
+</p>
+
+<!-- solvaris-links:end -->

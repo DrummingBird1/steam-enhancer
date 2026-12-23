@@ -1,13 +1,35 @@
-# Steam Enhancer
+<p align="center"><img src="../../extension/icons/icon128.png" width="96" height="96" alt="Steam Enhancer"></p>
 
-[![Manifest V3](https://img.shields.io/badge/Manifest-V3-blue)](https://developer.chrome.com/docs/extensions/mv3/intro/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](../../LICENSE)
+<h1 align="center">Steam Enhancer</h1>
 
-**🌐 אתר: [drummingbird1.github.io/steam-enhancer/he](https://drummingbird1.github.io/steam-enhancer/he/)**
+<p align="center" dir="rtl"><b>מחירים ברורים ב־Steam: היסטוריה, משאלות, עמלות שוק והצעות טרייד.</b></p>
 
-**גרסה זו בעברית. הגרסה הראשית (אנגלית) נמצאת ב-[README.md](../../README.md).**
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/mkfmboecncielcihnejfamajbgjbjnhb"><img src="https://img.shields.io/badge/Chrome_Web_Store-66C0F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Chrome Web Store"></a>
+  <a href="https://drummingbird1.github.io/steam-enhancer/he/"><img src="https://img.shields.io/badge/Website-steam--enhancer-1B2838?style=for-the-badge" alt="אתר"></a>
+</p>
 
-🗺 **מפת דרכים (באנגלית): [ROADMAP.md](../ROADMAP.md).**
+<p align="center">
+  <a href="https://github.com/DrummingBird1/steam-enhancer/releases"><img src="https://img.shields.io/github/v/release/DrummingBird1/steam-enhancer?include_prereleases" alt="Release"></a>
+  <img src="https://img.shields.io/badge/manifest-v3-blue" alt="Manifest V3">
+  <img src="https://img.shields.io/badge/languages-5-orange" alt="5 languages">
+  <a href="../../LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT license"></a>
+</p>
+
+<p align="center"><a href="../../README.md">English</a> · <b>עברית</b> · <a href="README.ru.md">Русский</a> · <a href="README.de.md">Deutsch</a> · <a href="README.pt-BR.md">Português (Brasil)</a></p>
+
+<p align="center"><img src="../../docs/images/demo.webp" width="800" alt="גרף המחירים בעמוד משחק"></p>
+
+<p align="center">
+  <img src="../../store-assets/localized/he/screenshot-1-store-page.png" width="49%" alt="כל סיפור המחיר בעמוד המשחק">
+  <img src="../../store-assets/localized/he/screenshot-2-wishlist.png" width="49%" alt="רשימת המשאלות בטבלה אחת">
+</p>
+<p align="center">
+  <img src="../../store-assets/localized/he/screenshot-3-sell-desk.png" width="49%" alt="דלפק המכירה: כמה תקבלו">
+  <img src="../../store-assets/localized/he/screenshot-4-trade-offer.png" width="49%" alt="הצעת טרייד: מה השתנה">
+</p>
+
+<div dir="rtl">
 
 **Steam Enhancer** הוא תוסף דפדפן ל־Chrome, ל־Edge ול־Firefox שעושה סדר במחירים של Steam: היסטוריית מחירים, מחירים אזוריים, טבלת משאלות, כמה תקבלו אחרי עמלת השוק ומה השתנה בהצעת טרייד. הוא מציג ומחשב, ואף פעם לא מציע פריט למכירה או מאשר טרייד. קוד מקורי, בלי שלב build ובלי טלמטריה.
 
@@ -15,11 +37,21 @@
 >
 > Steam Enhancer נבנה בעזרת AI ונסקר בידי המפתח.
 
-הגרסה הנוכחית: **2.0.0** — ראו את [`CHANGELOG.md`](../../CHANGELOG.md) (באנגלית) לרשימה המלאה של השינויים.
+## מה הוא עושה
+
+- 📈 **כל סיפור המחיר בעמוד המשחק:** שלוש שנים של מחירים בגרף אחד, המחיר הנמוך עכשיו ובכל הזמנים, ומחירים אזוריים במטבע שלכם.
+- 📋 **רשימת המשאלות כטבלה אחת:** מחיר, הנחה, כמה מעל השפל, ביקורות, תאימות ל־Steam Deck, ומה הוזל מאז הביקור הקודם.
+- 💰 **כמה באמת תקבלו** אחרי עמלת השוק, לפני שמוכרים.
+- 🛡 **מה השתנה בהצעת טרייד** מאז שהסתכלתם, עם הערך של שני הצדדים ולחיצה ארוכה לפני אישור.
+- 🧮 **שווי המלאי**, עם פירוט של כמה פריטים באמת תומחרו.
+- 🔔 **התראות מחיר, אם מפעילים אותן**, עם שעות שקטות ומקום אחד שמרכז אותן.
+- 🔒 **בלי מדידה ובלי הרשמה.** ההגדרות, ההערות וההיסטוריה נשארות בדפדפן.
+- 🌐 **עברית, אנגלית, רוסית, גרמנית ופורטוגזית (ברזיל).**
 
 > **פיצ'רי המחיר דורשים מפתח API חינמי של IsThereAnyDeal** (המחיר הנמוך, השפל ההיסטורי, היסטוריית מחירים מלאה, תגיות מחיר בחיפוש וברשימת המשאלות, התראות על מבצעים). IsThereAnyDeal דורשים מפתח מכל אפליקציה שמשתמשת ב-API שלהם. רשמו אפליקציה חינמית ב-[isthereanydeal.com/apps/my/](https://isthereanydeal.com/apps/my/) והדביקו את המפתח ב-**אפשרויות ← מחירים ומפתחות**. בלי מפתח, הפיצ'רים האלה מציגים הודעה קצרה עם קישור לאפשרויות.
 
-## פיצ'רים
+<details>
+<summary><b>כל הפיצ'רים, עמוד אחרי עמוד</b></summary>
 
 ### עמודי חנות (`/app/`, `/sub/`, `/bundle/`)
 - 💸 **המחיר הנמוך כרגע** בכל החנויות ו**השפל ההיסטורי של Steam** (דרך IsThereAnyDeal), עם **מטבע תצוגה** נוסף לבחירה
@@ -88,6 +120,10 @@
 - 🖱 חיפוש מתפריט הקליק הימני, תג **SE** צף, קיצורי מקלדת (`Alt+Shift+S/W/D`)
 - 🌐 המחירים לפי המדינה ש-Steam מציג לכם (או לפי בחירתכם); אנגלית, עברית (RTL), רוסית, גרמנית, פורטוגזית (ברזיל)
 
+</details>
+
+[יומן השינויים](../../CHANGELOG.md) מראה מה חדש, ו[מפת הדרכים](../ROADMAP.md) מה מתוכנן (באנגלית).
+
 ## התקנה
 
 ### מחנות התוספים של Chrome
@@ -124,4 +160,31 @@ MIT — ראו [`LICENSE`](../../LICENSE).
 
 סימנים מסחריים: "Steam" הוא סימן מסחרי של Valve Corporation. פרויקט זה אינו קשור ל-Valve ואינו מאושר על ידה.
 
-נוצר על ידי Solvaris · [עוד משחקים, תוספים וכלים](https://solvaris-website.pages.dev/he/)
+</div>
+
+<!-- solvaris-links:start -->
+
+---
+
+<p align="center" dir="rtl">
+  <b>נוצר על ידי Solvaris</b><br>
+  <a href="https://solvaris-website.pages.dev/he/projects/steam-enhancer/">דף הפרויקט</a> · <a href="https://solvaris-website.pages.dev/he/">עוד אפליקציות, משחקים ותוספים</a>
+</p>
+
+<p align="center">
+  <a href="https://www.youtube.com/@solvaris-studio"><img src="https://img.shields.io/badge/YouTube-FF0000?logo=youtube&amp;logoColor=white" alt="YouTube"></a>
+  <a href="https://www.instagram.com/sol.varis/"><img src="https://img.shields.io/badge/Instagram-E4405F?logo=instagram&amp;logoColor=white" alt="Instagram"></a>
+  <a href="https://www.tiktok.com/@solvaris1"><img src="https://img.shields.io/badge/TikTok-000000?logo=tiktok&amp;logoColor=white" alt="TikTok"></a>
+</p>
+
+<p align="center" dir="rtl">
+  הפרויקט חינמי. אם הוא עוזר לכם, אפשר לתמוך בפיתוח שלו:
+</p>
+
+<p align="center">
+  <a href="https://ko-fi.com/solvaris1"><img src="https://img.shields.io/badge/Ko--fi-FF5E5B?logo=kofi&amp;logoColor=white" alt="Ko-fi"></a>
+  <a href="https://buymeacoffee.com/solvaris"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&amp;logoColor=black" alt="Buy Me a Coffee"></a>
+  <a href="https://www.patreon.com/c/Solvaris"><img src="https://img.shields.io/badge/Patreon-FF424D?logo=patreon&amp;logoColor=white" alt="Patreon"></a>
+</p>
+
+<!-- solvaris-links:end -->
